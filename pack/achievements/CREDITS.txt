@@ -1,0 +1,10 @@
+Russian names and descriptions (names.ru.tsv): the fan wiki achievements list, CC BY-SA 3.0.
+English titles (names.en/de/fr.tsv): as listed on fan trophy guides; German and French guides keep the English titles.
+English, German and French descriptions: written for this mod.
+Chinese names and descriptions (names.zh-CN.tsv): the community trophy list on psnine.com.
+Polish names and descriptions (names.pl.tsv): community translation prepared for this project from the English achievement text; not an official Rockstar or Microsoft translation.
+Working Gamerscore and hidden flags (gamerscore.tsv and list.tsv): triangulated from third-party Xbox achievement lists, including GTA6DB and TrueAchievements; not an official Microsoft export and not confirmed against runtime ID semantics.
+The separate “Vice Got a Price!” row (aggregate.tsv): Xbox-list name, description, and 0G reported by public Xbox-derived lists. It is represented as a local Xbox Mythic completion row based on Microsoft's general Mythic rule; it has no title-owned progressUpdate ID and is never persisted as a game report. The Polish text is a community translation.
+Polish achievement names and descriptions (names.pl.tsv): community translation prepared from English Xbox-list text; not an official Rockstar or Microsoft localization.
+Achievement names and descriptions belong to their respective rights holders. Rockstar artwork is not included. A private, legally sourced PNG set may be embedded at build time from pack/private-icons/; keep its credits and permission evidence local and do not redistribute it without permission.
+Unofficial, not affiliated with Rockstar Games or Take-Two.

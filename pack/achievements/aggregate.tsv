@@ -1,0 +1,4 @@
+# Xbox list row, derived locally from completion of the 54 title-owned base achievements.
+# This is the system-level Mythic award, not a title-owned progressUpdate ID.
+# name_en	description_en	name_pl	description_pl	g	hidden	condition_note
+Vice Got a Price!	Congratulations! You're a Leonida Legend.	Vice ma swoją cenę!	Gratulacje! Jesteś legendą Leonidy.	0	0	Xbox Mythic is awarded for all 54 original achievements; derive locally, with no native title progress ID.
