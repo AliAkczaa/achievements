@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn public_project_identity_and_credits_are_current() {
-        assert_eq!(VERSION, "v1.0.0-beta.1");
+        assert_eq!(VERSION, "v2.0.0");
         assert_eq!(
             PROJECT_GITHUB_URL,
             "https://github.com/AliAkczaa/achievements"

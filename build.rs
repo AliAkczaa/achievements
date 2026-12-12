@@ -71,7 +71,7 @@ fn main() {
             .and_then(|name| name.parse::<u32>().ok())
         else {
             panic!(
-                "private achievement icon must be named <native-id>.png: {}",
+                "private achievement icon must be named <catalog-row>.png: {}",
                 path.display()
             );
         };

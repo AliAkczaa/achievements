@@ -160,6 +160,9 @@ extern "system" {
         thread_id: *mut u32,
     ) -> HANDLE;
     pub fn CloseHandle(h: HANDLE) -> i32;
+    pub fn CreateMutexW(attrs: *mut c_void, initial_owner: i32, name: *const u16) -> HANDLE;
+    pub fn WaitForSingleObject(h: HANDLE, milliseconds: u32) -> u32;
+    pub fn ReleaseMutex(h: HANDLE) -> i32;
 }
 #[link(name = "winmm")]
 extern "system" {

@@ -627,6 +627,32 @@ pub struct ListState {
     pub key: String,
     /// The gamepad was used last: the footer shows its buttons.
     pub pad: bool,
+    /// Explicit PlayStation glyph preference; `auto` falls back to Xbox under XInput.
+    pub pad_ps: bool,
+    /// Configured controller shortcut shown in the footer.
+    pub controller_toggle: u16,
+}
+
+fn controller_toggle_hint(st: &ListState) -> String {
+    crate::config::controller_chord_name(st.controller_toggle)
+        .split(" + ")
+        .map(|name| match (st.pad_ps, name) {
+            (true, "LB") => "L1",
+            (true, "RB") => "R1",
+            (true, "View") => "Share",
+            (true, "Start") => "Options",
+            (true, "A") => "Cross",
+            (true, "B") => "Circle",
+            (true, "X") => "Square",
+            (true, "Y") => "Triangle",
+            (_, "D-pad Up") => "↑",
+            (_, "D-pad Down") => "↓",
+            (_, "D-pad Left") => "←",
+            (_, "D-pad Right") => "→",
+            (_, other) => other,
+        })
+        .collect::<Vec<_>>()
+        .join(" + ")
 }
 
 /// Exponential scroll easing based on elapsed time, so slower render frames do not slow the
@@ -1921,14 +1947,34 @@ fn list_impl<'a>(
     let fy = y0 + bh - pad - 30.0 * s;
     let d = i18n::detail_words(lang);
     let selected_entry = rows.get(st.selected).copied();
+    let toggle_hint = if st.pad {
+        controller_toggle_hint(st)
+    } else {
+        String::new()
+    };
+    let toggle_key = if st.pad {
+        toggle_hint.as_str()
+    } else {
+        st.key.as_str()
+    };
     let mut hints = Vec::new();
     if st.credits && st.credits_legal {
         let t = crate::project::credits(lang == Lang::Pl);
-        hints.push((if st.pad { "B" } else { "Backspace" }, t.back));
         hints.push((
-            if st.pad { "LB + RB + ↓" } else { &st.key },
-            d.action_toggle_overlay,
+            if st.pad {
+                if st.pad_ps {
+                    "Circle"
+                } else {
+                    "B"
+                }
+            } else {
+                "Backspace"
+            },
+            t.back,
         ));
+        if !st.pad || st.controller_toggle != 0 {
+            hints.push((toggle_key, d.action_toggle_overlay));
+        }
         if credits_max_scroll > 0 {
             hints.push((
                 if st.pad {
@@ -1941,28 +1987,70 @@ fn list_impl<'a>(
         }
     } else if st.credits {
         let t = crate::project::credits(lang == Lang::Pl);
-        hints.push((if st.pad { "A" } else { "Enter" }, t.licenses));
         hints.push((
-            if st.pad { "B" } else { "Backspace" },
+            if st.pad {
+                if st.pad_ps {
+                    "Cross"
+                } else {
+                    "A"
+                }
+            } else {
+                "Enter"
+            },
+            t.licenses,
+        ));
+        hints.push((
+            if st.pad {
+                if st.pad_ps {
+                    "Circle"
+                } else {
+                    "B"
+                }
+            } else {
+                "Backspace"
+            },
             d.action_close_overlay,
         ));
-        hints.push((
-            if st.pad { "LB + RB + ↓" } else { &st.key },
-            d.action_toggle_overlay,
-        ));
+        if !st.pad || st.controller_toggle != 0 {
+            hints.push((toggle_key, d.action_toggle_overlay));
+        }
         if st.pad {
-            hints.push(("LB / RB", d.action_filter));
+            hints.push((
+                if st.pad_ps { "L1 / R1" } else { "LB / RB" },
+                d.action_filter,
+            ));
         } else {
             hints.push(("Tab / Shift+Tab", d.action_filter));
         }
     } else if let Some(id) = st.detail_id {
-        hints.push((if st.pad { "B" } else { "Backspace" }, d.action_back));
         hints.push((
-            if st.pad { "LB + RB + ↓" } else { &st.key },
-            d.action_toggle_overlay,
+            if st.pad {
+                if st.pad_ps {
+                    "Circle"
+                } else {
+                    "B"
+                }
+            } else {
+                "Backspace"
+            },
+            d.action_back,
         ));
+        if !st.pad || st.controller_toggle != 0 {
+            hints.push((toggle_key, d.action_toggle_overlay));
+        }
         if can_hide_spoiler(st, pack, p, id) {
-            hints.push((if st.pad { "X" } else { "Delete" }, d.action_hide_spoiler));
+            hints.push((
+                if st.pad {
+                    if st.pad_ps {
+                        "Square"
+                    } else {
+                        "X"
+                    }
+                } else {
+                    "Delete"
+                },
+                d.action_hide_spoiler,
+            ));
         }
         let reveal = is_revealed(st, id) || pack.is_unlocked(p, id);
         if detail_scroll_max(lang, pack, p, id, reveal) > 0 {
@@ -1980,25 +2068,57 @@ fn list_impl<'a>(
             Some(ListEntry::Achievement(_)) => d.action_details,
             None => d.action_details,
         };
-        hints.push((if st.pad { "A" } else { "Enter" }, action));
+        hints.push((
+            if st.pad {
+                if st.pad_ps {
+                    "Cross"
+                } else {
+                    "A"
+                }
+            } else {
+                "Enter"
+            },
+            action,
+        ));
         if let Some(ListEntry::Achievement(id)) = selected_entry {
             if can_hide_spoiler(st, pack, p, id) {
-                hints.push((if st.pad { "X" } else { "Delete" }, d.action_hide_spoiler));
+                hints.push((
+                    if st.pad {
+                        if st.pad_ps {
+                            "Square"
+                        } else {
+                            "X"
+                        }
+                    } else {
+                        "Delete"
+                    },
+                    d.action_hide_spoiler,
+                ));
             }
         }
         hints.push((
-            if st.pad { "B" } else { "Backspace" },
+            if st.pad {
+                if st.pad_ps {
+                    "Circle"
+                } else {
+                    "B"
+                }
+            } else {
+                "Backspace"
+            },
             d.action_close_overlay,
         ));
-        hints.push((
-            if st.pad { "LB + RB + ↓" } else { &st.key },
-            d.action_toggle_overlay,
-        ));
+        if !st.pad || st.controller_toggle != 0 {
+            hints.push((toggle_key, d.action_toggle_overlay));
+        }
         if list_max_scroll > 0 {
             hints.push((if st.pad { "D-pad" } else { "PgUp / Dn" }, d.action_scroll));
         }
         if st.pad {
-            hints.push(("LB / RB", d.action_filter));
+            hints.push((
+                if st.pad_ps { "L1 / R1" } else { "LB / RB" },
+                d.action_filter,
+            ));
         } else {
             hints.push(("Tab / Shift+Tab", d.action_filter));
         }
@@ -2281,6 +2401,8 @@ fn retained_signature(
         st.detail_id.hash(&mut h);
         st.detail_scroll_lines.hash(&mut h);
         st.pad.hash(&mut h);
+        st.pad_ps.hash(&mut h);
+        st.controller_toggle.hash(&mut h);
         st.key.hash(&mut h);
     }
     h.finish()
@@ -2484,7 +2606,13 @@ mod tests {
             scroll_position: 0.0,
             key: "F4".into(),
             pad: false,
+            pad_ps: false,
+            controller_toggle: 0x0302,
         };
+        assert_eq!(controller_toggle_hint(&state), "LB + RB + ↓");
+        state.pad_ps = true;
+        assert_eq!(controller_toggle_hint(&state), "L1 + R1 + ↓");
+        state.pad_ps = false;
         let mut retained = RetainedList::default();
         for position in [0.0, 1.0, 2.0] {
             state.scroll_position = position;
@@ -2579,6 +2707,8 @@ mod tests {
                 scroll_position: 0.0,
                 key: "F4".into(),
                 pad: false,
+                pad_ps: false,
+                controller_toggle: 0x0302,
             };
             let page = list(lang, &pck, &progress, &|_| None, &state, 0.9);
             state.credits_legal = true;
@@ -2611,7 +2741,7 @@ mod tests {
         }
         assert!(crate::project::MIT_LICENSE.contains("Permission is hereby granted"));
         assert!(crate::project::THIRD_PARTY_NOTICES.contains("serde_json 1.0.157"));
-        assert_eq!(crate::project::VERSION, "v1.0.0-beta.1");
+        assert_eq!(crate::project::VERSION, "v2.0.0");
         assert_eq!(crate::project::UPSTREAM_VERSION, "2.1.0");
         assert_eq!(
             crate::project::PROJECT_GITHUB_URL,
@@ -2677,6 +2807,8 @@ mod tests {
             scroll_position: 0.0,
             key: "F4".into(),
             pad: false,
+            pad_ps: false,
+            controller_toggle: 0x0302,
         };
         let canvas = list(Lang::En, &pck, &p, &|_| None, &state, 1.0);
         assert!(canvas.w > 1000 && canvas.h > 800);
@@ -2773,19 +2905,19 @@ mod tests {
     }
 
     #[test]
-    fn synthetic_five_of_fifty_five_counts_and_secret_transition() {
+    fn current_eight_of_fifty_five_counts_and_secret_transition() {
         let pck = crate::pack::builtin(Lang::Pl);
         let mut p = Progress::new();
-        let hidden: Vec<u32> = pck.hidden.iter().copied().take(3).collect();
+        let hidden: Vec<u32> = pck.hidden.iter().copied().take(5).collect();
         let ordinary: Vec<u32> = pck
             .ids
             .iter()
             .copied()
             .filter(|id| !pck.is_hidden(*id))
-            .take(2)
+            .take(3)
             .collect();
-        assert_eq!(hidden.len(), 3);
-        assert_eq!(ordinary.len(), 2);
+        assert_eq!(hidden.len(), 5);
+        assert_eq!(ordinary.len(), 3);
         for id in hidden.iter().chain(&ordinary) {
             p.apply(*id, 100, 0);
         }
@@ -2793,34 +2925,34 @@ mod tests {
             filter_counts(&p, &pck),
             FilterCounts {
                 all: 55,
-                unlocked: 5,
-                locked: 50,
-                hidden: 25
+                unlocked: 8,
+                locked: 47,
+                hidden: 23
             }
         );
         let hidden_rows = entries(&p, &pck, Filter::Hidden, false);
-        assert_eq!(hidden_rows.len(), 25);
+        assert_eq!(hidden_rows.len(), 23);
         assert!(hidden_rows
             .iter()
             .all(|row| matches!(row, ListEntry::Achievement(id) if pck.is_hidden(*id) && !pck.is_unlocked(&p, *id))));
         let all_rows = entries(&p, &pck, Filter::All, false);
         assert!(matches!(
             all_rows.last(),
-            Some(ListEntry::HiddenGroup { remaining: 25 })
+            Some(ListEntry::HiddenGroup { remaining: 23 })
         ));
         let unlocked_rows = entries(&p, &pck, Filter::Unlocked, false);
-        assert_eq!(unlocked_rows.len(), 5);
+        assert_eq!(unlocked_rows.len(), 8);
         assert!(unlocked_rows
             .iter()
             .all(|row| matches!(row, ListEntry::Achievement(id) if pck.is_unlocked(&p, *id))));
         let locked_rows = entries(&p, &pck, Filter::Locked, false);
         assert!(matches!(
             locked_rows.last(),
-            Some(ListEntry::HiddenGroup { remaining: 25 })
+            Some(ListEntry::HiddenGroup { remaining: 23 })
         ));
         let mut p = p;
         p.apply(hidden[0], 100, 123);
-        assert_eq!(filter_counts(&p, &pck).hidden, 25);
+        assert_eq!(filter_counts(&p, &pck).hidden, 23);
         // Unlock state is monotonic; the already-complete secret was not a new unlock.
         let next_secret = *pck
             .hidden
@@ -2828,10 +2960,10 @@ mod tests {
             .find(|id| !p.get(**id).unlocked())
             .unwrap();
         p.apply(next_secret, 100, 123);
-        assert_eq!(filter_counts(&p, &pck).hidden, 24);
-        assert_eq!(filter_counts(&p, &pck).unlocked, 6);
-        assert_eq!(filter_counts(&p, &pck).locked, 49);
-        assert_eq!(entries(&p, &pck, Filter::Hidden, false).len(), 24);
+        assert_eq!(filter_counts(&p, &pck).hidden, 22);
+        assert_eq!(filter_counts(&p, &pck).unlocked, 9);
+        assert_eq!(filter_counts(&p, &pck).locked, 46);
+        assert_eq!(entries(&p, &pck, Filter::Hidden, false).len(), 22);
         let all_after_secret_unlock = entries(&p, &pck, Filter::All, false);
         let unlocked_secret_index = all_after_secret_unlock
             .iter()
@@ -2861,6 +2993,8 @@ mod tests {
             scroll_position: 2.0,
             key: "F4".into(),
             pad: false,
+            pad_ps: false,
+            controller_toggle: 0x0302,
         };
         assert_eq!(
             activate_selected(&mut st, &rows, &pck, &p),
@@ -2934,6 +3068,8 @@ mod tests {
             scroll_position: 3.0,
             key: "F4".into(),
             pad: false,
+            pad_ps: false,
+            controller_toggle: 0x0302,
         };
         let c = list(Lang::En, &Pack::default(), &p, &|_| None, &st, 0.6);
         assert!(c.w > 600 && c.h > 400);

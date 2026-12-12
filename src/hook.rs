@@ -1,9 +1,9 @@
 //! Reading what the game reports: the two libHttpClient calls that set a request's body pass
 //! through the mod on their way to libHttpClient, unchanged.
 //!
-//! The slots are found by name in the verified target executable's import table. LARP maps its
-//! image under a known content name and clears that table, so the executable hash is checked
-//! before using its RVAs. If another hook owns either slot, capture stays off.
+//! The slots are found by content ID in a prepared runtime image and the verified target
+//! executable's import table. Prepared module names are only candidate selectors; file and loaded
+//! PE identities, exports, IAT bindings and hashes are checked before either hook is installed.
 #![cfg_attr(feature = "diagnostics", allow(dead_code))]
 use crate::pe;
 use crate::progress::parse_update;
@@ -20,8 +20,8 @@ use std::time::{Duration, Instant};
 
 pub const DLL: &str = "libHttpClient.GDK.dll";
 pub const NAMES: [&str; 2] = ["HCHttpCallRequestSetRequestBodyBytes", "HCHttpCallRequestSetRequestBodyString"];
-const TITLE_IMAGE: &str = "larp-image-b99f876b74d4a77f.dll";
-const PROVIDER_IMAGE: &str = "larp-image-45d7eba75627fecc.dll";
+const TITLE_IMAGE_ID: &str = "b99f876b74d4a77f";
+const PROVIDER_IMAGE_ID: &str = "45d7eba75627fecc";
 const GAME_EXE: &str = "game_scarlett_master.exe";
 const ORIGINAL_HTTP_SHA256: [u8; 32] = [
     0x14, 0xd9, 0x7b, 0x3d, 0x07, 0x1e, 0x0c, 0xe4, 0x61, 0xe7, 0x58, 0xdb, 0xcf, 0x15, 0x11, 0x94,
@@ -30,6 +30,10 @@ const ORIGINAL_HTTP_SHA256: [u8; 32] = [
 const PREPARED_HTTP_SHA256: [u8; 32] = [
     0x1b, 0xa7, 0xba, 0xf9, 0x38, 0xd9, 0xf3, 0x0e, 0xbf, 0xf9, 0xe2, 0x3c, 0x4e, 0xa1, 0x4b, 0x08,
     0x07, 0x8a, 0x21, 0xe4, 0xa5, 0x5f, 0x8e, 0x10, 0x93, 0x0d, 0xad, 0xa0, 0x9b, 0xdc, 0x30, 0x00,
+];
+const PREPARED_TITLE_SHA256: [u8; 32] = [
+    0xba, 0xa0, 0x05, 0x34, 0xdb, 0x1a, 0x9a, 0xf4, 0x38, 0x3d, 0xe5, 0x3d, 0x03, 0x8d, 0xee, 0x39,
+    0x86, 0x80, 0x9e, 0x3a, 0x72, 0xc7, 0xe2, 0x64, 0x2b, 0x56, 0x5d, 0xd5, 0x75, 0x02, 0x12, 0x9b,
 ];
 const GAME_SHA256: [u8; 32] = [
     0xe9, 0x50, 0x20, 0xb2, 0xfa, 0x4a, 0x72, 0x1d, 0xb3, 0xdf, 0x59, 0xfd, 0xec, 0xf7, 0x56, 0x21,
@@ -40,6 +44,11 @@ const MAX_BODY: usize = 64 * 1024;
 static NEXT_BYTES: AtomicUsize = AtomicUsize::new(0);
 static NEXT_STRING: AtomicUsize = AtomicUsize::new(0);
 static ACTIVE: AtomicBool = AtomicBool::new(false);
+static TITLE_CANDIDATE_LOGGED: AtomicBool = AtomicBool::new(false);
+static PROVIDER_CANDIDATE_LOGGED: AtomicBool = AtomicBool::new(false);
+static TITLE_VALIDATION_LOGGED: AtomicBool = AtomicBool::new(false);
+static AMBIGUOUS_CANDIDATE_LOGGED: AtomicBool = AtomicBool::new(false);
+static PROVIDER_VALIDATION_LOGGED: AtomicBool = AtomicBool::new(false);
 static SINK: OnceLock<Mutex<Sender<(u32, u32)>>> = OnceLock::new();
 
 fn observe(body: &[u8]) {
@@ -109,6 +118,27 @@ struct Module {
     name: String,
 }
 
+/// A prepared basename has a runtime-specific prefix but a shared, content-derived image ID.
+/// The prefix is constrained to simple filename characters; the ID remains an exact match.
+fn prepared_image_name(name: &str, image_id: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    let suffix = format!("-image-{image_id}.dll").to_ascii_lowercase();
+    let Some(prefix) = name.strip_suffix(&suffix) else {
+        return false;
+    };
+    !prefix.is_empty()
+        && prefix
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+fn image_candidates<'a>(loaded: &'a [Module], image_id: &str) -> Vec<&'a Module> {
+    loaded
+        .iter()
+        .filter(|m| prepared_image_name(&m.name, image_id))
+        .collect()
+}
+
 #[derive(Clone, Copy)]
 struct ProviderIdentity {
     base: usize,
@@ -118,6 +148,13 @@ struct ProviderIdentity {
 
 fn game_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
+    // Generic loader location: works for larp.exe, darner.exe, vodka.exe, or another host name.
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            dirs.push(parent.to_path_buf());
+        }
+    }
+    // Retain LARP's explicit path as a fallback for launchers that change the working directory.
     if let Some(d) = std::env::var_os("LARP_GAME_DIR") {
         dirs.push(PathBuf::from(d));
     }
@@ -166,12 +203,45 @@ fn module_path(base: usize) -> Option<PathBuf> {
     Some(PathBuf::from(OsString::from_wide(&path[..len])))
 }
 
-/// LARP v1.3.0 uses 16 hex characters in prepared-image basenames and clears the title IAT.
-/// Recover RVAs from the exact game EXE, and verify both the original and prepared provider files.
+/// Compatible prepared images use a shared 16-hex content ID and clear the title IAT. Recover
+/// RVAs from the exact game EXE and verify the prepared title/provider and original HTTP files.
 fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Module, [usize; 2], ProviderIdentity)> {
     let loaded = modules();
-    let image = loaded.iter().find(|m| m.name.eq_ignore_ascii_case(TITLE_IMAGE))?;
-    let provider = loaded.iter().find(|m| m.name.eq_ignore_ascii_case(PROVIDER_IMAGE))?;
+    let titles = image_candidates(&loaded, TITLE_IMAGE_ID);
+    let providers = image_candidates(&loaded, PROVIDER_IMAGE_ID);
+    if titles.len() > 1 || providers.len() > 1 {
+        if !AMBIGUOUS_CANDIDATE_LOGGED.swap(true, Ordering::AcqRel) {
+            log("ambiguous-prepared-image-candidates; capture disabled");
+        }
+        return None;
+    }
+    let image = *titles.first()?;
+    let provider = *providers.first()?;
+    if !TITLE_CANDIDATE_LOGGED.swap(true, Ordering::AcqRel) {
+        log(&format!("prepared-title-candidate-detected: {}", image.name));
+    }
+    if !PROVIDER_CANDIDATE_LOGGED.swap(true, Ordering::AcqRel) {
+        log(&format!("prepared-provider-candidate-detected: {}", provider.name));
+    }
+    let title_path = module_path(image.base)?;
+    if checked.contains(&title_path) {
+        return None;
+    }
+    let Ok(title_bytes) = std::fs::read(&title_path) else {
+        if checked.insert(title_path) {
+            log("prepared-title-file-not-found; capture disabled");
+        }
+        return None;
+    };
+    if !hash_matches(&title_bytes, PREPARED_TITLE_SHA256) {
+        if checked.insert(title_path) {
+            log("prepared-title-hash-mismatch; capture disabled");
+        }
+        return None;
+    }
+    if !TITLE_VALIDATION_LOGGED.swap(true, Ordering::AcqRel) {
+        log("prepared-title-hash-validation-passed");
+    }
     let provider_path = module_path(provider.base)?;
     if checked.contains(&provider_path) {
         return None;
@@ -205,6 +275,9 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
         }
         return None;
     };
+    if !PROVIDER_VALIDATION_LOGGED.swap(true, Ordering::AcqRel) {
+        log("prepared-provider-hash-pe-and-export-validation-passed");
+    }
     let provider_identity = ProviderIdentity { base: provider.base, image: provider_image_id, exports: provider_exports };
     for dir in game_dirs() {
         let path = dir.join(GAME_EXE);
@@ -446,5 +519,71 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
             },
             Err(e) => log(&format!("first-hook-install-failed: {e}; capture-disabled-forward-only")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prepared_images_match_content_ids_across_runtime_prefixes() {
+        for prefix in ["larp", "darner", "vodka"] {
+            assert!(prepared_image_name(
+                &format!("{prefix}-image-{TITLE_IMAGE_ID}.dll"),
+                TITLE_IMAGE_ID
+            ));
+            assert!(prepared_image_name(
+                &format!("{prefix}-image-{PROVIDER_IMAGE_ID}.dll"),
+                PROVIDER_IMAGE_ID
+            ));
+        }
+        assert!(prepared_image_name(
+            "DARNER-IMAGE-45D7EBA75627FECC.DLL",
+            PROVIDER_IMAGE_ID
+        ));
+    }
+
+    #[test]
+    fn malformed_or_wrong_identity_module_names_are_rejected() {
+        for name in [
+            "-image-b99f876b74d4a77f.dll",
+            "darner-image-b99f876b74d4a77e.dll",
+            "darner-image-b99f876b74d4a77f.dll.bak",
+            "darner/image-b99f876b74d4a77f.dll",
+            "larp-image-45d7eba75627fecc.dll",
+        ] {
+            assert!(!prepared_image_name(name, TITLE_IMAGE_ID), "{name}");
+        }
+        assert!(!prepared_image_name(
+            "darner-image-b99f876b74d4a77f.dll",
+            PROVIDER_IMAGE_ID
+        ));
+    }
+
+    #[test]
+    fn duplicate_content_id_candidates_are_detectably_ambiguous() {
+        let loaded = vec![
+            Module {
+                base: 1,
+                name: format!("larp-image-{TITLE_IMAGE_ID}.dll"),
+            },
+            Module {
+                base: 2,
+                name: format!("darner-image-{TITLE_IMAGE_ID}.dll"),
+            },
+            Module {
+                base: 3,
+                name: "unrelated.dll".into(),
+            },
+        ];
+        assert_eq!(image_candidates(&loaded, TITLE_IMAGE_ID).len(), 2);
+        assert!(image_candidates(&loaded, PROVIDER_IMAGE_ID).is_empty());
+    }
+
+    #[test]
+    fn game_search_includes_the_runtime_executable_directory() {
+        let exe_dir = std::env::current_exe().unwrap().parent().unwrap().to_path_buf();
+        assert!(game_dirs().contains(&exe_dir));
     }
 }

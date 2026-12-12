@@ -1,11 +1,14 @@
 # Compatibility
 
-## Tested
+| Runtime / build | Status |
+|---|---|
+| Darner | User-tested with V2 code at `7c12f43`: overlay, both capture hooks, and silent initial recovery of 23 reports worked. The final stable packaging build has not had a separate in-game run. |
+| LARP 1.3.0 | An earlier V1 DLL was tested. V2 has not had a LARP regression run. |
+| CNF-LARP / Vodka | Not runtime-tested. |
+| Other loaders/runtimes | Compatibility is unconfirmed. |
 
-A private build from source revision `adf9aa0` was exercised in game with Cyberleek GTA VI Xbox 1.0.2.1 and LARP 1.3.0 Stable NVIDIA FULL. The user confirmed the overlay and smooth scrolling. Earlier runtime sessions confirmed hook loading, progress recovery, and deduplication.
+The tested game build was Cyberleek GTA VI Xbox 1.0.2.1. The hook identifies prepared images by shared content ID and then performs binary identity, PE, hash, export, and IAT checks. A runtime name or matching filename prefix is not sufficient. Failed or ambiguous checks leave capture disabled.
 
-The public/default DLL omits local achievement artwork and has not been separately exercised in game.
+The project aims to work across runtimes that preserve the required game/provider interfaces; this is a design goal, not a compatibility guarantee. The overlay may still load when achievement capture cannot be safely enabled.
 
-## Not tested
-
-LARP 1.3.1 RC4, Vodka, CNF, Darner, and other runtimes have no runtime compatibility claim. The hook validates the expected executable/import identity and fails closed if checks do not match.
+XInput controls are implemented but have not been runtime-tested. PlayStation glyphs are a display option; direct DualShock/DualSense input is not implemented. Input is not globally blocked, and Escape remains available to the game.

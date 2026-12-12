@@ -1,5 +1,5 @@
-//! An independent GTA VI achievements overlay. It displays progress reported by the game and is
-//! currently runtime-tested only with one compatible local mod loader.
+//! An independent GTA VI achievements overlay. It displays progress reported by the game and has
+//! runtime-tested builds for Darner and an earlier LARP release; other runtimes remain unverified.
 #[cfg(all(feature = "diagnostics", feature = "ui-test"))]
 compile_error!("the diagnostics and ui-test features are mutually exclusive");
 

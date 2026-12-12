@@ -1,5 +1,7 @@
 # Performance
 
-The renderer caches static layers and complete achievement tiles, clips drawing to visible content, retains buffers, and updates the layered window only when the image changes. The closed overlay sleeps without continuously redrawing.
+The offline renderer harness at 1440p-equivalent scale measured warm-scroll p95 at 0.795 ms for V1 and 0.941 ms for V2. These are software-renderer benchmark figures, not game frametime.
 
-The offline profiling example measures the CPU rendering path; it does not include Windows desktop composition or game frame pacing. Smooth scrolling was confirmed by the user in the target game with the private build from `adf9aa0`. No controlled A/B measurement of CPU/GPU frametimes, DLSS Frame Generation/MFG, Streamline, or VRR/G-Sync has been recorded.
+No controlled in-game A/B has measured closed-overlay CPU/GPU cost, frametime, VRR/G-Sync, DLSS Frame Generation/Multi Frame Generation, or Streamline. Do not treat the offline benchmark as evidence for those paths.
+
+For a local A/B, use the same save, route, resolution, settings, frame cap, FG mode, and VRR state. Warm shaders, then capture three 60-second runs without the DLL and three with V2 loaded and the overlay closed. Compare p50/p95/p99 frametime, 1% lows, spikes, CPU/GPU, RAM/VRAM, and base/generated FPS separately when available. Alternate A/B runs to reduce drift.

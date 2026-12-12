@@ -1,4 +1,4 @@
-//! In the game: paths, settings, the hook, larp's own record, and the windows over the game.
+//! Runtime paths, settings, achievement capture, persistence, and overlay windows.
 #![cfg_attr(feature = "diagnostics", allow(dead_code))]
 use crate::config::{self, Config};
 use crate::gfx::Image;
@@ -44,59 +44,76 @@ fn env_path(v: Option<&str>) -> Option<PathBuf> {
     (!v.is_empty()).then(|| PathBuf::from(v))
 }
 
-/// Where the data lives and why: `ACH_DIR` (tests), else beside larp's own saves in `LARP_DATA_DIR`,
-/// else `%LOCALAPPDATA%\larp\achievements` (where larp itself falls back to when it is unset).
-fn pick_dir(ach: Option<&str>, larp_data: Option<&str>, local: &Path) -> (PathBuf, &'static str) {
+/// `ACH_DIR` remains an explicit override. Normal installs use a runtime-neutral folder.
+fn pick_dir(ach: Option<&str>, local: &Path) -> (PathBuf, &'static str) {
     if let Some(d) = ach {
         return (PathBuf::from(d), "ACH_DIR");
     }
-    match env_path(larp_data) {
-        Some(d) => (d.join("achievements"), "LARP_DATA_DIR"),
-        None => (
-            local.join("larp").join("achievements"),
-            "LARP_DATA_DIR not set",
-        ),
-    }
+    (
+        local.join("GTA VI Achievements Enhanced"),
+        "LOCALAPPDATA default",
+    )
 }
 
 pub fn data_dir() -> PathBuf {
     let var = |k| std::env::var(k).ok();
-    pick_dir(
-        var("ACH_DIR").as_deref(),
-        var("LARP_DATA_DIR").as_deref(),
-        &local(),
-    )
-    .0
+    pick_dir(var("ACH_DIR").as_deref(), &local()).0
 }
 
-/// Moves data over once into a folder that has no progress yet, from the first older folder that has:
-/// 2.0's `%LOCALAPPDATA%\larp\achievements`, then v1's `%LOCALAPPDATA%\victory\Achievements`.
-/// Copies `progress.txt`, `config.ini` and own icons; the old folder stays as it was.
-fn migrate(dir: &Path, local: &Path) -> Option<PathBuf> {
-    if dir.join("progress.txt").exists() {
-        return None;
+/// Migrate only into an empty destination and only from one unambiguous, valid old save.
+/// The sources remain untouched; invalid or conflicting sources are deliberately not merged.
+fn migrate(
+    dir: &Path,
+    local: &Path,
+    larp_data: Option<&str>,
+) -> Result<Option<PathBuf>, &'static str> {
+    if ["progress.txt", "progress.txt.bak", "config.ini"]
+        .iter()
+        .any(|name| dir.join(name).exists())
+    {
+        return Ok(None);
     }
-    let olds = [
+    let mut candidates = vec![
         local.join("larp").join("achievements"),
         local.join("victory").join("Achievements"),
     ];
-    let old = olds
-        .into_iter()
-        .find(|o| o != dir && o.join("progress.txt").exists())?;
-    let _ = std::fs::create_dir_all(dir.join("icons"));
-    for f in ["config.ini", "progress.txt"] {
-        if old.join(f).exists() && !dir.join(f).exists() {
-            let _ = std::fs::copy(old.join(f), dir.join(f));
+    if let Some(path) = env_path(larp_data) {
+        candidates.push(path.join("achievements"));
+    }
+    candidates.sort();
+    candidates.dedup();
+    let mut valid = Vec::new();
+    for old in candidates.into_iter().filter(|old| old != dir) {
+        let progress = old.join("progress.txt");
+        let backup = progress.with_extension("txt.bak");
+        let parsed = std::fs::read_to_string(&progress)
+            .ok()
+            .and_then(|text| Progress::try_from_text(&text).ok())
+            .or_else(|| {
+                std::fs::read_to_string(&backup)
+                    .ok()
+                    .and_then(|text| Progress::try_from_text(&text).ok())
+            });
+        if let Some(progress) = parsed {
+            valid.push((old, progress));
         }
     }
-    for e in std::fs::read_dir(old.join("icons"))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        let _ = std::fs::copy(e.path(), dir.join("icons").join(e.file_name()));
+    if valid.len() > 1 {
+        return Err("multiple valid legacy stores found; migration skipped");
     }
-    Some(old)
+    let Some((old, progress)) = valid.pop() else {
+        return Ok(None);
+    };
+    std::fs::create_dir_all(dir).map_err(|_| "could not create data directory")?;
+    progress::save(&dir.join("progress.txt"), &progress)
+        .map_err(|_| "could not migrate progress")?;
+    let config = old.join("config.ini");
+    if config.is_file() {
+        let tmp = dir.join("config.ini.tmp");
+        std::fs::copy(&config, &tmp).map_err(|_| "could not migrate config")?;
+        std::fs::rename(tmp, dir.join("config.ini")).map_err(|_| "could not commit config")?;
+    }
+    Ok(Some(old))
 }
 
 fn read_text(p: &Path) -> Option<String> {
@@ -111,6 +128,89 @@ fn read_text(p: &Path) -> Option<String> {
         return String::from_utf16(&u).ok();
     }
     Some(String::from_utf8_lossy(&b).into_owned())
+}
+
+struct StoreLock(HANDLE);
+
+impl StoreLock {
+    fn acquire(path: &Path) -> std::io::Result<Self> {
+        let normalized = path.to_string_lossy().to_ascii_lowercase();
+        let hash = normalized.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+        });
+        let name = wide(&format!("Local\\GtaViAchievements_{hash:016x}"));
+        let handle = unsafe { CreateMutexW(std::ptr::null_mut(), 0, name.as_ptr()) };
+        if handle.is_null() {
+            return Err(std::io::Error::last_os_error());
+        }
+        // WAIT_OBJECT_0 and WAIT_ABANDONED both grant ownership; the latter means the previous
+        // process exited while holding the mutex, so the file is validated again under the lock.
+        let wait = unsafe { WaitForSingleObject(handle, u32::MAX) };
+        if wait != 0 && wait != 0x80 {
+            let error = std::io::Error::last_os_error();
+            unsafe { CloseHandle(handle) };
+            return Err(error);
+        }
+        Ok(Self(handle))
+    }
+}
+
+impl Drop for StoreLock {
+    fn drop(&mut self) {
+        unsafe {
+            ReleaseMutex(self.0);
+            CloseHandle(self.0);
+        }
+    }
+}
+
+fn with_store_lock<T>(path: &Path, f: impl FnOnce() -> std::io::Result<T>) -> std::io::Result<T> {
+    let _lock = StoreLock::acquire(path)?;
+    f()
+}
+
+fn backup_path(path: &Path) -> PathBuf {
+    path.with_extension("txt.bak")
+}
+
+/// Reads only a valid main/backup file. If both are damaged, callers must not overwrite either.
+fn load_store(path: &Path) -> std::io::Result<(Progress, bool)> {
+    let backup = backup_path(path);
+    let parse = |p: &Path| -> Option<Progress> {
+        let text = std::fs::read_to_string(p).ok()?;
+        Progress::try_from_text(&text).ok()
+    };
+    if let Some(progress) = parse(path) {
+        // A stale empty main file must not replace a valid backup containing real progress.
+        if progress.items.is_empty() {
+            if let Some(recovered) = parse(&backup).filter(|p| !p.items.is_empty()) {
+                let restore = path.with_extension("txt.restore");
+                std::fs::copy(&backup, &restore)?;
+                std::fs::rename(restore, path)?;
+                return Ok((recovered, false));
+            }
+        }
+        // A valid but empty file can have been created by an earlier DLL that loaded without
+        // installing its hooks. It must not make the game's first save replay look initialized.
+        let needs_initial_import = progress.items.is_empty();
+        return Ok((progress, needs_initial_import));
+    }
+    if let Some(progress) = parse(&backup) {
+        let needs_initial_import = progress.items.is_empty();
+        let restore = path.with_extension("txt.restore");
+        std::fs::copy(&backup, &restore)?;
+        std::fs::rename(restore, path)?;
+        return Ok((progress, needs_initial_import));
+    }
+    if path.exists() || backup.exists() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "progress and backup are both missing or invalid; refusing to overwrite",
+        ));
+    }
+    let empty = Progress::new();
+    progress::save(path, &empty)?;
+    Ok((empty, true))
 }
 
 fn language(cfg: &Config) -> Lang {
@@ -392,16 +492,16 @@ impl Pad {
             Pad((!f.is_null()).then(|| std::mem::transmute(f)))
         }
     }
-    fn buttons(&self) -> u16 {
-        let Some(get) = self.0 else { return 0 };
-        let mut all = 0;
+    fn buttons(&self) -> [u16; 4] {
+        let Some(get) = self.0 else { return [0; 4] };
+        let mut buttons = [0; 4];
         for i in 0..4 {
             let mut s = XINPUT_STATE::default();
             if unsafe { get(i, &mut s) } == 0 {
-                all |= s.buttons;
+                buttons[i as usize] = s.buttons;
             }
         }
-        all
+        buttons
     }
 }
 
@@ -436,7 +536,7 @@ impl Icons {
     }
 }
 
-fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
+fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
     let class = wide("LarpAchievements");
     let wc = WNDCLASSW {
         style: 0,
@@ -486,28 +586,34 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
 
     // progress
     let path = dir.join("progress.txt");
-    let first_run = !path.exists();
-    let mut progress = read_text(&path)
-        .map(|t| Progress::from_text(&t))
-        .unwrap_or_default();
-    if first_run {
-        if progress::save(&path, &progress).is_ok() {
-            log("progress-store-created");
-        } else {
-            log("progress-store-create-failed");
+    let (mut progress, first_run, store_writable) = match with_store_lock(&path, || {
+        if migration_blocked && !path.exists() && !backup_path(&path).exists() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "legacy stores conflict; leaving new progress store uncreated",
+            ));
         }
-    }
+        load_store(&path)
+    }) {
+        Ok((progress, first_run)) => (progress, first_run, true),
+        Err(error) => {
+            log(&format!("progress-store-invalid-or-unavailable: {error}"));
+            (Progress::new(), false, false)
+        }
+    };
     log(&format!(
         "{} of {} unlocked so far{}",
         pack.unlocked_among(&pack.ids, &progress),
         pack.ids.len(),
         if first_run {
-            " (first run: importing quietly)"
+            " (initial progress sync pending)"
         } else {
             ""
         }
     ));
-    let mut quiet_until: Option<Instant> = None;
+    let mut initial_import = progress::InitialImport::new(first_run);
+    let mut save_pending = false;
+    let mut save_retry_at = Instant::now();
     let sound = chime(cfg.sound_volume);
 
     let pad = Pad::new();
@@ -531,8 +637,10 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
         detail_scroll_lines: 0,
         scroll_row: 0,
         scroll_position: 0.0,
-        key: crate::config::key_name(cfg.key),
+        key: crate::config::hotkey_name(cfg.key, cfg.key_modifiers),
         pad: false,
+        pad_ps: cfg.controller_glyphs == config::ControllerGlyphs::PlayStation,
+        controller_toggle: cfg.controller_toggle,
     };
     let mut list_open = false;
     let mut retained_list = ui::RetainedList::default();
@@ -540,7 +648,7 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
     let mut was_focused = false;
     let mut last_frame_time = Instant::now();
     let mut prev_keys = [false; 11];
-    let mut prev_pad = 0u16;
+    let mut prev_pad = [0u16; 4];
     #[cfg(feature = "ui-test")]
     let mut ui_test_chord_was_down = false;
 
@@ -559,19 +667,37 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
             last_find = Instant::now();
         }
 
-        let mut changed = false;
-        // what the game reported
+        let mut ready_reports = Vec::new();
         while let Ok((id, pct)) = rx.try_recv() {
-            if first_run && quiet_until.is_none() {
-                quiet_until = Some(Instant::now() + Duration::from_secs(90));
+            ready_reports.extend(initial_import.observe(id, pct, now(), Instant::now()));
+        }
+        if let Some(settled) = initial_import.flush_if_idle(Instant::now()) {
+            let recovered = settled
+                .iter()
+                .filter(|report| report.initial_import)
+                .count();
+            if recovered > 0 {
+                log(&format!(
+                    "initial progress import completed: {recovered} distinct reports"
+                ));
+            } else if !settled.is_empty() {
+                log("isolated initial report released as a live event");
             }
-            let quiet = quiet_until.is_some_and(|t| Instant::now() < t);
+            ready_reports.extend(settled);
+        }
+        let mut changed = false;
+        // Reports are buffered briefly on first sync so isolated live unlocks still notify,
+        // while a multi-ID save replay is recovered silently.
+        for report in ready_reports {
+            let id = report.id;
+            let pct = report.pct;
+            let quiet = !store_writable || report.initial_import;
             let aggregate_was_unlocked = pack.is_unlocked(&progress, pack::AGGREGATE_ID);
             let effect = progress::record_report(
                 &mut progress,
                 id,
                 pct,
-                if quiet { 0 } else { now() },
+                if quiet { 0 } else { report.detected_at },
                 !quiet,
             );
             changed |= effect.changed;
@@ -592,10 +718,26 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
             }
         }
         if changed {
-            if let Err(e) = progress::save(&path, &progress) {
-                log(&format!("could not save progress: {e}"));
-            }
+            save_pending = true;
             dirty = true;
+        }
+        if save_pending && store_writable && Instant::now() >= save_retry_at {
+            let saved = with_store_lock(&path, || {
+                let (mut latest, _) = load_store(&path)?;
+                latest.merge_from(&progress);
+                progress::save(&path, &latest)?;
+                Ok(latest)
+            });
+            match saved {
+                Ok(latest) => {
+                    progress = latest;
+                    save_pending = false;
+                }
+                Err(e) => {
+                    save_retry_at = Instant::now() + Duration::from_secs(5);
+                    log(&format!("could not safely save progress; will retry: {e}"));
+                }
+            }
         }
 
         let rect = client(game);
@@ -615,8 +757,16 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
             }
             ui_test_chord_was_down = chord_down;
         }
+        let modifier_state = (if key(0x11) { 1 } else { 0 })
+            | (if key(0x10) || key(0xa0) || key(0xa1) {
+                2
+            } else {
+                0
+            })
+            | (if key(0x12) { 4 } else { 0 });
+        let hotkey_down = focused && key(cfg.key as i32) && modifier_state == cfg.key_modifiers;
         let keys = [
-            focused && key(cfg.key as i32),
+            hotkey_down,
             focused && key(0x21),
             focused && key(0x22),
             focused && key(0x09),
@@ -632,10 +782,10 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
         // returning to the game must not produce an unexpected navigation/toggle edge.
         let pressed = |i: usize| !regained_focus && keys[i] && !prev_keys[i];
         let shift = focused && (key(0x10) || key(0xa0) || key(0xa1));
-        let b = if focused { pad.buttons() } else { 0 };
-        let down = |mask: u16| !regained_focus && b & mask == mask && prev_pad & mask != mask;
+        let b = if focused { pad.buttons() } else { [0; 4] };
+        let down = |mask: u16| !regained_focus && config::pad_chord_pressed(&b, &prev_pad, mask);
         let was_open = list_open;
-        let toggle_chord = down(PAD_DOWN | PAD_LB | PAD_RB);
+        let toggle_chord = cfg.controller_toggle != 0 && down(cfg.controller_toggle);
         let filter_chord = down(PAD_UP | PAD_LB | PAD_RB);
         if pressed(0) || toggle_chord {
             list_open = !list_open;
@@ -644,7 +794,7 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
             }
             dirty = true;
         }
-        if list_open {
+        if list_open && !toggle_chord {
             if st.detail_id.is_some() {
                 if pressed(9) || down(PAD_B) {
                     let rows = ui::entries(&progress, &pack, st.filter, st.expand_hidden);
@@ -832,7 +982,7 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf) {
             }
         }
         // the footer follows the device used last
-        let pad_now = if b & !prev_pad != 0 {
+        let pad_now = if config::pad_new_button(&b, &prev_pad) {
             true
         } else if (0..keys.len()).any(pressed) {
             false
@@ -1009,11 +1159,7 @@ pub fn start(hook: bool) {
         )
     } else {
         let var = |k| std::env::var(k).ok();
-        pick_dir(
-            var("ACH_DIR").as_deref(),
-            var("LARP_DATA_DIR").as_deref(),
-            &local(),
-        )
+        pick_dir(var("ACH_DIR").as_deref(), &local())
     };
     let _ = if diagnostic {
         std::fs::create_dir_all(&dir)
@@ -1042,11 +1188,25 @@ pub fn start(hook: bool) {
     } else {
         "data-directory-selected"
     });
-    if !diagnostic && !ui_test {
-        if migrate(&dir, &local()).is_some() {
-            log("legacy-progress-migration-completed");
+    let _migration_blocked = if !diagnostic && !ui_test {
+        let legacy_larp = std::env::var("LARP_DATA_DIR").ok();
+        match with_store_lock(&dir.join("progress.txt"), || {
+            migrate(&dir, &local(), legacy_larp.as_deref())
+                .map_err(|why| std::io::Error::new(std::io::ErrorKind::Other, why))
+        }) {
+            Ok(Some(source)) => {
+                log(&format!("legacy-data-migrated-from {}", source.display()));
+                false
+            }
+            Err(error) => {
+                log(&format!("legacy-data-migration-skipped: {error}"));
+                true
+            }
+            Ok(None) => false,
         }
-    }
+    } else {
+        false
+    };
     let (tx, rx) = channel();
     let _ = TX.set(Mutex::new(tx.clone()));
     if hook && !ui_test {
@@ -1055,7 +1215,7 @@ pub fn start(hook: bool) {
     #[cfg(feature = "diagnostics")]
     std::thread::spawn(move || diagnostic_sink(rx, dir));
     #[cfg(not(feature = "diagnostics"))]
-    std::thread::spawn(move || ui(rx, dir));
+    std::thread::spawn(move || ui(rx, dir, _migration_blocked));
 }
 
 unsafe extern "system" fn initialize_after_loader(_: *mut c_void) -> u32 {
@@ -1103,23 +1263,18 @@ mod tests {
     }
 
     #[test]
-    fn picks_the_folder() {
+    fn picks_the_neutral_data_folder() {
         let local = Path::new(r"C:\Users\u\AppData\Local");
         assert_eq!(
-            pick_dir(Some(r"C:\t"), Some(r"D:\Larp\data"), local),
+            pick_dir(Some(r"C:\t"), local),
             (PathBuf::from(r"C:\t"), "ACH_DIR")
         );
         assert_eq!(
-            pick_dir(None, Some(r"D:\Larp\data"), local),
-            (PathBuf::from(r"D:\Larp\data\achievements"), "LARP_DATA_DIR")
-        );
-        assert_eq!(
-            pick_dir(None, Some(" \" \" "), local),
-            (local.join(r"larp\achievements"), "LARP_DATA_DIR not set")
-        );
-        assert_eq!(
-            pick_dir(None, None, local),
-            (local.join(r"larp\achievements"), "LARP_DATA_DIR not set")
+            pick_dir(None, local),
+            (
+                local.join("GTA VI Achievements Enhanced"),
+                "LOCALAPPDATA default"
+            )
         );
     }
 
@@ -1136,29 +1291,100 @@ mod tests {
             std::fs::create_dir_all(d.join("icons")).unwrap();
             std::fs::write(d.join(f), t).unwrap();
         };
-        // v1 only: it moves into the new folder
-        put(&v1, "progress.txt", "v1");
-        assert_eq!(migrate(&new, &root), Some(v1.clone()));
+        // A single valid old store migrates without removing its source.
+        let valid = "# achievements-progress-v3\n3 100 1700000000\n";
+        put(&v1, "progress.txt", valid);
+        assert_eq!(migrate(&new, &root, None).unwrap(), Some(v1.clone()));
         assert_eq!(
-            std::fs::read_to_string(new.join("progress.txt")).unwrap(),
-            "v1"
+            Progress::try_from_text(&std::fs::read_to_string(new.join("progress.txt")).unwrap())
+                .unwrap(),
+            Progress::try_from_text(valid).unwrap()
         );
-        // the new folder has progress now: nothing moves again
-        put(&app, "progress.txt", "2.0");
-        assert_eq!(migrate(&new, &root), None);
-        // 2.0's folder wins over v1, settings and icons come along, the old files stay
+        // Existing destination is never overwritten.
+        put(
+            &app,
+            "progress.txt",
+            "# achievements-progress-v3\n4 100 1700000000\n",
+        );
+        assert_eq!(migrate(&new, &root, None).unwrap(), None);
+        // Multiple valid sources are ambiguous and are not merged.
         std::fs::remove_dir_all(&new).unwrap();
-        put(&app, "config.ini", "key = F11");
-        put(&app, r"icons\5.png", "png");
-        assert_eq!(migrate(&new, &root), Some(app.clone()));
         assert_eq!(
-            std::fs::read_to_string(new.join("progress.txt")).unwrap(),
-            "2.0"
+            migrate(&new, &root, None).unwrap_err(),
+            "multiple valid legacy stores found; migration skipped"
         );
-        assert!(new.join("config.ini").exists() && new.join(r"icons\5.png").exists());
+        assert!(!new.join("progress.txt").exists());
         assert!(app.join("progress.txt").exists());
-        // the AppData folder itself never moves into itself
-        assert_eq!(migrate(&app, &root), None);
+        assert!(v1.join("progress.txt").exists());
+        assert!(migrate(&app, &root, None).unwrap().is_none());
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn store_recovers_the_last_valid_copy_and_refuses_double_corruption() {
+        let dir = std::env::temp_dir().join(format!("ach-store-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("progress.txt");
+        let (mut progress, first_run) = load_store(&path).unwrap();
+        assert!(first_run);
+        progress.apply(4, 100, 40);
+        progress::save(&path, &progress).unwrap();
+        std::fs::write(&path, "damaged main").unwrap();
+        let (recovered, first_run) = load_store(&path).unwrap();
+        assert!(first_run);
+        // The backup was the previous valid empty store, so its initial import is still pending.
+        assert!(!recovered.get(4).unlocked());
+
+        std::fs::write(&path, "broken").unwrap();
+        std::fs::write(backup_path(&path), "also broken").unwrap();
+        assert!(load_store(&path).is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "broken");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn migrated_empty_progress_file_still_requires_initial_import() {
+        let dir = std::env::temp_dir().join(format!("ach-empty-import-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let legacy = dir.join("larp").join("achievements");
+        let target = dir.join("GTA VI Achievements Enhanced");
+        std::fs::create_dir_all(&legacy).unwrap();
+        let empty = "# achievements-progress-v3\n# id percent unlocked_unix (0 means unknown)\n";
+        std::fs::write(legacy.join("progress.txt"), empty).unwrap();
+
+        assert_eq!(migrate(&target, &dir, None).unwrap(), Some(legacy));
+        let (progress, needs_import) = load_store(&target.join("progress.txt")).unwrap();
+        assert!(progress.items.is_empty());
+        assert!(needs_import);
+
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn empty_main_store_does_not_replace_a_nonempty_valid_backup() {
+        let dir = std::env::temp_dir().join(format!("ach-empty-backup-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("progress.txt");
+        std::fs::write(
+            &path,
+            "# achievements-progress-v3\n# id percent unlocked_unix (0 means unknown)\n",
+        )
+        .unwrap();
+        std::fs::write(
+            backup_path(&path),
+            "# achievements-progress-v3\n6 100 1700000000\n",
+        )
+        .unwrap();
+
+        let (progress, needs_import) = load_store(&path).unwrap();
+        assert!(!needs_import);
+        assert_eq!(progress.get(6).unlocked_at, 1_700_000_000);
+        assert_eq!(
+            Progress::try_from_text(&std::fs::read_to_string(path).unwrap()).unwrap(),
+            progress
+        );
+
+        let _ = std::fs::remove_dir_all(dir);
     }
 }
