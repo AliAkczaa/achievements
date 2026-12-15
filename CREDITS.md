@@ -2,7 +2,7 @@
 
 ## Project
 
-**GTA VI Achievements Enhanced** is developed and maintained by **MowMiAli(Ali#0422)**.
+**GTA VI Achievements Enhanced** is developed and maintained by **MowMiAli** (Fluxer: **Ali#0422**).
 
 ## Original project and upstream
 
