@@ -6,3 +6,37 @@
 /progress.txt
 .env*
 /pack/achievement-icons/CREDITS.local.txt
+
+# Local game saves and private data
+*.sav
+*.save
+*.asav
+*.bak
+
+# Dumps, traces, captures, and diagnostic output
+*.dmp
+*.dump
+*.core
+*.etl
+*.trace
+*.pcap
+*.profraw
+*.profdata
+*.jsonl
+/diagnostics/
+/dumps/
+/captures/
+/recordings/
+/exports/
+/private-data/
+/local-data/
+
+# Local archives and generated artifacts
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tmp
+/artifacts/
+/screenshots/

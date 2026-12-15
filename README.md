@@ -63,7 +63,7 @@ Follow 35 checklist entries across story, exploration and discovery. Look for `â
 
 ## What's new in V3
 
-V3 adds the 100% checklist, Extended Statistics, save-backed character data and Criminal Profile, all twelve UI languages, and a refined Astra interface. It also improves controller navigation, input handling, rendering reuse, and save refresh behavior. See [the changelog](CHANGELOG.md).
+V3 adds the 100% checklist, Extended Statistics, save-backed character data and Criminal Profile, all twelve UI languages, and a refined dark-and-gold interface. It also improves controller navigation, input handling, rendering reuse, and save refresh behavior. See [the changelog](CHANGELOG.md).
 
 ## Install or update
 
