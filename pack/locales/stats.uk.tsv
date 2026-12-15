@@ -1,0 +1,253 @@
+# Extended Statistics V3
+stats.animals_photographed	Сфотографовані тварини
+stats.animals_studied	Вивчені тварини
+stats.arrests	Арешти
+stats.bank_balance	Банківський баланс
+stats.base_jumps	Стрибки BASE
+stats.binoculars	Бінокль
+stats.buffs_focus	Використано підсилень фокусу
+stats.buffs_health	Зміцнює здоров'я
+stats.buffs_stamina	Підвищує витривалість
+stats.cardio_level	Витривалість
+stats.category.activities	Активності
+stats.category.collections	Колекції та відкриття
+stats.category.combat	Бій і поліція
+stats.category.development	Розвиток персонажа
+stats.category.finances	Фінанси
+stats.category.overview	Огляд
+stats.category.records	Рекорди й улюблене
+stats.category.travel	Подорожі й транспорт
+stats.category_owner_hint	Категорія · Персонаж
+stats.challenges	Завдання виконано
+stats.cigarettes	Сигарети вживані
+stats.collectible_cards	Колекційні картки
+stats.collectible_sets	Колекційні набори
+stats.collectibles	Колекціонування знайдено
+stats.criminal_profile_level	Пороговий рівень кримінального профілю
+stats.criminal_profile_score	Бали кримінального профілю
+stats.dancing	Час, проведений в танцях
+stats.deaths	Смерті
+stats.discoverables	Виявлені предмети знайдено
+stats.distance_air	Відстань, пройдена повітрям
+stats.distance_foot	Відстань пішки
+stats.distance_land	Відстань, пройдена по суші
+stats.distance_running	Пройдена дистанція бігу
+stats.distance_swimming	Відстань, пройдена запливом
+stats.distance_total	Загальна пройдена відстань
+stats.distance_underwater	Відстань, пройдена під водою
+stats.distance_vehicles	Відстань, пройдена транспортними засобами
+stats.distance_walking	Відстань під час ходьби
+stats.distance_water	Відстань, пройдена водою
+stats.drinks_consumed	Спожиті напої
+stats.drone_routes	Безпілотні маршрути завершено
+stats.duration_format	{d}д {h}г {m}хв {s}с
+stats.earned_buckme	Buck Me
+stats.earned_pickups	Зібрані гроші
+stats.earned_robberies	Пограбування
+stats.earned_safe	Сейфи
+stats.earned_tasks	Завдання
+stats.earned_tills	Каси
+stats.favorite_aircraft	Улюблений літальний апарат
+stats.favorite_land_vehicle	Улюблений наземний транспорт
+stats.favorite_vehicle	Улюблений транспорт
+stats.favorite_watercraft	Улюблений водний транспорт
+stats.favorite_weapon	Улюблена зброя
+stats.fish_caught	Риба спіймана
+stats.fish_largest_species	Вид найбільшої риби
+stats.fish_lost	Втрачена риба
+stats.fish_species	Спіймані види риб
+stats.flashlight	Ліхтарик
+stats.focus_level	Зосередженість
+stats.food_consumed	Споживана їжа
+stats.headphones	Навушники
+stats.headshots	Постріли в голову
+stats.heat_areas	Зони тепла очищені
+stats.holdups	Блокування завершено
+stats.hoop_location	Баскетбольне кільце {n}
+stats.incapacitated_enemies	Вороги недієздатні
+stats.incapacitated_law	Правоохоронці визнані недієздатними
+stats.kills_animals	Тварини вбиті
+stats.kills_armed	Збройні вбивства
+stats.kills_civilians	Загинули мирні жителі
+stats.kills_driveby	Проїзд вбиває
+stats.kills_enemies	Вороги вбиті
+stats.kills_law	Загинули правоохоронці
+stats.kills_runover	Люди перебігають
+stats.kills_total	Всього вбивств
+stats.kills_vehicle_weapon	Вбивства з автомобільної зброї
+stats.knife_flights	Польоти ножів виконані
+stats.map_named_regions_visited	Відвідані іменовані регіони
+stats.map_regions_revealed	Відкриті регіони мапи
+stats.masks	Маски
+stats.meditations	Унікальні медитації завершені
+stats.metal_detector	Металошукач
+stats.minigolf	Поля для міні-гольфу завершено
+stats.no	Ні
+stats.no_save	Читабельне збереження не знайдено
+stats.no_values	У цьому розділі немає статистики
+stats.overpowers_focus	Використано здібностей фокусу
+stats.overpowers_health	Здоров'я перемагає
+stats.overpowers_stamina	Витривалість перемагає
+stats.owner.general	Загальне
+stats.owner.jason	Джейсон
+stats.owner.lucia	Лусія
+stats.play_time	Загальний час гри
+stats.pocket_money	Готівка в касі
+stats.pool_opponents	Пул противників переможений
+stats.race_medals	Гонка виклик золотих медалей
+stats.races_won	Виграні унікальні гонки
+stats.relationship	Стосунки між персонажами
+stats.relationship.detail	Рівень стосунків {level} · сюжетний діапазон {min}–{max}
+stats.safe_robberies	Сейфи пограбовані
+stats.save_not_active	Цей слот може бути неактивним
+stats.save_source	Збереження {slot} · {date} · {source}
+stats.shooting_medals	Золоті медалі стрільбища
+stats.shots_fired	Постріли
+stats.special_meter	Шкала особливої здібності
+stats.spent_clothing	Одяг
+stats.spent_drinks	Напої
+stats.spent_food	Їжа
+stats.spent_fuel	Пальне
+stats.spent_garages	Гаражі
+stats.spent_hair	Зачіски
+stats.spent_registration	Реєстрація транспорту
+stats.spent_repairs	Ремонт транспорту
+stats.spent_tattoos	Татуювання
+stats.spent_tickets	Квитки
+stats.spent_vehicle_mods	Модифікації транспорту
+stats.spent_weapons	Зброя
+stats.stale	Дані можуть бути застарілими
+stats.stealth_takedowns	Стелс-тейкдауни
+stats.stolen_by_slimjim	Автомобілі, викрадені за допомогою Slim Jim
+stats.stolen_by_window	Автомобілі викрали через розбите вікно
+stats.stolen_vehicles	Викрадені транспортні засоби
+stats.strength_level	Сила
+stats.stunt_jumps	Каскадерські стрибки виконано
+stats.stunts	Виконані унікальні трюки
+stats.tab	Статистика
+stats.time_aircraft	Час в літаку
+stats.time_cover	Час за укриттям
+stats.time_in_vehicles	Час в транспорті
+stats.time_jogging	Час бігу
+stats.time_on_foot	Час пішки
+stats.time_parachute	Час на парашуті
+stats.time_running	Час біжить
+stats.time_sprinting	Спринт часу
+stats.time_stealth	Час у непомітності
+stats.time_swimming	Час плавання
+stats.time_underwater	Час під водою
+stats.time_walking	Час ходьби
+stats.time_watercraft	Час у водному транспорті
+stats.total_earned	Загальна кількість зароблених грошей
+stats.total_funds	Загальні кошти
+stats.under_bridges	Виконано трюки під мостом
+stats.unit.distance	м
+stats.vaults_robbed	Пограбовані сховища
+stats.vaults_unique	Пограбовано унікальні сховища
+stats.vehicles_studied	Вивчені транспортні засоби
+stats.video_games	Розпочато аркадні ігри
+stats.wanted_evaded_any	Втеча бажаних рівнів
+stats.wanted_evaded_level	Втеча за рівня розшуку {n}
+stats.wanted_reached_any	Бажаних рівнів досягнуто
+stats.wanted_reached_level	Досягнуто рівень розшуку {n}
+stats.wanted_time_any	Витрачений час бажаний
+stats.wanted_time_level	Час на рівні розшуку {n}
+stats.weapons_studied	Зброю вивчали
+stats.workouts	Тренування завершено
+stats.yes	Так
+stats.source_game_save	збереження гри
+stats.source_larp	збереження LARP
+stats.unit.meter	м
+stats.unit.kilometer	км
+stats.duration_day	д
+stats.duration_hour	год
+stats.duration_minute	хв
+stats.duration_second	с
+stats.finance.summary	Підсумок
+stats.finance.income	Доходи
+stats.finance.expenses	Витрати
+stats.hoops_found	Влучання в кільце
+credits_source_gta6_explorer	GTA VI Explorer — дослідження меню статистики
+stats.progress.live_completion	Поточне проходження гри
+stats.progress.last_completion	Проходження · останні дані з гри
+stats.progress.save_completion	Загальне проходження за збереженням
+stats.progress.story	Прогрес сюжету в збереженні
+stats.progress.map_regions	Відкриті регіони мапи
+stats.finance.bank_both	Сумарний баланс персонажів у банку
+stats.finance.cash_both	Сумарні готівкові кошти персонажів
+stats.finance.categories_may_overlap	Категорії доходів можуть перетинатися — не додавайте їх.
+stats.section.progress	Прогрес гри
+stats.section.development	Розвиток персонажа
+stats.section.criminal_profile	Кримінальний профіль
+stats.section.abilities	Використання здібностей
+stats.section.boosts	Використання підсилень
+stats.section.income	Джерела доходу
+stats.section.expenses	Витрати
+stats.section.combat	Бій
+stats.section.crime	Злочини
+stats.section.police	Поліція та переслідування
+stats.section.distance	Подолані відстані
+stats.section.travel_time	Час у дорозі
+stats.section.vehicles	Транспорт
+stats.section.sport	Спорт і мініігри
+stats.section.stunts	Трюки та випробування
+stats.section.fishing	Риболовля
+stats.section.lifestyle	Стиль життя
+stats.section.exploration	Дослідження світу
+stats.section.collections	Колекції
+stats.section.equipment	Спорядження
+stats.section.favorites	Улюблене
+stats.section.personal_records	Особисті рекорди
+stats.wanted.level	Рівень
+stats.wanted.times	Досягнення
+stats.wanted.escapes	Втечі
+stats.wanted.time_cumulative	Час на цьому рівні або вище
+stats.wanted.time_note	Час накопичується між рівнями — не додавайте його.
+stats.section.featured	Головне
+stats.finance.total_earned	Усього зароблено
+stats.finance.total_spent	Усього витрачено
+stats.earned_vehicle_sales	Продаж транспорту
+stats.earned_jewelry_sales	Продаж прикрас
+stats.earned_drug_sales	Продаж наркотиків
+stats.earned_collectible_sales	Продаж колекцій
+stats.earned_interest	Відсотки за заощадженнями
+stats.earned_looting	Грабунок
+stats.savings_deposits	Внески на ощадний рахунок
+stats.investments_made	Інвестиції
+stats.earned_marked_bills	Збут мічених купюр
+stats.spent_tips	Чайові
+stats.spent_tolls	Плата за дороги
+stats.spent_taxis	Таксі
+stats.spent_nails	Манікюр
+stats.spent_ammo	Набої
+stats.spent_zombix	Zombix
+stats.spent_transport	Громадський транспорт
+stats.spent_piercings	Пірсинг
+stats.spent_hotel_tips	Чайові в готелі
+stats.spent_makeup	Макіяж
+stats.spent_rydeme	Поїздки RydeMe
+stats.spent_parachutes	Парашути
+stats.spent_weapon_mods	Модифікації зброї
+stats.spent_armor	Бронежилети
+stats.spent_activities	Активності
+stats.spent_alcohol	Алкоголь
+stats.spent_waitstaff	Чайові персоналу
+stats.spent_fast_food	Фастфуд
+stats.spent_room_service	Обслуговування номера
+stats.spent_explosives	Вибухівка
+stats.spent_melee_weapons	Холодна зброя
+stats.spent_vehicle_recovery	Повернення транспорту
+stats.spent_snacks	Перекуси
+stats.spent_misc	Інше
+stats.spent_grill	Грілзи
+stats.nav.category	Категорія
+stats.nav.character	Персонаж
+stats.visible_range	{start}–{end} із {total}
+stats.equipment.acquired	Отримано
+stats.equipment.not_acquired	Не отримано
+stats.travel.overlap_note	Категорії дистанції можуть перетинатися — не додавайте їх.
+stats.profile.professional	Професіонал
+stats.profile.hardened	Загартований
+stats.profile.violent	Жорстокий
+stats.profile.psycho	Психопат
+stats.profile.irredeemable	Невиправний

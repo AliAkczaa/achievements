@@ -1,15 +1,22 @@
 # Changelog
 
-## 2.0.0 — V2 stable (December 12, 2026)
+## 3.0.0
 
-- Added runtime-neutral local storage and safe one-time migration from an unambiguous legacy data folder; `ACH_DIR` remains supported.
-- Added configurable keyboard/XInput overlay toggles and controller glyph preferences.
-- Matched prepared title/provider images by their shared content IDs while retaining executable, PE, hash, export, and hook rollback checks.
-- User-tested on Darner: overlay, both achievement hooks, and silent initial recovery of 23 reports.
-- Kept a single self-contained DLL, local progress, and the optimized retained renderer.
-- Default builds omit third-party achievement artwork. Optional locally supplied art is documented in [PRIVATE_ARTWORK.md](docs/PRIVATE_ARTWORK.md).
-- Achievement ID-to-title mapping remains provisional; Vodka/CNF-LARP and in-game FG/MFG/VRR performance are not verified.
+GTA VI Achievements Enhanced expands the original achievement overlay with deeper progress tools.
 
-## 1.0.0-beta.1 — V1 baseline
+- Added Extended Statistics across eight categories, with general, Jason, and Lucia views.
+- Added the 35-item 100% Completion checklist with live reading, estimates, stale-state labels, and missing-data handling.
+- Added Criminal Profile, relationship and development details, and save-backed statistics where values are verified.
+- Completed UI localization in 12 languages plus automatic language selection.
+- Refined Astra's dark and gold interface, keyboard and controller navigation, rendering reuse, and save refresh behavior.
+- Preserved the single-DLL installation and local progress storage.
 
-- First public beta based on the MIT-licensed Sumo1433 `larp-achievements` 2.1.0 codebase.
+See the [README](README.md) for features, compatibility, controls, and build instructions. See [credits](CREDITS.md) for sources.
+
+## 2.0.0
+
+Previous stable release. Added runtime-neutral local storage, safe migration, configurable input, and retained rendering.
+
+## 1.0.0-beta.1
+
+Initial public beta based on the MIT-licensed Sumo1433 `larp-achievements` 2.1.0 codebase.

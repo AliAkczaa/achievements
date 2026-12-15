@@ -98,97 +98,6 @@ struct ShadowMask {
 
 static SHADOW_CACHE: OnceLock<Mutex<HashMap<ShadowKey, Arc<ShadowMask>>>> = OnceLock::new();
 
-#[cfg(feature = "perf-probe")]
-mod profile {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    use std::sync::OnceLock;
-    use std::time::Instant;
-
-    #[derive(Default)]
-    struct Counters {
-        canvas_ns: AtomicU64,
-        fill_ns: AtomicU64,
-        shadow_ns: AtomicU64,
-        image_ns: AtomicU64,
-        text_ns: AtomicU64,
-        blit_ns: AtomicU64,
-        copy_ns: AtomicU64,
-    }
-
-    #[derive(Clone, Copy, Default)]
-    pub struct Snapshot {
-        pub canvas_us: u64,
-        pub fill_us: u64,
-        pub shadow_us: u64,
-        pub image_us: u64,
-        pub text_us: u64,
-        pub blit_us: u64,
-        pub copy_us: u64,
-    }
-
-    static COUNTERS: OnceLock<Counters> = OnceLock::new();
-    fn counters() -> &'static Counters {
-        COUNTERS.get_or_init(Counters::default)
-    }
-    fn add(counter: &AtomicU64, start: Instant) {
-        counter.fetch_add(start.elapsed().as_nanos() as u64, Ordering::Relaxed);
-    }
-
-    pub fn reset() {
-        let c = counters();
-        c.canvas_ns.store(0, Ordering::Relaxed);
-        c.fill_ns.store(0, Ordering::Relaxed);
-        c.shadow_ns.store(0, Ordering::Relaxed);
-        c.image_ns.store(0, Ordering::Relaxed);
-        c.text_ns.store(0, Ordering::Relaxed);
-        c.blit_ns.store(0, Ordering::Relaxed);
-        c.copy_ns.store(0, Ordering::Relaxed);
-    }
-    pub fn canvas(start: Instant) {
-        add(&counters().canvas_ns, start);
-    }
-    pub fn fill(start: Instant) {
-        add(&counters().fill_ns, start);
-    }
-    pub fn shadow(start: Instant) {
-        add(&counters().shadow_ns, start);
-    }
-    pub fn image(start: Instant) {
-        add(&counters().image_ns, start);
-    }
-    pub fn text(start: Instant) {
-        add(&counters().text_ns, start);
-    }
-    pub fn blit(start: Instant) {
-        add(&counters().blit_ns, start);
-    }
-    pub fn copy(start: Instant) {
-        add(&counters().copy_ns, start);
-    }
-    pub fn snapshot() -> Snapshot {
-        let c = counters();
-        Snapshot {
-            canvas_us: c.canvas_ns.load(Ordering::Relaxed) / 1000,
-            fill_us: c.fill_ns.load(Ordering::Relaxed) / 1000,
-            shadow_us: c.shadow_ns.load(Ordering::Relaxed) / 1000,
-            image_us: c.image_ns.load(Ordering::Relaxed) / 1000,
-            text_us: c.text_ns.load(Ordering::Relaxed) / 1000,
-            blit_us: c.blit_ns.load(Ordering::Relaxed) / 1000,
-            copy_us: c.copy_ns.load(Ordering::Relaxed) / 1000,
-        }
-    }
-}
-
-#[cfg(feature = "perf-probe")]
-pub fn reset_profile() {
-    profile::reset();
-}
-
-#[cfg(feature = "perf-probe")]
-pub fn profile_snapshot() -> profile::Snapshot {
-    profile::snapshot()
-}
-
 /// Signed distance from (px, py) to a rounded rectangle; negative inside.
 fn rrect_sd(px: f32, py: f32, x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
     let r = r.min(w / 2.0).min(h / 2.0).max(0.0);
@@ -199,16 +108,13 @@ fn rrect_sd(px: f32, py: f32, x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
 
 impl Canvas {
     pub fn new(w: usize, h: usize) -> Canvas {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let canvas = Canvas {
             w,
             h,
             px: vec![0; w * h],
             clip: None,
         };
-        #[cfg(feature = "perf-probe")]
-        profile::canvas(started);
+
         canvas
     }
 
@@ -264,8 +170,6 @@ impl Canvas {
     /// Copies a retained surface into this canvas, clipping to its current clip rectangle.
     /// Fully opaque pixels are copied directly; fully transparent pixels are skipped.
     pub fn blit(&mut self, source: &Canvas, x: i32, y: i32) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let (mut dx0, mut dy0) = (x.max(0) as usize, y.max(0) as usize);
         let (mut dx1, mut dy1) = (
             (x + source.w as i32).max(0).min(self.w as i32) as usize,
@@ -303,17 +207,11 @@ impl Canvas {
                 }
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::blit(started);
     }
 
     pub fn copy_from(&mut self, source: &Canvas) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         assert_eq!((self.w, self.h), (source.w, source.h));
         self.px.copy_from_slice(&source.px);
-        #[cfg(feature = "perf-probe")]
-        profile::copy(started);
     }
 
     /// Paints `paint` with coverage `cov(x, y)` (pixel centres) over the box (x0, y0)-(x1, y1).
@@ -326,8 +224,6 @@ impl Canvas {
         paint: Paint,
         cov: impl Fn(f32, f32) -> f32,
     ) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let mut xs = x0.floor().max(0.0) as usize;
         let mut ys = y0.floor().max(0.0) as usize;
         let mut xe = (x1.ceil().max(0.0) as usize).min(self.w);
@@ -347,13 +243,9 @@ impl Canvas {
                 }
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::fill(started);
     }
 
     pub fn rrect(&mut self, x: f32, y: f32, w: f32, h: f32, r: f32, paint: impl Into<Paint>) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let mut xs = (x - 1.0).floor().max(0.0) as usize;
         let mut ys = (y - 1.0).floor().max(0.0) as usize;
         let mut xe = ((x + w + 1.0).ceil().max(0.0) as usize).min(self.w);
@@ -382,8 +274,6 @@ impl Canvas {
                 }
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::fill(started);
     }
 
     /// A border of width `t` inside the rounded rectangle.
@@ -397,8 +287,6 @@ impl Canvas {
         t: f32,
         paint: impl Into<Paint>,
     ) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let mut xs = (x - 1.0).floor().max(0.0) as usize;
         let mut ys = (y - 1.0).floor().max(0.0) as usize;
         let mut xe = ((x + w + 1.0).ceil().max(0.0) as usize).min(self.w);
@@ -440,8 +328,6 @@ impl Canvas {
                 draw_range(py, xs, xe);
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::fill(started);
     }
 
     pub fn circle(&mut self, cx: f32, cy: f32, r: f32, paint: impl Into<Paint>) {
@@ -510,8 +396,6 @@ impl Canvas {
 
     /// A soft shadow of a rounded rectangle: its shape, blurred by `blur` pixels.
     pub fn shadow(&mut self, x: f32, y: f32, w: f32, h: f32, r: f32, blur: f32, c: Rgba) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let pad = (blur * 2.0).ceil();
         let (bx, by) = ((x - pad).floor(), (y - pad).floor());
         let (bw, bh) = (
@@ -574,15 +458,11 @@ impl Canvas {
                 }
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::shadow(started);
     }
 
     /// `img` scaled into a `size` square with corner radius `r` (area-averaged). `dim` turns
     /// it grey and dark, for what is still locked.
     pub fn image(&mut self, img: &Image, x: f32, y: f32, size: f32, r: f32, dim: bool) {
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
         let n = size.round().max(1.0) as usize;
         let (x0, y0) = (x.round(), y.round());
         // cover: crop the longer side
@@ -631,8 +511,6 @@ impl Canvas {
                 }
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::image(started);
     }
 
     /// One line of text in the box (x, y, w, h), vertically centred, cut with an ellipsis.
@@ -652,8 +530,7 @@ impl Canvas {
         if s.is_empty() || w <= 0.0 {
             return 0.0;
         }
-        #[cfg(feature = "perf-probe")]
-        let started = std::time::Instant::now();
+
         let s = text::fit(s, px, weight, w);
         let m = text::render(&s, px, weight);
         let tw = m.w as f32;
@@ -673,8 +550,7 @@ impl Canvas {
                 }
             }
         }
-        #[cfg(feature = "perf-probe")]
-        profile::text(started);
+
         tw
     }
 

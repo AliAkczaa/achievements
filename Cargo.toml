@@ -1,50 +1,36 @@
 [package]
 name = "achievements"
-version = "2.0.0"
+version = "3.0.0"
 edition = "2021"
 authors = ["MowMiAli", "SumoNoir (Sumo1433)"]
 license = "MIT"
-description = "Independent local GTA VI achievements overlay"
-repository = "https://github.com/AliAkczaa/achievements"
+description = "GTA VI Achievements Enhanced — More than just achievements."
+repository = "https://github.com/AliAkczaa/gta-vi-achievements-enhanced"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = []
-# A separate, silent build used only to capture ID/percent events in a scratch directory.
-diagnostics = []
-# UI-test build: same overlay, isolated scratch data, no hooks, Ctrl+Shift+F12 queues a fake toast.
-ui-test = []
-# Opt in to embedding locally supplied third-party achievement artwork. Public/default builds omit it.
-private-art = []
-# Instrumented offline renderer benchmark; never enabled in the production DLL.
-perf-probe = []
+default = ["save-reader"]
+# Offline, read-only save statistics cache used by the production build.
+save-reader = ["dep:aes", "dep:ctr", "dep:lz4_flex", "dep:sha2"]
 
 [dependencies]
 serde_json = "1"
+aes = { version = "0.8", optional = true }
+ctr = { version = "0.9", optional = true }
+lz4_flex = { version = "0.11", default-features = false, features = ["std"], optional = true }
+sha2 = { version = "0.10", features = ["compress"], optional = true }
 
 [build-dependencies]
 jpeg-decoder = { version = "0.3", default-features = false }
 png = "0.17"
 
-# The Windows DLL has no dependencies. Off Windows the crate only builds for tests and for
-# rendering previews, which need a font rasterizer and a PNG codec.
+# Windows dependencies are statically linked; no third-party runtime DLL is required. Off Windows
+# the crate also uses font rasterization and PNG support for tests.
 [target.'cfg(not(windows))'.dependencies]
 fontdue = "0.9"
 png = "0.17"
-
-# The preview example writes PNG files on any system.
-[dev-dependencies]
-png = "0.17"
-
-[[example]]
-name = "live"
-required-features = ["ui-test"]
-
-[[example]]
-name = "profile_scroll"
-required-features = ["perf-probe"]
 
 [profile.release]
 panic = "abort"

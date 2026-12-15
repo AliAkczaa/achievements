@@ -339,3 +339,24 @@ pub fn fit(s: &str, px: f32, weight: u16, max: f32) -> String {
         .to_string()
         + "…"
 }
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_font_linking_renders_cjk_and_cyrillic_samples() {
+        for sample in [
+            "汉字",
+            "漢字",
+            "Українська",
+            "Русский",
+            "Français très long",
+        ] {
+            let mask = render(sample, 18.0, 400);
+            assert!(mask.a.iter().any(|coverage| *coverage != 0), "{sample}");
+        }
+        assert_ne!(render("汉", 18.0, 400).a, render("字", 18.0, 400).a);
+        assert_ne!(render("漢", 18.0, 400).a, render("字", 18.0, 400).a);
+    }
+}

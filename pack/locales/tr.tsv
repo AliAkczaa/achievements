@@ -1,0 +1,79 @@
+detail_title	Başarım ayrıntıları
+unlock_condition	Kazanma koşulu
+status	Durum
+unlocked	Kazanıldı
+in_progress	Devam ediyor
+locked	Kilitli
+secret	Gizli başarım
+progress	İlerleme
+score	Gamerscore
+originally_secret	Başlangıçta gizliydi
+date_unknown	Geri yüklendi — kazanılma tarihi bilinmiyor
+first_detected	Modun ilk gördüğü zaman (yerel saat)
+first_detected_short	Görüldü
+detected_time_note	Algılama zamanı; gerçek kazanma zamanı farklı olabilir
+visible_positions	Görünen: {total} konumun {start}–{end} arası
+action_details	Ayrıntılar
+action_reveal	Göster
+action_expand	Genişlet
+action_collapse	Daralt
+action_hide_spoiler	Spoiler’ı gizle
+action_back	Geri
+action_scroll	Kaydır
+action_filter	Sekme değiştir
+action_toggle_overlay	Kaplamayı aç/kapat
+action_close_overlay	Kapat
+credits_about_tab	Hakkında
+credits_subtitle	Başarımlar, ayrıntılı oyun istatistikleri ve GTA VI ilerlemesi tek bir arayüzde.
+credits_version	Sürüm
+credits_disclaimer	Resmî olmayan topluluk projesi. Rockstar Games, Take-Two Interactive veya Microsoft ile bağlantısı yoktur.
+credits_license_label	MIT Lisansı
+credits_licenses	Lisans bildirimlerini görüntüle
+credits_licenses_title	Lisans bildirimleri
+credits_back	Geri
+credits_scroll	Kaydır
+activity.0	Hikâye bölümleri
+activity.1	%100 için gereken görevler
+activity.2	Tamamlanan çete operasyonları
+activity.3	Banka soygunları
+activity.4	Payday Loans işleri
+activity.5	Smash ’n’ Grab soygunları
+activity.6	Silahlı soygunlar
+activity.7	Elden çıkarılan uyuşturucular
+activity.8	Elden çıkarılan mücevherler
+activity.9	Elden çıkarılan işaretli banknotlar
+activity.10	Soyulan kasalar
+activity.11	Elden çıkarılan araçlar
+activity.12	Kenton setleri
+activity.13	Koleksiyon kartı setleri
+activity.14	WAiNK konumları
+activity.15	Sualtı keşifleri
+activity.16	Dergiler, kitaplar ve çizgi romanlar
+activity.17	Meditasyon noktaları
+activity.18	Kokainli flamingolar
+activity.19	Benzersiz çalma listeleri
+activity.20	Keşfedilen tarzlar
+activity.21	Kazanılan farklı yarışlar
+activity.22	Yarış mücadelelerinde altınlar
+activity.23	Atış poligonunda altınlar
+activity.24	Oynanan video oyunları
+activity.25	Yenilen bilardo rakipleri
+activity.26	Mini golf sahaları
+activity.27	Basketbol potaları
+activity.28	Drone zamana karşı yarışları
+activity.29	Akrobasi hareketleri
+activity.30	Mücadeleler
+activity.31	Bret’in hedef desteleri
+activity.32	Taranan araçlar
+activity.33	Bulunan standart silahlar
+activity.34	İncelenen hayvanlar
+aggregate_name	Vice'in Bir Bedeli Var!
+aggregate_description	Tebrikler! Leonida'nın efsanesisin.
+aggregate_note	Oyundaki 54 başarımın tamamı kazanıldığında yerel olarak verilen sistem Mythic ödülüdür; oyun tarafından bildirilmez ve oyun içi bir ID'si yoktur.
+credits_slogan	Başarımlardan çok daha fazlası.
+credits_developer_title	Proje geliştiricisi ve sorumlusu
+credits_developer_name	MowMiAli
+credits_original_title	Özgün proje
+credits_original_line	Sumo1433 (SumoNoir) tarafından geliştirilen SumoNoir Achievements temel alınmıştır.
+credits_sources_title	Araştırma ve veri kaynakları
+credits_extra_info	Eksiksiz katkı ve kaynak listesi proje deposunda bulunur.

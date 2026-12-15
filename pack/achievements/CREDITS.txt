@@ -1,10 +1,13 @@
 Russian names and descriptions (names.ru.tsv): the fan wiki achievements list, CC BY-SA 3.0.
-English titles (names.en/de/fr.tsv): as listed on fan trophy guides; German and French guides keep the English titles.
-English, German and French descriptions: written for this mod.
+English titles (names.en.tsv): from public achievement lists. German and French titles (names.de/fr.tsv): project community translations of public English achievement names where localized source names were unavailable; not official platform localizations. German and French descriptions are community text prepared for this mod.
 Chinese names and descriptions (names.zh-CN.tsv): the community trophy list on psnine.com.
 Polish names and descriptions (names.pl.tsv): community translation prepared for this project from the English achievement text; not an official Rockstar or Microsoft translation.
+Ukrainian, Spanish, Italian, Brazilian Portuguese, Turkish, and Traditional Chinese achievement text (names.uk/es/it/pt-BR/tr/zh-TW.tsv): community translations prepared for this project from names.en.tsv; not official platform localizations and not copied from third-party translation sites.
+Simplified Chinese achievement text (names.zh-CN.tsv): sourced from the community trophy list on psnine.com; separate redistribution terms have not been verified.
+Detail/About/Game Completion UI text in pack/locales/*.tsv: project community translations of this mod's English UI and checklist labels; not official game/platform translations.
+The localized Xbox Mythic row remains a local 0G system-completion display derived from the 54 base-game entries. Translations do not give it a native game report ID.
 Working Gamerscore and hidden flags (gamerscore.tsv and list.tsv): triangulated from third-party Xbox achievement lists, including GTA6DB and TrueAchievements; not an official Microsoft export and not confirmed against runtime ID semantics.
 The separate “Vice Got a Price!” row (aggregate.tsv): Xbox-list name, description, and 0G reported by public Xbox-derived lists. It is represented as a local Xbox Mythic completion row based on Microsoft's general Mythic rule; it has no title-owned progressUpdate ID and is never persisted as a game report. The Polish text is a community translation.
 Polish achievement names and descriptions (names.pl.tsv): community translation prepared from English Xbox-list text; not an official Rockstar or Microsoft localization.
-Achievement names and descriptions belong to their respective rights holders. Rockstar artwork is not included. A private, legally sourced PNG set may be embedded at build time from pack/private-icons/; keep its credits and permission evidence local and do not redistribute it without permission.
-Unofficial, not affiliated with Rockstar Games or Take-Two.
+Achievement names and descriptions belong to their respective rights holders. Every build requires 55 bundled achievement images from pack/achievement-icons/ and embeds them in the DLL. Artwork is credited to GTABase via ViceTrack. Local provenance notes remain outside Git.
+Unofficial community project, not affiliated with Rockstar Games, Take-Two Interactive, Microsoft, or Sony Interactive Entertainment.

@@ -1,0 +1,81 @@
+# key	value
+# Traduction communautaire réalisée à partir des textes anglais du projet ; traduction non officielle.
+detail_title	Détails du succès
+unlock_condition	Condition de déblocage
+status	Statut
+unlocked	Débloqué
+in_progress	En cours
+locked	Verrouillé
+secret	Secret masqué
+progress	Progression
+score	Gamerscore
+originally_secret	Masqué à l'origine
+date_unknown	Succès récupéré — date de déblocage inconnue
+first_detected	Première détection par le mod (heure locale)
+first_detected_short	Détecté
+detected_time_note	Heure de détection ; le déblocage réel peut avoir eu lieu à un autre moment
+visible_positions	Visibles : {start}–{end} sur {total} positions
+action_details	Détails
+action_reveal	Révéler
+action_expand	Développer
+action_collapse	Réduire
+action_hide_spoiler	Masquer le spoiler
+action_back	Retour
+action_scroll	Faire défiler
+action_filter	Changer d'onglet
+action_toggle_overlay	Afficher ou masquer le menu
+action_close_overlay	Fermer
+credits_about_tab	À propos du projet
+credits_subtitle	Succès, statistiques détaillées et suivi de la progression de GTA VI dans un seul overlay.
+credits_version	Version
+credits_disclaimer	Projet communautaire non officiel. Non affilié à Rockstar Games, Take-Two Interactive ni Microsoft.
+credits_license_label	Licence MIT
+credits_licenses	Consulter les mentions de licence
+credits_licenses_title	Mentions de licence
+credits_back	Retour
+credits_scroll	Faire défiler
+activity.0	Chapitres de l'histoire
+activity.1	Activités facultatives
+activity.2	Opérations de gangs terminées
+activity.3	Braquages de banques
+activity.4	Missions de Payday Loans
+activity.5	Braquages Smash 'n' Grab
+activity.6	Hold-up
+activity.7	Drogues écoulées
+activity.8	Bijoux écoulés
+activity.9	Billets marqués écoulés
+activity.10	Coffres-forts braqués
+activity.11	Véhicules écoulés
+activity.12	Collections de Kenton
+activity.13	Collections de cartes à collectionner
+activity.14	Lieux WAiNK
+activity.15	Découvertes sous-marines
+activity.16	Magazines, livres et bandes dessinées
+activity.17	Lieux de méditation
+activity.18	Flamants roses à la cocaïne
+activity.19	Listes de lecture uniques
+activity.20	Styles découverts
+activity.21	Courses uniques remportées
+activity.22	Médailles d'or aux défis de course
+activity.23	Médailles d'or au stand de tir
+activity.24	Jeux vidéo joués
+activity.25	Adversaires de billard battus
+activity.26	Parcours de minigolf
+activity.27	Paniers de basket
+activity.28	Contre-la-montre en drone
+activity.29	Cascades
+activity.30	Défis
+activity.31	Cibles de Bret
+activity.32	Véhicules scannés
+activity.33	Armes standard trouvées
+activity.34	Animaux étudiés
+aggregate_name	Vice a un prix !
+aggregate_description	Félicitations ! Vous êtes une légende de Leonida.
+aggregate_note	Distinction Mythic du système, calculée localement après l'obtention des 54 succès du jeu ; ce n'est ni un succès ni un ID signalé par le jeu.
+credits_slogan	Bien plus que des succès.
+credits_developer_title	Auteur et responsable du projet
+credits_developer_name	MowMiAli
+credits_original_title	Projet d’origine
+credits_original_line	Basé sur SumoNoir Achievements de Sumo1433 (SumoNoir).
+credits_sources_title	Sources de recherche et de données
+credits_extra_info	La liste complète des crédits et des sources est disponible dans le dépôt du projet.

@@ -1,29 +1,8 @@
-/target
-/dist-v2-public/
-/achievements.dll
-/pack/private-icons/*.png
-/pack/private-icons/*.jpg
-/pack/private-icons/*.jpeg
-/pack/private-icons/*.PNG
-/pack/private-icons/*.JPG
-/pack/private-icons/*.JPEG
-/pack/private-icons/CREDITS.local.txt
-
-# Runtime state, diagnostics and local configuration
-*.log
-/progress.txt
-/config.ini
-/achievements-progress*.txt
-/diagnostics.log
-
-# Game files and local build artifacts
-*.exe
+/target/
 *.dll
 *.pdb
-*.dmp
-*.rpf
-*.sav
-*.cache
-*.zip
-.env
-.env.*
+*.log
+/config.ini
+/progress.txt
+.env*
+/pack/achievement-icons/CREDITS.local.txt

@@ -21,11 +21,10 @@ pub fn project_logo() -> Option<&'static Image> {
     .as_ref()
 }
 
-/// Optional private PNGs decoded by the build script and embedded as raw RGBA in the DLL.
-/// The corresponding source files are local-only and should not be committed or redistributed.
+/// Achievement images decoded by the build script and embedded as raw RGBA in every DLL.
 pub fn embedded(id: u32) -> Option<Image> {
     static ICONS: &[(u32, usize, usize, &[u8])] =
-        include!(concat!(env!("OUT_DIR"), "/private_icons.rs"));
+        include!(concat!(env!("OUT_DIR"), "/achievement_icons.rs"));
     let (_, w, h, rgba) = ICONS.iter().find(|(icon_id, _, _, _)| *icon_id == id)?;
     if rgba.len() != w.checked_mul(*h)?.checked_mul(4)? {
         return None;
@@ -233,43 +232,22 @@ pub fn load(path: &Path) -> Option<Image> {
 
 #[cfg(test)]
 mod tests {
-    #[cfg(feature = "private-art")]
     #[test]
-    fn optional_build_import_decodes_its_embedded_rgba() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("pack/private-icons");
+    fn every_build_embeds_and_decodes_all_55_achievement_icons() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("pack/achievement-icons");
         for row in 1..=55 {
             let present = ["png", "jpg", "jpeg"]
                 .into_iter()
                 .any(|ext| dir.join(format!("{row}.{ext}")).is_file());
-            if present {
-                let id = if row == 55 {
-                    crate::pack::AGGREGATE_ID
-                } else {
-                    row
-                };
-                let image = super::embedded(id).expect("build-time image should be embedded");
-                assert!(image.w > 0 && image.h > 0);
-                assert_eq!(image.px.len(), image.w * image.h);
-            }
-        }
-    }
-
-    #[cfg(not(feature = "private-art"))]
-    #[test]
-    fn public_default_omits_local_art_even_when_present() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("pack/private-icons");
-        for row in 1..=55 {
-            let present = ["png", "jpg", "jpeg"]
-                .into_iter()
-                .any(|ext| dir.join(format!("{row}.{ext}")).is_file());
-            if present {
-                let id = if row == 55 {
-                    crate::pack::AGGREGATE_ID
-                } else {
-                    row
-                };
-                assert!(super::embedded(id).is_none());
-            }
+            assert!(present, "required achievement artwork row {row} is missing");
+            let id = if row == 55 {
+                crate::pack::AGGREGATE_ID
+            } else {
+                row
+            };
+            let image = super::embedded(id).expect("every achievement icon is embedded");
+            assert!(image.w > 0 && image.h > 0);
+            assert_eq!(image.px.len(), image.w * image.h);
         }
     }
 

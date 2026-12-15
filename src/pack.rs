@@ -19,6 +19,16 @@ use std::path::{Path, PathBuf};
 const EMBEDDED_LIST: &str = include_str!("../pack/achievements/list.tsv");
 const EMBEDDED_EN: &str = include_str!("../pack/achievements/names.en.tsv");
 const EMBEDDED_PL: &str = include_str!("../pack/achievements/names.pl.tsv");
+const EMBEDDED_DE: &str = include_str!("../pack/achievements/names.de.tsv");
+const EMBEDDED_FR: &str = include_str!("../pack/achievements/names.fr.tsv");
+const EMBEDDED_RU: &str = include_str!("../pack/achievements/names.ru.tsv");
+const EMBEDDED_ZH_CN: &str = include_str!("../pack/achievements/names.zh-CN.tsv");
+const EMBEDDED_UK: &str = include_str!("../pack/achievements/names.uk.tsv");
+const EMBEDDED_ES: &str = include_str!("../pack/achievements/names.es.tsv");
+const EMBEDDED_IT: &str = include_str!("../pack/achievements/names.it.tsv");
+const EMBEDDED_PT_BR: &str = include_str!("../pack/achievements/names.pt-BR.tsv");
+const EMBEDDED_TR: &str = include_str!("../pack/achievements/names.tr.tsv");
+const EMBEDDED_ZH_TW: &str = include_str!("../pack/achievements/names.zh-TW.tsv");
 const EMBEDDED_GS: &str = include_str!("../pack/achievements/gamerscore.tsv");
 const EMBEDDED_AGGREGATE: &str = include_str!("../pack/achievements/aggregate.tsv");
 
@@ -236,10 +246,18 @@ fn parse_aggregate(text: &str, lang: Lang) -> Option<AggregateAchievement> {
     if gamerscore > 200 || hidden > 1 || name_en.is_empty() || name_pl.is_empty() {
         return None;
     }
-    let (name, description) = if lang == Lang::Pl {
-        (name_pl, description_pl)
-    } else {
-        (name_en, description_en)
+    let (name, description) = match lang {
+        Lang::En => (name_en, description_en),
+        Lang::Pl => (name_pl, description_pl),
+        _ => (
+            crate::i18n::localized_text(lang, "aggregate_name").unwrap_or(name_en),
+            crate::i18n::localized_text(lang, "aggregate_description").unwrap_or(description_en),
+        ),
+    };
+    let condition_note = match lang {
+        Lang::En => condition_note,
+        Lang::Pl => "To lokalny wpis systemowej nagrody Mythic po zdobyciu wszystkich 54 osiągnięć gry. Nie ma własnego identyfikatora w grze.",
+        _ => crate::i18n::localized_text(lang, "aggregate_note").unwrap_or(condition_note),
     };
     Some(AggregateAchievement {
         name: name.into(),
@@ -278,13 +296,27 @@ pub fn find(dirs: &[PathBuf]) -> Option<PathBuf> {
 }
 
 /// A compile-time pack. Its titles, flags, and scores are joined to Sumo-local IDs by title,
-/// but the ID map still needs runtime verification. Original artwork is not embedded.
+/// but the ID map still needs runtime verification. All 55 catalog images are embedded.
 pub fn builtin(lang: Lang) -> Pack {
     let (ids, hidden) = parse_list(EMBEDDED_LIST);
     let base_ids = ids.clone();
     let mut names = parse_names(EMBEDDED_EN);
-    if lang == Lang::Pl {
-        names.extend(parse_names(EMBEDDED_PL));
+    let localized = match lang {
+        Lang::Pl => Some(EMBEDDED_PL),
+        Lang::Uk => Some(EMBEDDED_UK),
+        Lang::De => Some(EMBEDDED_DE),
+        Lang::Fr => Some(EMBEDDED_FR),
+        Lang::Ru => Some(EMBEDDED_RU),
+        Lang::Es => Some(EMBEDDED_ES),
+        Lang::It => Some(EMBEDDED_IT),
+        Lang::PtBr => Some(EMBEDDED_PT_BR),
+        Lang::Tr => Some(EMBEDDED_TR),
+        Lang::ZhCn => Some(EMBEDDED_ZH_CN),
+        Lang::ZhTw => Some(EMBEDDED_ZH_TW),
+        _ => None,
+    };
+    if let Some(localized) = localized {
+        names.extend(parse_names(localized));
     }
     Pack {
         dir: None,
@@ -358,8 +390,31 @@ mod tests {
         let p = load(None, Lang::Ru);
         assert!(p.dir.is_none());
         assert_eq!(p.ids.len(), 54);
-        assert_eq!(p.name(3), Some("T**s Ass Drug Money"));
-        assert_eq!(load(None, Lang::De).name(3), Some("T**s Ass Drug Money"));
+        assert_eq!(p.name(3), Some("С****и, жопы, наркоденьги"));
+        assert_eq!(
+            load(None, Lang::De).name(3),
+            Some("T**en, Arsch und Drogengeld")
+        );
+        assert_eq!(
+            load(None, Lang::Fr).name(3),
+            Some("Seins, fesses et argent de la drogue")
+        );
+        assert_eq!(
+            load(None, Lang::De).description(1),
+            Some("Die Mission „Gone Fishing“ abschließen.")
+        );
+        assert_eq!(
+            load(None, Lang::Fr).description(1),
+            Some("Terminer la mission « Gone Fishing ».")
+        );
+        assert_eq!(
+            load(None, Lang::PtBr).description(1),
+            Some("Conclua Gone Fishing.")
+        );
+        assert_ne!(
+            load(None, Lang::ZhTw).description(1),
+            load(None, Lang::En).description(1)
+        );
         let pl = load(None, Lang::Pl);
         assert_eq!(pl.name(54), Some("Na miejscu"));
         assert_eq!(pl.score_total(&pl.ids), 1000);
@@ -381,19 +436,70 @@ mod tests {
     fn embedded_catalog_is_complete_and_consistent() {
         assert!(std::str::from_utf8(EMBEDDED_EN.as_bytes()).is_ok());
         assert!(std::str::from_utf8(EMBEDDED_PL.as_bytes()).is_ok());
+        let all_locales = [
+            EMBEDDED_DE,
+            EMBEDDED_FR,
+            EMBEDDED_RU,
+            EMBEDDED_ZH_CN,
+            EMBEDDED_UK,
+            EMBEDDED_ES,
+            EMBEDDED_IT,
+            EMBEDDED_PT_BR,
+            EMBEDDED_TR,
+            EMBEDDED_ZH_TW,
+        ];
+        for localized in all_locales {
+            assert!(std::str::from_utf8(localized.as_bytes()).is_ok());
+        }
         let rows: Vec<_> = lines(EMBEDDED_LIST).collect();
         let (ids, hidden) = parse_list(EMBEDDED_LIST);
         assert_eq!(rows.len(), 54, "duplicate or missing local IDs in list.tsv");
         assert_eq!(ids.len(), rows.len(), "duplicate local ID in list.tsv");
         let en = parse_names(EMBEDDED_EN);
         let pl = parse_names(EMBEDDED_PL);
+        let de = parse_names(EMBEDDED_DE);
+        let fr = parse_names(EMBEDDED_FR);
+        let ru = parse_names(EMBEDDED_RU);
+        let zh_cn = parse_names(EMBEDDED_ZH_CN);
+        let all_names: Vec<_> = all_locales.iter().map(|text| parse_names(text)).collect();
         let scores = parse_scores(EMBEDDED_GS);
         assert_eq!(en.len(), ids.len());
         assert_eq!(pl.len(), ids.len());
+        assert_eq!(de.len(), ids.len());
+        assert_eq!(fr.len(), ids.len());
+        assert_eq!(ru.len(), ids.len());
+        assert_eq!(zh_cn.len(), ids.len());
+        assert!(all_names.iter().all(|names| names.len() == ids.len()));
         assert_eq!(scores.len(), ids.len());
-        assert!(ids
-            .iter()
-            .all(|id| en.contains_key(id) && pl.contains_key(id) && scores.contains_key(id)));
+        assert!(ids.iter().all(|id| {
+            en.contains_key(id)
+                && pl.contains_key(id)
+                && de.contains_key(id)
+                && fr.contains_key(id)
+                && ru.contains_key(id)
+                && zh_cn.contains_key(id)
+                && all_names.iter().all(|names| names.contains_key(id))
+                && scores.contains_key(id)
+        }));
+        for lang in crate::i18n::ALL {
+            let localized = load(None, lang);
+            assert_eq!(
+                localized.ids.len(),
+                54,
+                "catalog row count for {}",
+                lang.tag()
+            );
+            assert!(
+                ids.iter().all(|id| {
+                    localized.name(*id).is_some_and(|s| !s.is_empty())
+                        && localized.description(*id).is_some_and(|s| !s.is_empty())
+                }),
+                "missing names/descriptions for {}",
+                lang.tag()
+            );
+            let mythic = localized.aggregate.as_ref().expect("localized Mythic row");
+            assert!(!mythic.name.is_empty() && !mythic.description.is_empty());
+        }
         assert_eq!(scores.values().map(|n| u32::from(*n)).sum::<u32>(), 1000);
         assert_eq!(hidden.len(), 28);
         let final_record = parse_aggregate(EMBEDDED_AGGREGATE, Lang::En)

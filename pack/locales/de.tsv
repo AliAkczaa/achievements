@@ -1,0 +1,81 @@
+# key	value
+# Gemeinschaftsübersetzung auf Grundlage der englischen Projekttexte; keine offizielle Übersetzung.
+detail_title	Erfolgsdetails
+unlock_condition	Freischaltbedingung
+status	Status
+unlocked	Freigeschaltet
+in_progress	Im Gange
+locked	Gesperrt
+secret	Verborgenes Geheimnis
+progress	Fortschritt
+score	Gamerscore
+originally_secret	Ursprünglich verborgen
+date_unknown	Wiederhergestellter Erfolg — Freischaltdatum unbekannt
+first_detected	Vom Mod erstmals erkannt (Ortszeit)
+first_detected_short	Erkannt
+detected_time_note	Erkennungszeit; der tatsächliche Freischaltzeitpunkt kann abweichen
+visible_positions	Sichtbar: {start}–{end} von {total} Einträgen
+action_details	Details
+action_reveal	Einblenden
+action_expand	Ausklappen
+action_collapse	Einklappen
+action_hide_spoiler	Spoiler ausblenden
+action_back	Zurück
+action_scroll	Scrollen
+action_filter	Tab wechseln
+action_toggle_overlay	Menü ein- oder ausblenden
+action_close_overlay	Schließen
+credits_about_tab	Über das Projekt
+credits_subtitle	Erfolge, ausführliche Spielstatistiken und GTA-VI-Fortschritt in einem Overlay.
+credits_version	Version
+credits_disclaimer	Inoffizielles Community-Projekt. Nicht mit Rockstar Games, Take-Two Interactive oder Microsoft verbunden.
+credits_license_label	MIT-Lizenz
+credits_licenses	Lizenzhinweise anzeigen
+credits_licenses_title	Lizenzhinweise
+credits_back	Zurück
+credits_scroll	Scrollen
+activity.0	Story-Kapitel
+activity.1	Optionale Aufgaben
+activity.2	Abgeschlossene Gangoperationen
+activity.3	Banküberfälle
+activity.4	Aufträge für Payday Loans
+activity.5	Smash-'n'-Grab-Überfälle
+activity.6	Bewaffnete Überfälle
+activity.7	Verkaufte Drogen
+activity.8	Verkauftes Schmuckgut
+activity.9	Verkaufte markierte Geldscheine
+activity.10	Ausgeraubte Tresore
+activity.11	Verkaufte Fahrzeuge
+activity.12	Kenton-Sammlungen
+activity.13	Sammelkartensets
+activity.14	WAiNK-Orte
+activity.15	Unterwasserfunde
+activity.16	Magazine, Bücher und Comics
+activity.17	Meditationsorte
+activity.18	Kokain-Flamingos
+activity.19	Einzigartige Playlists
+activity.20	Entdeckte Stile
+activity.21	Gewonnene einzigartige Rennen
+activity.22	Renn-Challenges: Goldmedaillen
+activity.23	Goldmedaillen auf dem Schießstand
+activity.24	Gespielte Videospiele
+activity.25	Besiegte Billardgegner
+activity.26	Minigolfplätze
+activity.27	Basketballkörbe
+activity.28	Drohnen-Zeitrennen
+activity.29	Stunts
+activity.30	Herausforderungen
+activity.31	Bret-Zielscheiben
+activity.32	Gescannte Fahrzeuge
+activity.33	Gefundene Standardwaffen
+activity.34	Untersuchte Tiere
+aggregate_name	Vice hat seinen Preis!
+aggregate_description	Glückwunsch! Du bist eine Legende von Leonida.
+aggregate_note	Lokale Mythic-Systemauszeichnung nach Abschluss der 54 Spielerfolge; sie ist weder ein vom Spiel gemeldeter Erfolg noch eine Spiel-ID.
+credits_slogan	Mehr als nur Erfolge.
+credits_developer_title	Autor und Projektbetreuer
+credits_developer_name	MowMiAli
+credits_original_title	Originalprojekt
+credits_original_line	Basiert auf SumoNoir Achievements von Sumo1433 (SumoNoir).
+credits_sources_title	Forschungs- und Datenquellen
+credits_extra_info	Die vollständigen Credits und Quellen stehen im Projekt-Repository.

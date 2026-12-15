@@ -1,0 +1,253 @@
+# Extended Statistics V3
+stats.animals_photographed	Animals photographed
+stats.animals_studied	Animals studied
+stats.arrests	Arrests
+stats.bank_balance	Bank balance
+stats.base_jumps	BASE jumps
+stats.binoculars	Binoculars
+stats.buffs_focus	Focus boosts used
+stats.buffs_health	Health boosts
+stats.buffs_stamina	Stamina boosts
+stats.cardio_level	Stamina
+stats.category.activities	Activities
+stats.category.collections	Collections & Discovery
+stats.category.combat	Combat & Police
+stats.category.development	Character Development
+stats.category.finances	Finances
+stats.category.overview	Overview
+stats.category.records	Records & Favorites
+stats.category.travel	Travel & Vehicles
+stats.category_owner_hint	Category · Character
+stats.challenges	Challenges completed
+stats.cigarettes	Cigarettes used
+stats.collectible_cards	Collectible cards
+stats.collectible_sets	Collectible sets
+stats.collectibles	Collectibles found
+stats.criminal_profile_level	Criminal profile break level
+stats.criminal_profile_score	Criminal profile score
+stats.dancing	Time spent dancing
+stats.deaths	Deaths
+stats.discoverables	Discoverables found
+stats.distance_air	Distance traveled by air
+stats.distance_foot	Distance on foot
+stats.distance_land	Distance traveled on land
+stats.distance_running	Distance traveled running
+stats.distance_swimming	Distance traveled swimming
+stats.distance_total	Total distance traveled
+stats.distance_underwater	Distance traveled underwater
+stats.distance_vehicles	Distance traveled in vehicles
+stats.distance_walking	Distance walking
+stats.distance_water	Distance traveled by water
+stats.drinks_consumed	Drinks consumed
+stats.drone_routes	Drone routes completed
+stats.duration_format	{d}d {h}h {m}m {s}s
+stats.earned_buckme	Buck Me
+stats.earned_pickups	Cash pickups
+stats.earned_robberies	Robberies
+stats.earned_safe	Safes
+stats.earned_tasks	Tasks
+stats.earned_tills	Cash registers
+stats.favorite_aircraft	Favorite aircraft
+stats.favorite_land_vehicle	Favorite land vehicle
+stats.favorite_vehicle	Favorite vehicle
+stats.favorite_watercraft	Favorite watercraft
+stats.favorite_weapon	Favorite weapon
+stats.fish_caught	Fish caught
+stats.fish_largest_species	Largest fish species
+stats.fish_lost	Fish lost
+stats.fish_species	Fish species caught
+stats.flashlight	Flashlight
+stats.focus_level	Focus
+stats.food_consumed	Food consumed
+stats.headphones	Headphones
+stats.headshots	Headshots
+stats.heat_areas	Heat areas cleared
+stats.holdups	Holdups completed
+stats.hoop_location	Basketball hoop {n}
+stats.incapacitated_enemies	Enemies incapacitated
+stats.incapacitated_law	Law officers incapacitated
+stats.kills_animals	Animals killed
+stats.kills_armed	Armed kills
+stats.kills_civilians	Civilians killed
+stats.kills_driveby	Drive-by kills
+stats.kills_enemies	Enemies killed
+stats.kills_law	Law officers killed
+stats.kills_runover	People run over
+stats.kills_total	Total kills
+stats.kills_vehicle_weapon	Vehicle weapon kills
+stats.knife_flights	Knife flights completed
+stats.map_named_regions_visited	Named regions visited
+stats.map_regions_revealed	Map regions revealed
+stats.masks	Masks
+stats.meditations	Unique meditations completed
+stats.metal_detector	Metal detector
+stats.minigolf	Minigolf courses completed
+stats.no	No
+stats.no_save	No readable save found
+stats.no_values	No statistics in this section
+stats.overpowers_focus	Focus overpowers used
+stats.overpowers_health	Health overpowers
+stats.overpowers_stamina	Stamina overpowers
+stats.owner.general	General
+stats.owner.jason	Jason
+stats.owner.lucia	Lucia
+stats.play_time	Total play time
+stats.pocket_money	Cash on hand
+stats.pool_opponents	Pool opponents defeated
+stats.race_medals	Race challenge gold medals
+stats.races_won	Unique races won
+stats.relationship	Relationship between characters
+stats.relationship.detail	Relationship level {level} · story range {min}–{max}
+stats.safe_robberies	Safes robbed
+stats.save_not_active	This may not be the active slot
+stats.save_source	Save {slot} · {date} · {source}
+stats.shooting_medals	Shooting range gold medals
+stats.shots_fired	Shots fired
+stats.special_meter	Special ability meter
+stats.spent_clothing	Clothing
+stats.spent_drinks	Drinks
+stats.spent_food	Food
+stats.spent_fuel	Fuel
+stats.spent_garages	Garages
+stats.spent_hair	Haircuts
+stats.spent_registration	Registration
+stats.spent_repairs	Vehicle repairs
+stats.spent_tattoos	Tattoos
+stats.spent_tickets	Tickets
+stats.spent_vehicle_mods	Vehicle modifications
+stats.spent_weapons	Weapons
+stats.stale	Data may be outdated
+stats.stealth_takedowns	Stealth takedowns
+stats.stolen_by_slimjim	Vehicles stolen with a slim jim
+stats.stolen_by_window	Vehicles stolen through a broken window
+stats.stolen_vehicles	Vehicles stolen
+stats.strength_level	Strength
+stats.stunt_jumps	Stunt jumps completed
+stats.stunts	Unique stunts completed
+stats.tab	Statistics
+stats.time_aircraft	Time in aircraft
+stats.time_cover	Time in cover
+stats.time_in_vehicles	Time in vehicles
+stats.time_jogging	Time jogging
+stats.time_on_foot	Time on foot
+stats.time_parachute	Time spent parachuting
+stats.time_running	Time running
+stats.time_sprinting	Time sprinting
+stats.time_stealth	Time in stealth
+stats.time_swimming	Time swimming
+stats.time_underwater	Time underwater
+stats.time_walking	Time walking
+stats.time_watercraft	Time in watercraft
+stats.total_earned	Total money earned
+stats.total_funds	Total funds
+stats.under_bridges	Under-bridge stunts completed
+stats.unit.distance	m
+stats.vaults_robbed	Vaults robbed
+stats.vaults_unique	Unique vaults robbed
+stats.vehicles_studied	Vehicles studied
+stats.video_games	Arcade game types started
+stats.wanted_evaded_any	Wanted levels escaped
+stats.wanted_evaded_level	Wanted level {n} evaded
+stats.wanted_reached_any	Wanted levels reached
+stats.wanted_reached_level	Wanted level {n} reached
+stats.wanted_time_any	Time spent wanted
+stats.wanted_time_level	Time at wanted level {n}
+stats.weapons_studied	Weapons studied
+stats.workouts	Workouts completed
+stats.yes	Yes
+stats.source_game_save	Game save
+stats.source_larp	LARP save
+stats.unit.meter	m
+stats.unit.kilometer	km
+stats.duration_day	d
+stats.duration_hour	h
+stats.duration_minute	min
+stats.duration_second	s
+stats.finance.summary	Summary
+stats.finance.income	Income
+stats.finance.expenses	Expenses
+stats.hoops_found	Basketball hoops
+credits_source_gta6_explorer	GTA VI Explorer — menu statistics research
+stats.progress.live_completion	Live game completion
+stats.progress.last_completion	Game completion · last in-game reading
+stats.progress.save_completion	Overall completion in this save
+stats.progress.story	Story progress in this save
+stats.progress.map_regions	Map regions revealed
+stats.finance.bank_both	Combined character bank balances
+stats.finance.cash_both	Combined character cash
+stats.finance.categories_may_overlap	Income categories can overlap; do not add them together.
+stats.section.progress	Gameplay Progress
+stats.section.development	Character Development
+stats.section.criminal_profile	Criminal Profile
+stats.section.abilities	Ability Uses
+stats.section.boosts	Boost Uses
+stats.section.income	Income Sources
+stats.section.expenses	Expenses
+stats.section.combat	Combat
+stats.section.crime	Crime
+stats.section.police	Police & Pursuits
+stats.section.distance	Distances Travelled
+stats.section.travel_time	Travel Time
+stats.section.vehicles	Vehicles
+stats.section.sport	Sports & Minigames
+stats.section.stunts	Stunts & Challenges
+stats.section.fishing	Fishing
+stats.section.lifestyle	Lifestyle
+stats.section.exploration	World Exploration
+stats.section.collections	Collections
+stats.section.equipment	Equipment
+stats.section.favorites	Favorites
+stats.section.personal_records	Personal Records
+stats.wanted.level	Level
+stats.wanted.times	Times reached
+stats.wanted.escapes	Escapes
+stats.wanted.time_cumulative	Time at this level or higher
+stats.wanted.time_note	Time values are cumulative by level; do not add them.
+stats.section.featured	Highlights
+stats.finance.total_earned	Total earned
+stats.finance.total_spent	Total spent
+stats.earned_vehicle_sales	Vehicles sold
+stats.earned_jewelry_sales	Jewelry sold
+stats.earned_drug_sales	Narcotics sold
+stats.earned_collectible_sales	Collectibles sold
+stats.earned_interest	Savings interest
+stats.earned_looting	Looting
+stats.savings_deposits	Deposits to savings account
+stats.investments_made	Investments made
+stats.earned_marked_bills	Marked bills fenced
+stats.spent_tips	Tips
+stats.spent_tolls	Road tolls
+stats.spent_taxis	Taxi rides
+stats.spent_nails	Nail services
+stats.spent_ammo	Ammunition
+stats.spent_zombix	Zombix
+stats.spent_transport	Public transport
+stats.spent_piercings	Piercings
+stats.spent_hotel_tips	Hotel tips
+stats.spent_makeup	Makeup
+stats.spent_rydeme	RydeMe rides
+stats.spent_parachutes	Parachutes
+stats.spent_weapon_mods	Weapon mods
+stats.spent_armor	Body armor
+stats.spent_activities	Activities
+stats.spent_alcohol	Alcohol
+stats.spent_waitstaff	Bar & waitstaff tips
+stats.spent_fast_food	Fast food
+stats.spent_room_service	Room service
+stats.spent_explosives	Explosives
+stats.spent_melee_weapons	Melee weapons
+stats.spent_vehicle_recovery	Vehicle recovery
+stats.spent_snacks	Snacks
+stats.spent_misc	Miscellaneous
+stats.spent_grill	Grillz
+stats.nav.category	Category
+stats.nav.character	Character
+stats.visible_range	{start}–{end} of {total}
+stats.equipment.acquired	Acquired
+stats.equipment.not_acquired	Not acquired
+stats.travel.overlap_note	Movement distance categories can overlap; do not add them together.
+stats.profile.professional	Professional
+stats.profile.hardened	Hardened
+stats.profile.violent	Violent
+stats.profile.psycho	Psycho
+stats.profile.irredeemable	Irredeemable

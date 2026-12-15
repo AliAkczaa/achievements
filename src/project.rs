@@ -3,23 +3,27 @@
 /// Display version derived from the Cargo package version, with the UI's customary prefix.
 pub const VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 pub const UPSTREAM_VERSION: &str = "2.1.0";
-/// Displayed as a plain link. The mod does not connect to it.
-pub const PROJECT_GITHUB_URL: &str = "https://github.com/AliAkczaa/achievements";
+/// Full address is preserved in the license-notice view; the About hero uses a short label.
+pub const PROJECT_GITHUB_URL: &str = "https://github.com/AliAkczaa/gta-vi-achievements-enhanced";
+pub const PROJECT_GITHUB_LABEL: &str = "github.com/AliAkczaa/gta-vi-achievements-enhanced";
 
 pub const MIT_LICENSE: &str = include_str!("../LICENSE");
 pub const THIRD_PARTY_NOTICES: &str = include_str!("../THIRD_PARTY_NOTICES.txt");
 
+#[derive(Clone, Copy)]
 pub struct CreditsText {
     pub about_tab: &'static str,
     pub project: &'static str,
-    pub developer: &'static str,
+    pub slogan: &'static str,
     pub subtitle: &'static str,
     pub version: &'static str,
-    pub based_title: &'static str,
-    pub based_lines: &'static [&'static str],
-    pub thanks_title: &'static str,
-    pub thanks_lines: &'static [&'static str],
-    pub fan_message: &'static str,
+    pub developer_title: &'static str,
+    pub developer_lines: [&'static str; 2],
+    pub original_title: &'static str,
+    pub original_line: &'static str,
+    pub sources_title: &'static str,
+    pub sources_lines: [&'static str; 5],
+    pub extra_info: &'static str,
     pub disclaimer: &'static str,
     pub license_label: &'static str,
     pub licenses: &'static str,
@@ -31,27 +35,25 @@ pub struct CreditsText {
 static EN: CreditsText = CreditsText {
     about_tab: "About",
     project: "GTA VI Achievements Enhanced",
-    developer: "Developed by MowMiAli",
-    subtitle: "An enhanced achievement experience for GTA VI.",
+    slogan: "More than just achievements.",
+    subtitle: "Achievements, expanded stats, and full game completion in one overlay.",
     version: "Version",
-    based_title: "Original project",
-    based_lines: &[
-        "Sumo1433 — Original author of larp-achievements",
-        "https://github.com/Sumo1433/larp-achievements",
+    developer_title: "Developer & Maintainer",
+    developer_lines: [
+        "MowMiAli",
+        PROJECT_GITHUB_LABEL,
     ],
-    thanks_title: "Special thanks",
-    thanks_lines: &[
-        "alonesch — ViceTrack",
-        "https://github.com/alonesch/ViceTrack",
-        "LARP City — Developers & contributors",
-        "https://github.com/larpcity/larp",
-        "zorde23 & Amzi-01 — Achievement-related LARP proposals",
-        "https://github.com/larpcity/larp/pull/3313",
-        "https://github.com/larpcity/larp/pull/4686",
-        "GTABase — Achievement artwork",
-        "https://www.gtabase.com/",
+    original_title: "Original Project",
+    original_line: "Based on SumoNoir Achievements by Sumo1433 (SumoNoir).",
+    sources_title: "Research & Data Sources",
+    sources_lines: [
+        "Kerosene",
+        "Save Garage",
+        "GTA VI Hash Database",
+        "LARP Launcher",
+        "GTA VI Explorer",
     ],
-    fan_message: "Made by a fan, for the fans.",
+    extra_info: "Full credits and source notes are available in the project repository.",
     disclaimer: "Unofficial community project. Not affiliated with Rockstar Games, Take-Two Interactive or Microsoft.",
     license_label: "MIT License",
     licenses: "View license notices",
@@ -63,27 +65,25 @@ static EN: CreditsText = CreditsText {
 static PL: CreditsText = CreditsText {
     about_tab: "O projekcie",
     project: "GTA VI Achievements Enhanced",
-    developer: "Rozwijany przez MowMiAli",
-    subtitle: "Rozszerzone osiągnięcia do GTA VI.",
+    slogan: "Więcej niż same osiągnięcia.",
+    subtitle: "Osiągnięcia, rozszerzone statystyki i śledzenie ukończenia gry w jednym overlayu.",
     version: "Wersja",
-    based_title: "Oryginalny projekt",
-    based_lines: &[
-        "Sumo1433 — Oryginalny autor larp-achievements",
-        "https://github.com/Sumo1433/larp-achievements",
+    developer_title: "Autor i opiekun projektu",
+    developer_lines: [
+        "MowMiAli",
+        PROJECT_GITHUB_LABEL,
     ],
-    thanks_title: "Podziękowania",
-    thanks_lines: &[
-        "alonesch — ViceTrack",
-        "https://github.com/alonesch/ViceTrack",
-        "LARP City — Twórcy i współtwórcy",
-        "https://github.com/larpcity/larp",
-        "zorde23 i Amzi-01 — Propozycje LARP dotyczące osiągnięć",
-        "https://github.com/larpcity/larp/pull/3313",
-        "https://github.com/larpcity/larp/pull/4686",
-        "GTABase — Grafiki osiągnięć",
-        "https://www.gtabase.com/",
+    original_title: "Projekt źródłowy",
+    original_line: "Na podstawie SumoNoir Achievements autorstwa Sumo1433 (SumoNoir).",
+    sources_title: "Źródła badań i danych",
+    sources_lines: [
+        "Kerosene",
+        "Save Garage",
+        "GTA VI Hash Database",
+        "LARP Launcher",
+        "GTA VI Explorer",
     ],
-    fan_message: "Stworzone przez fana, dla fanów.",
+    extra_info: "Pełna lista autorów i źródeł jest dostępna w repozytorium.",
     disclaimer: "Nieoficjalny projekt społecznościowy. Niezwiązany z Rockstar Games, Take-Two Interactive ani Microsoft.",
     license_label: "Licencja MIT",
     licenses: "Zobacz informacje licencyjne",
@@ -92,11 +92,43 @@ static PL: CreditsText = CreditsText {
     scroll: "Przewiń",
 };
 
-pub fn credits(polish: bool) -> &'static CreditsText {
-    if polish {
-        &PL
-    } else {
-        &EN
+pub fn credits(lang: crate::i18n::Lang) -> CreditsText {
+    use crate::i18n::Lang;
+    if lang == Lang::Pl {
+        return PL;
+    }
+    if lang == Lang::En {
+        return EN;
+    }
+    let t = |key, fallback| crate::i18n::localized_text(lang, key).unwrap_or(fallback);
+    CreditsText {
+        about_tab: t("credits_about_tab", EN.about_tab),
+        project: EN.project,
+        slogan: t("credits_slogan", EN.slogan),
+        subtitle: t("credits_subtitle", EN.subtitle),
+        version: t("credits_version", EN.version),
+        developer_title: t("credits_developer_title", EN.developer_title),
+        developer_lines: [
+            t("credits_developer_name", EN.developer_lines[0]),
+            PROJECT_GITHUB_LABEL,
+        ],
+        original_title: t("credits_original_title", EN.original_title),
+        original_line: t("credits_original_line", EN.original_line),
+        sources_title: t("credits_sources_title", EN.sources_title),
+        sources_lines: [
+            "Kerosene",
+            "Save Garage",
+            "GTA VI Hash Database",
+            "LARP Launcher",
+            "GTA VI Explorer",
+        ],
+        extra_info: t("credits_extra_info", EN.extra_info),
+        disclaimer: t("credits_disclaimer", EN.disclaimer),
+        license_label: t("credits_license_label", EN.license_label),
+        licenses: t("credits_licenses", EN.licenses),
+        licenses_title: t("credits_licenses_title", EN.licenses_title),
+        back: t("credits_back", EN.back),
+        scroll: t("credits_scroll", EN.scroll),
     }
 }
 
@@ -105,22 +137,56 @@ mod tests {
     use super::*;
 
     #[test]
-    fn public_project_identity_and_credits_are_current() {
-        assert_eq!(VERSION, "v2.0.0");
+    fn project_identity_and_credits_are_current() {
+        assert_eq!(VERSION, "v3.0.0");
         assert_eq!(
             PROJECT_GITHUB_URL,
-            "https://github.com/AliAkczaa/achievements"
+            "https://github.com/AliAkczaa/gta-vi-achievements-enhanced"
         );
-        assert_eq!(credits(false).developer, "Developed by MowMiAli");
-        assert_eq!(credits(true).developer, "Rozwijany przez MowMiAli");
-        assert!(credits(false).based_lines[0].contains("Sumo1433"));
-        assert!(credits(false)
-            .thanks_lines
-            .iter()
-            .any(|line| line.contains("zorde23 & Amzi-01")));
-        assert!(!credits(false)
-            .thanks_lines
-            .iter()
-            .any(|line| line.contains("runtime")));
+        assert_eq!(
+            credits(crate::i18n::Lang::En).project,
+            "GTA VI Achievements Enhanced"
+        );
+        assert_eq!(
+            credits(crate::i18n::Lang::En).slogan,
+            "More than just achievements."
+        );
+        assert!(credits(crate::i18n::Lang::En)
+            .original_line
+            .contains("Sumo1433"));
+        assert!(credits(crate::i18n::Lang::En).developer_lines[0].contains("MowMiAli"));
+    }
+
+    #[test]
+    fn about_text_is_available_for_all_configured_languages() {
+        for lang in crate::i18n::ALL {
+            let text = credits(lang);
+            assert!(!text.about_tab.is_empty() && !text.developer_title.is_empty());
+            assert!(!text.slogan.is_empty() && !text.subtitle.is_empty());
+            assert!(!text.original_line.is_empty() && !text.extra_info.is_empty());
+            assert!(!text.disclaimer.is_empty());
+            assert!(text.developer_lines.iter().all(|line| !line.is_empty()));
+            assert!(text.developer_lines[0].contains("MowMiAli"));
+            assert!(text.original_line.contains("Sumo1433"));
+            assert_eq!(text.sources_lines.len(), 5);
+            assert_eq!(text.sources_lines[0], "Kerosene");
+            assert_eq!(text.sources_lines[4], "GTA VI Explorer");
+        }
+    }
+
+    #[test]
+    fn full_credit_addresses_remain_available_in_license_notices() {
+        let notices = format!("{}\n{}", MIT_LICENSE, THIRD_PARTY_NOTICES);
+        for url in [
+            "https://github.com/Sumo1433/larp-achievements",
+            "https://github.com/Sumo1433/SumoNoir-Achievements",
+            "https://github.com/alonesch/ViceTrack",
+            "https://github.com/larpcity/larp",
+            "https://github.com/larpcity/larp/pull/3313",
+            "https://github.com/larpcity/larp/pull/4686",
+            "https://www.gtabase.com/",
+        ] {
+            assert!(notices.contains(url), "missing full credit URL: {url}");
+        }
     }
 }

@@ -1,0 +1,81 @@
+# key	value
+# Traduzione comunitaria basata sui testi inglesi del progetto; non è una localizzazione ufficiale.
+detail_title	Dettagli obiettivo
+unlock_condition	Condizione di sblocco
+status	Stato
+unlocked	Sbloccato
+in_progress	In corso
+locked	Bloccato
+secret	Segreto nascosto
+progress	Progressi
+score	Gamerscore
+originally_secret	In origine nascosto
+date_unknown	Obiettivo recuperato — data di sblocco sconosciuta
+first_detected	Prima rilevazione da parte della mod (ora locale)
+first_detected_short	Rilevato
+detected_time_note	Ora di rilevamento; l'ora effettiva di sblocco potrebbe essere diversa
+visible_positions	Visibili: {start}–{end} di {total} voci
+action_details	Dettagli
+action_reveal	Mostra
+action_expand	Espandi
+action_collapse	Comprimi
+action_hide_spoiler	Nascondi spoiler
+action_back	Indietro
+action_scroll	Scorri
+action_filter	Cambia scheda
+action_toggle_overlay	Mostra o nascondi il menu
+action_close_overlay	Chiudi
+credits_about_tab	Informazioni sul progetto
+credits_subtitle	Obiettivi, statistiche dettagliate e progressi di GTA VI in un unico overlay.
+credits_version	Versione
+credits_disclaimer	Progetto comunitario non ufficiale. Non affiliato a Rockstar Games, Take-Two Interactive o Microsoft.
+credits_license_label	Licenza MIT
+credits_licenses	Visualizza le note sulle licenze
+credits_licenses_title	Note sulle licenze
+credits_back	Indietro
+credits_scroll	Scorri
+activity.0	Capitoli della storia
+activity.1	Attività opzionali
+activity.2	Operazioni delle gang completate
+activity.3	Rapine in banca
+activity.4	Incarichi Payday Loans
+activity.5	Rapine Smash 'n' Grab
+activity.6	Rapine a mano armata
+activity.7	Droga ricettata
+activity.8	Gioielli ricettati
+activity.9	Banconote segnate ricettate
+activity.10	Caveau svaligiati
+activity.11	Veicoli ricettati
+activity.12	Collezioni di Kenton
+activity.13	Set di carte collezionabili
+activity.14	Luoghi WAiNK
+activity.15	Scoperte subacquee
+activity.16	Riviste, libri e fumetti
+activity.17	Luoghi di meditazione
+activity.18	Fenicotteri con cocaina
+activity.19	Playlist uniche
+activity.20	Stili scoperti
+activity.21	Gare uniche vinte
+activity.22	Oro nelle sfide di gara
+activity.23	Oro al poligono
+activity.24	Videogiochi giocati
+activity.25	Avversari di biliardo battuti
+activity.26	Percorsi di minigolf
+activity.27	Canestri da basket
+activity.28	Prove a tempo con droni
+activity.29	Acrobazie
+activity.30	Sfide
+activity.31	Bersagli di Bret
+activity.32	Veicoli scansionati
+activity.33	Armi standard trovate
+activity.34	Animali studiati
+aggregate_name	Vice ha il suo prezzo!
+aggregate_description	Congratulazioni! Sei una leggenda di Leonida.
+aggregate_note	Riconoscimento Mythic di sistema, calcolato localmente dopo aver ottenuto i 54 obiettivi del gioco; non è un obiettivo né un ID segnalato dal gioco.
+credits_slogan	Molto più che obiettivi.
+credits_developer_title	Autore e responsabile del progetto
+credits_developer_name	MowMiAli
+credits_original_title	Progetto originale
+credits_original_line	Basato su SumoNoir Achievements di Sumo1433 (SumoNoir).
+credits_sources_title	Fonti di ricerca e dati
+credits_extra_info	I crediti e le fonti complete sono disponibili nel repository del progetto.

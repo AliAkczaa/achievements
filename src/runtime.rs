@@ -1,5 +1,4 @@
 //! Runtime paths, settings, achievement capture, persistence, and overlay windows.
-#![cfg_attr(feature = "diagnostics", allow(dead_code))]
 use crate::config::{self, Config};
 use crate::gfx::Image;
 use crate::i18n::{self, Lang};
@@ -11,7 +10,7 @@ use std::collections::{HashMap, VecDeque};
 use std::ffi::c_void;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{channel, sync_channel, Receiver, Sender};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -221,6 +220,14 @@ fn language(cfg: &Config) -> Lang {
 
 static mut OURS: [usize; 2] = [0; 2];
 
+const GWL_EXSTYLE: i32 = -20;
+
+fn is_overlay_window_style(ex_style: u32) -> bool {
+    const WS_EX_TRANSPARENT: u32 = 0x20;
+    const WS_EX_TOOLWINDOW: u32 = 0x80;
+    ex_style & (WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW) != 0
+}
+
 unsafe extern "system" fn wndproc(h: HANDLE, m: u32, w: usize, l: isize) -> isize {
     DefWindowProcW(h, m, w, l)
 }
@@ -232,6 +239,7 @@ unsafe extern "system" fn pick(h: HANDLE, best: isize) -> i32 {
     if pid != GetCurrentProcessId()
         || IsWindowVisible(h) == 0
         || (*std::ptr::addr_of!(OURS)).contains(&(h as usize))
+        || is_overlay_window_style(GetWindowLongPtrW(h, GWL_EXSTYLE) as u32)
     {
         return 1;
     }
@@ -478,33 +486,6 @@ fn chime(volume: f32) -> Vec<u16> {
         .collect()
 }
 
-struct Pad(Option<unsafe extern "system" fn(u32, *mut XINPUT_STATE) -> u32>);
-
-impl Pad {
-    fn new() -> Pad {
-        unsafe {
-            let m = LoadLibraryW(wide("xinput1_4.dll").as_ptr());
-            let f = if m.is_null() {
-                std::ptr::null_mut()
-            } else {
-                GetProcAddress(m, c"XInputGetState".as_ptr().cast())
-            };
-            Pad((!f.is_null()).then(|| std::mem::transmute(f)))
-        }
-    }
-    fn buttons(&self) -> [u16; 4] {
-        let Some(get) = self.0 else { return [0; 4] };
-        let mut buttons = [0; 4];
-        for i in 0..4 {
-            let mut s = XINPUT_STATE::default();
-            if unsafe { get(i, &mut s) } == 0 {
-                buttons[i as usize] = s.buttons;
-            }
-        }
-        buttons
-    }
-}
-
 const PAD_UP: u16 = 0x1;
 const PAD_DOWN: u16 = 0x2;
 const PAD_LEFT: u16 = 0x4;
@@ -565,6 +546,12 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
     let cfg = read_text(&cfg_path)
         .map(|t| config::parse(&t))
         .unwrap_or_default();
+    let input_isolation_available = if cfg.input_isolation {
+        crate::input_block::install(&log)
+    } else {
+        log("input-isolation disabled by config.ini");
+        false
+    };
     let lang = language(&cfg);
     let pack_dirs: Vec<PathBuf> = own_dir()
         .map(|d| vec![d.join("achievements"), dir.join("pack")])
@@ -616,7 +603,24 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
     let mut save_retry_at = Instant::now();
     let sound = chime(cfg.sound_volume);
 
-    let pad = Pad::new();
+    let mut pad = crate::input::Pads::start();
+    let (save_scan_requests, save_scan_jobs) = sync_channel::<()>(1);
+    let (save_scan_result_tx, save_scan_results) = channel();
+    if let Err(error) = std::thread::Builder::new()
+        .name("achievement-save-scan".into())
+        .spawn(move || {
+            while save_scan_jobs.recv().is_ok() {
+                if save_scan_result_tx
+                    .send(crate::saves::newest_known_save())
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+    {
+        log(&format!("could not start optional save lookup: {error}"));
+    }
     let mut game: HANDLE = std::ptr::null_mut();
     let mut last_find = Instant::now() - Duration::from_secs(10);
     let mut queue: VecDeque<ui::ToastSnapshot> = VecDeque::new();
@@ -625,6 +629,13 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
     let mut last_toast_present: Option<(u32, i32, i32, u8)> = None;
     let mut st = ListState {
         credits: false,
+        completion: false,
+        statistics: false,
+        statistics_owner: crate::game_stats::Owner::General,
+        statistics_category: crate::game_stats::Category::Overview,
+        statistics_scroll: 0,
+        save_statistics: None,
+        game_stats: Default::default(),
         credits_legal: false,
         credits_scroll: 0,
         filter: Filter::All,
@@ -641,16 +652,24 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
         pad: false,
         pad_ps: cfg.controller_glyphs == config::ControllerGlyphs::PlayStation,
         controller_toggle: cfg.controller_toggle,
+        latest_save: None,
+        latest_save_pending: false,
+        latest_save_checked: false,
     };
     let mut list_open = false;
+    #[cfg(feature = "save-reader")]
+    let mut save_stats_revision = crate::save_reader::snapshot_revision();
+    let mut input_release_guard = crate::input_block::ReleaseGuard::default();
+    let mut completion_was_active = false;
     let mut retained_list = ui::RetainedList::default();
     let mut dirty = false;
     let mut was_focused = false;
     let mut last_frame_time = Instant::now();
-    let mut prev_keys = [false; 11];
-    let mut prev_pad = [0u16; 4];
-    #[cfg(feature = "ui-test")]
-    let mut ui_test_chord_was_down = false;
+    let input_repeat_epoch = Instant::now();
+    let mut navigation_repeat: [crate::input::NavigationRepeat; 4] =
+        std::array::from_fn(|_| crate::input::NavigationRepeat::default());
+    let mut prev_keys = [false; 14];
+    let mut prev_pad = crate::input::Snapshot::default();
 
     loop {
         let frame_elapsed = last_frame_time.elapsed().as_secs_f32();
@@ -744,19 +763,31 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
         let focused = !game.is_null() && unsafe { GetForegroundWindow() } == game;
         let regained_focus = focused && !was_focused;
         was_focused = focused;
-
-        // XInput buttons include Xbox pads and PlayStation pads exposed through Steam Input.
-        let key = |vk: i32| unsafe { GetAsyncKeyState(vk) } as u16 & 0x8000 != 0;
-        #[cfg(feature = "ui-test")]
-        {
-            let chord_down = focused && key(0x11) && key(0x10) && key(0x7b);
-            if chord_down && !ui_test_chord_was_down {
-                // Queue a toast directly. This path does not call record_report or save progress.
-                queue.push_back(ui::toast_snapshot(&pack, &progress, 13));
-                log("ui-test toast queued for ID 13; progress was not modified");
+        if list_open && st.completion {
+            if let Some(snapshot) = crate::stats::live::take_update() {
+                st.game_stats = snapshot;
+                dirty = true;
             }
-            ui_test_chord_was_down = chord_down;
         }
+        #[cfg(feature = "save-reader")]
+        {
+            let revision = crate::save_reader::snapshot_revision();
+            if revision != save_stats_revision {
+                save_stats_revision = revision;
+                st.save_statistics = crate::save_reader::latest_statistics();
+                dirty |= st.statistics || st.completion;
+            }
+        }
+        while let Ok(latest_save) = save_scan_results.try_recv() {
+            st.latest_save = latest_save;
+            st.latest_save_pending = false;
+            st.latest_save_checked = true;
+            dirty = true;
+        }
+
+        // XInput includes Xbox/Steam Input; native Sony HID is kept as a separate device.
+        let key = |vk: i32| unsafe { GetAsyncKeyState(vk) } as u16 & 0x8000 != 0;
+
         let modifier_state = (if key(0x11) { 1 } else { 0 })
             | (if key(0x10) || key(0xa0) || key(0xa1) {
                 2
@@ -777,17 +808,36 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
             focused && key(0x0d),
             focused && key(0x08), // Backspace: Escape is intentionally left to the game.
             focused && key(0x2e), // Delete: hide a revealed spoiler.
+            focused && key(0x24), // Home: previous statistics owner.
+            focused && key(0x23), // End: next statistics owner.
+            focused && key(0x20), // Space: cycle the current view selector.
         ];
         // Establish a fresh input baseline after Alt+Tab or a focus change. A key held while
         // returning to the game must not produce an unexpected navigation/toggle edge.
         let pressed = |i: usize| !regained_focus && keys[i] && !prev_keys[i];
         let shift = focused && (key(0x10) || key(0xa0) || key(0xa1));
-        let b = if focused { pad.buttons() } else { [0; 4] };
-        let down = |mask: u16| !regained_focus && config::pad_chord_pressed(&b, &prev_pad, mask);
+        let b = pad.snapshot(focused);
+        let down = |mask: u16| !regained_focus && b.pressed(&prev_pad, mask);
         let was_open = list_open;
         let toggle_chord = cfg.controller_toggle != 0 && down(cfg.controller_toggle);
         let filter_chord = down(PAD_UP | PAD_LB | PAD_RB);
+        let repeat_now_ms = input_repeat_epoch.elapsed().as_millis() as u64;
+        let pad_navigation_down = [PAD_UP, PAD_DOWN, PAD_LEFT, PAD_RIGHT].map(|mask| b.holds(mask));
+        let navigation_pressed: [bool; 4] = std::array::from_fn(|i| {
+            let held = list_open
+                && focused
+                && !regained_focus
+                && !toggle_chord
+                && !filter_chord
+                && (keys[i + 4] || pad_navigation_down[i]);
+            navigation_repeat[i].update(held, repeat_now_ms)
+        });
         if pressed(0) || toggle_chord {
+            if !list_open && focused && input_isolation_available {
+                // Arm the wrapper before running the rest of the UI frame so the opening
+                // hotkey/chord is less likely to be observed by a concurrent game poll.
+                crate::input_block::set_blocked(true);
+            }
             list_open = !list_open;
             if !list_open {
                 st.detail_id = None;
@@ -804,9 +854,9 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                         dirty |= ui::hide_spoiler(&mut st, &pack, &progress, id);
                     }
                 } else if let Some(id) = st.detail_id {
-                    let delta = if pressed(4) || down(PAD_UP) {
+                    let delta = if navigation_pressed[0] {
                         Some(-1isize)
-                    } else if pressed(5) || down(PAD_DOWN) {
+                    } else if navigation_pressed[1] {
                         Some(1isize)
                     } else {
                         None
@@ -832,7 +882,7 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                         st.credits_legal = false;
                         st.credits_scroll = 0;
                         dirty = true;
-                    } else if pressed(3) || down(PAD_Y) || down(PAD_LB) || down(PAD_RB) {
+                    } else if pressed(3) || down(PAD_LB) || down(PAD_RB) {
                         if down(PAD_LB) || (pressed(3) && shift) {
                             ui::retreat_tab(&mut st);
                         } else {
@@ -851,9 +901,9 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                             Some(-16isize)
                         } else if pressed(2) {
                             Some(16)
-                        } else if pressed(4) || down(PAD_UP) {
+                        } else if navigation_pressed[0] {
                             Some(-3)
-                        } else if pressed(5) || down(PAD_DOWN) {
+                        } else if navigation_pressed[1] {
                             Some(3)
                         } else {
                             None
@@ -871,7 +921,7 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                     st.credits_legal = true;
                     st.credits_scroll = 0;
                     dirty = true;
-                } else if pressed(3) || down(PAD_Y) || down(PAD_RB) || down(PAD_LB) {
+                } else if pressed(3) || down(PAD_RB) || down(PAD_LB) {
                     if down(PAD_LB) || (pressed(3) && shift) {
                         ui::retreat_tab(&mut st);
                     } else {
@@ -883,11 +933,9 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                     st.credits_legal = false;
                     dirty = true;
                 }
-            } else {
-                let mut rows = ui::entries(&progress, &pack, st.filter, st.expand_hidden);
-                let next_tab = !toggle_chord
-                    && !filter_chord
-                    && (down(PAD_RB) || (pressed(3) && !shift) || down(PAD_Y));
+            } else if st.statistics {
+                let next_tab =
+                    !toggle_chord && !filter_chord && (down(PAD_RB) || (pressed(3) && !shift));
                 let previous_tab =
                     !toggle_chord && !filter_chord && (down(PAD_LB) || (pressed(3) && shift));
                 if next_tab || previous_tab {
@@ -896,32 +944,138 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                     } else {
                         ui::advance_tab(&mut st);
                     }
-                    rows = ui::entries(&progress, &pack, st.filter, st.expand_hidden);
+                    dirty = true;
+                } else if pressed(9) || down(PAD_B) {
+                    list_open = false;
+                    dirty = true;
+                } else {
+                    let mut changed_stats = false;
+                    let previous_owner = pressed(11) || down(PAD_X);
+                    let next_owner = pressed(12) || pressed(13) || down(PAD_Y);
+                    if (previous_owner || next_owner)
+                        && !ui::global_statistics_only(
+                            st.save_statistics.as_deref(),
+                            st.statistics_category,
+                        )
+                    {
+                        let owners = crate::game_stats::Owner::ALL;
+                        let index = owners
+                            .iter()
+                            .position(|owner| *owner == st.statistics_owner)
+                            .unwrap_or(0);
+                        let step = if previous_owner { owners.len() - 1 } else { 1 };
+                        st.statistics_owner = owners[(index + step) % owners.len()];
+                        st.statistics_scroll = 0;
+                        changed_stats = true;
+                    } else if navigation_pressed[2] || navigation_pressed[3] {
+                        let index = crate::game_stats::Category::ALL
+                            .iter()
+                            .position(|category| *category == st.statistics_category)
+                            .unwrap_or(0);
+                        let direction = if navigation_pressed[3] {
+                            1
+                        } else {
+                            crate::game_stats::Category::ALL.len() - 1
+                        };
+                        st.statistics_category = crate::game_stats::Category::ALL
+                            [(index + direction) % crate::game_stats::Category::ALL.len()];
+                        st.statistics_scroll = 0;
+                        changed_stats = true;
+                    } else if let Some(delta) = if pressed(1) {
+                        Some(-5isize)
+                    } else if pressed(2) {
+                        Some(5)
+                    } else if navigation_pressed[0] {
+                        Some(-1)
+                    } else if navigation_pressed[1] {
+                        Some(1)
+                    } else {
+                        None
+                    } {
+                        let scale = rect.map_or(1.0, |r| {
+                            let height = (r.bottom - r.top) as f32;
+                            (((height / 1080.0) * cfg.scale).clamp(0.6, 2.0))
+                                .min(height * 0.96 / ui::LIST_HEIGHT_AT_1X)
+                        });
+                        let statistics_height =
+                            ((84.0 + 10.0) * ui::PER_COLUMN as f32 - 10.0 - 14.0) * scale;
+                        let max = ui::statistics_scroll_max(
+                            st.save_statistics.as_deref(),
+                            st.statistics_owner,
+                            st.statistics_category,
+                            statistics_height,
+                            scale,
+                        );
+                        let next =
+                            (st.statistics_scroll as isize + delta).clamp(0, max as isize) as usize;
+                        if next != st.statistics_scroll {
+                            st.statistics_scroll = next;
+                            changed_stats = true;
+                        }
+                    }
+                    dirty |= changed_stats;
+                }
+            } else if st.completion {
+                let next_tab =
+                    !toggle_chord && !filter_chord && (down(PAD_RB) || (pressed(3) && !shift));
+                let previous_tab =
+                    !toggle_chord && !filter_chord && (down(PAD_LB) || (pressed(3) && shift));
+                if next_tab || previous_tab {
+                    if previous_tab {
+                        ui::retreat_tab(&mut st);
+                    } else {
+                        ui::advance_tab(&mut st);
+                    }
+                    dirty = true;
+                } else if pressed(9) || down(PAD_B) {
+                    list_open = false;
+                    dirty = true;
+                } else {
+                    let scale = rect.map_or(1.0, |r| {
+                        let height = (r.bottom - r.top) as f32;
+                        (((height / 1080.0) * cfg.scale).clamp(0.6, 2.0))
+                            .min(height * 0.96 / ui::LIST_HEIGHT_AT_1X)
+                    });
+                    let delta = if pressed(1) {
+                        Some(-5isize)
+                    } else if pressed(2) {
+                        Some(5isize)
+                    } else if navigation_pressed[0] {
+                        Some(-1)
+                    } else if navigation_pressed[1] {
+                        Some(1)
+                    } else {
+                        None
+                    };
+                    if let Some(delta) = delta {
+                        let max = ui::completion_scroll_max(scale);
+                        let next = (st.scroll_row as isize + delta).clamp(0, max as isize) as usize;
+                        if next != st.scroll_row {
+                            st.scroll_row = next;
+                            dirty = true;
+                        }
+                    }
+                }
+            } else {
+                let next_tab =
+                    !toggle_chord && !filter_chord && (down(PAD_RB) || (pressed(3) && !shift));
+                let previous_tab =
+                    !toggle_chord && !filter_chord && (down(PAD_LB) || (pressed(3) && shift));
+                if next_tab || previous_tab {
+                    if previous_tab {
+                        ui::retreat_tab(&mut st);
+                    } else {
+                        ui::advance_tab(&mut st);
+                    }
+                    dirty = true;
+                } else if pressed(13) || down(PAD_Y) || filter_chord {
+                    ui::cycle_filter(&mut st);
                     dirty = true;
                 }
+                let rows = ui::entries(&progress, &pack, st.filter, st.expand_hidden);
                 let count = rows.len();
                 let max_scroll = count.div_ceil(2).saturating_sub(ui::PER_COLUMN);
                 st.scroll_row = st.scroll_row.min(max_scroll);
-                if !toggle_chord
-                    && !filter_chord
-                    && (pressed(1) || down(PAD_LB))
-                    && !previous_tab
-                    && !next_tab
-                    && st.scroll_row > 0
-                {
-                    st.scroll_row -= 1;
-                    dirty = true;
-                }
-                if !toggle_chord
-                    && !filter_chord
-                    && (pressed(2) || down(PAD_RB))
-                    && !previous_tab
-                    && !next_tab
-                    && st.scroll_row < max_scroll
-                {
-                    st.scroll_row += 1;
-                    dirty = true;
-                }
                 st.selected = if count == 0 {
                     0
                 } else {
@@ -929,13 +1083,17 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
                 };
                 let movement = if toggle_chord || filter_chord {
                     None
-                } else if pressed(4) || down(PAD_UP) {
+                } else if pressed(1) {
+                    Some(-2 * ui::PER_COLUMN as isize)
+                } else if pressed(2) {
+                    Some(2 * ui::PER_COLUMN as isize)
+                } else if navigation_pressed[0] {
                     Some(-2isize)
-                } else if pressed(5) || down(PAD_DOWN) {
+                } else if navigation_pressed[1] {
                     Some(2)
-                } else if pressed(6) || down(PAD_LEFT) {
+                } else if navigation_pressed[2] {
                     Some(-1)
-                } else if pressed(7) || down(PAD_RIGHT) {
+                } else if navigation_pressed[3] {
                     Some(1)
                 } else {
                     None
@@ -982,19 +1140,54 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
             }
         }
         // the footer follows the device used last
-        let pad_now = if config::pad_new_button(&b, &prev_pad) {
+        let pad_source = b.new_input_source(&prev_pad);
+        let pad_now = if pad_source.is_some() {
             true
         } else if (0..keys.len()).any(pressed) {
             false
         } else {
             st.pad
         };
+        if let Some(source) = pad_source {
+            st.pad_ps = match cfg.controller_glyphs {
+                config::ControllerGlyphs::Auto => source == crate::input::Source::PlayStation,
+                config::ControllerGlyphs::Xbox => false,
+                config::ControllerGlyphs::PlayStation => true,
+            };
+        }
         if pad_now != st.pad {
             st.pad = pad_now;
             dirty |= list_open;
         }
         prev_keys = keys;
         prev_pad = b;
+
+        let input_held =
+            keys.iter().any(|down| *down) || modifier_state != 0 || shift || b.has_activity();
+        let block_game_input = input_release_guard.update(
+            cfg.input_isolation && input_isolation_available,
+            list_open,
+            focused,
+            input_held,
+        );
+        crate::input_block::set_blocked(block_game_input);
+
+        let completion_active = list_open && focused && st.completion;
+        if completion_active && !completion_was_active {
+            crate::stats::live::request_completion();
+            st.latest_save_pending = true;
+            dirty = true;
+            if matches!(
+                save_scan_requests.try_send(()),
+                Err(std::sync::mpsc::TrySendError::Disconnected(()))
+            ) {
+                st.latest_save_pending = false;
+                log("optional save lookup is unavailable");
+            }
+        } else if !completion_active && completion_was_active {
+            crate::stats::live::set_completion_active(false);
+        }
+        completion_was_active = completion_active;
 
         // list
         match (list_open && focused, rect) {
@@ -1093,84 +1286,11 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
     }
 }
 
-/// Feeds a fake report for the isolated UI-test build only.
-#[cfg(feature = "ui-test")]
-pub fn inject(id: u32, pct: u32) {
-    if let Some(tx) = TX.get() {
-        let _ = tx.lock().map(|t| t.send((id, pct)));
-    }
-}
-
-#[cfg(feature = "diagnostics")]
-fn diagnostic_sink(rx: Receiver<(u32, u32)>, dir: PathBuf) {
-    let path = dir.join("progress.txt");
-    let mut progress = read_text(&path)
-        .map(|t| Progress::from_text(&t))
-        .unwrap_or_default();
-    if !path.exists() {
-        match progress::save(&path, &progress) {
-            Ok(()) => log("scratch-progress-created"),
-            Err(_) => log("scratch-progress-create-failed"),
-        }
-    }
-    let mut dirty = false;
-    let mut retry_at = Instant::now();
-    loop {
-        while let Ok((id, pct)) = rx.try_recv() {
-            log(&format!(
-                "achievement-report id={id} percent={}",
-                pct.min(100)
-            ));
-            let effect = progress::record_report(&mut progress, id, pct, 0, false);
-            dirty |= effect.changed;
-            if effect.newly_unlocked {
-                log(&format!("achievement-unlocked id={id} date=unknown"));
-            }
-        }
-        if dirty && Instant::now() >= retry_at {
-            match progress::save(&path, &progress) {
-                Ok(()) => {
-                    dirty = false;
-                    log("scratch-progress-saved");
-                }
-                Err(_) => {
-                    retry_at = Instant::now() + Duration::from_secs(5);
-                    log("scratch-progress-save-failed; retrying");
-                }
-            }
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    }
-}
-
 /// Initializes the mod after loader lock has been released.
 pub fn start(hook: bool) {
-    let diagnostic = cfg!(feature = "diagnostics");
-    let ui_test = cfg!(feature = "ui-test");
-    let (dir, _why) = if diagnostic {
-        (
-            local().join("larp").join("achievements-diagnostics"),
-            "isolated diagnostic data",
-        )
-    } else if ui_test {
-        (
-            local().join("larp").join("achievements-ui-test"),
-            "isolated UI-test data",
-        )
-    } else {
-        let var = |k| std::env::var(k).ok();
-        pick_dir(var("ACH_DIR").as_deref(), &local())
-    };
-    let _ = if diagnostic {
-        std::fs::create_dir_all(&dir)
-    } else {
-        std::fs::create_dir_all(dir.join("icons"))
-    };
-    let log_file = if diagnostic {
-        "diagnostics.log"
-    } else {
-        "achievements.log"
-    };
+    let dir = data_dir();
+    let _ = std::fs::create_dir_all(dir.join("icons"));
+    let log_file = "achievements.log";
     *LOG.lock().unwrap() = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -1181,14 +1301,8 @@ pub fn start(hook: bool) {
         crate::project::VERSION,
         crate::project::UPSTREAM_VERSION
     ));
-    log(if diagnostic {
-        "mode=diagnostic; no UI, input, audio, or migration"
-    } else if ui_test {
-        "mode=ui-test; no game hook or progress migration; fake toast hotkey enabled"
-    } else {
-        "data-directory-selected"
-    });
-    let _migration_blocked = if !diagnostic && !ui_test {
+    log("data-directory-selected");
+    let _migration_blocked = {
         let legacy_larp = std::env::var("LARP_DATA_DIR").ok();
         match with_store_lock(&dir.join("progress.txt"), || {
             migrate(&dir, &local(), legacy_larp.as_deref())
@@ -1204,17 +1318,16 @@ pub fn start(hook: bool) {
             }
             Ok(None) => false,
         }
-    } else {
-        false
     };
     let (tx, rx) = channel();
     let _ = TX.set(Mutex::new(tx.clone()));
-    if hook && !ui_test {
+    crate::stats::live::start();
+    #[cfg(feature = "save-reader")]
+    crate::save_reader::start();
+    if hook {
         std::thread::spawn(move || crate::hook::install(tx, &log));
     }
-    #[cfg(feature = "diagnostics")]
-    std::thread::spawn(move || diagnostic_sink(rx, dir));
-    #[cfg(not(feature = "diagnostics"))]
+
     std::thread::spawn(move || ui(rx, dir, _migration_blocked));
 }
 
@@ -1248,6 +1361,16 @@ extern "system" fn DllMain(_h: *mut c_void, reason: u32, _r: *mut c_void) -> i32
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn game_window_selection_skips_click_through_and_tool_windows_only() {
+        assert!(is_overlay_window_style(0x20)); // WS_EX_TRANSPARENT
+        assert!(is_overlay_window_style(0x80)); // WS_EX_TOOLWINDOW
+        assert!(is_overlay_window_style(0x80000 | 0x20 | 0x80));
+        assert!(!is_overlay_window_style(0));
+        assert!(!is_overlay_window_style(0x80000)); // layered alone is not enough to reject
+        assert!(!is_overlay_window_style(0x8)); // topmost alone is not enough to reject
+    }
 
     #[test]
     fn reads_larp_data_dir_like_larp() {

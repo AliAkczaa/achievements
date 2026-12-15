@@ -1,0 +1,253 @@
+# Extended Statistics V3
+stats.animals_photographed	Animaux photographiés
+stats.animals_studied	Animaux étudiés
+stats.arrests	Arrestations
+stats.bank_balance	Solde bancaire
+stats.base_jumps	Sauts BASE
+stats.binoculars	Jumelles
+stats.buffs_focus	Renforts de concentration utilisés
+stats.buffs_health	La santé augmente
+stats.buffs_stamina	L'endurance augmente
+stats.cardio_level	Endurance
+stats.category.activities	Activités
+stats.category.collections	Collections et découvertes
+stats.category.combat	Combat et police
+stats.category.development	Développement du personnage
+stats.category.finances	Finances
+stats.category.overview	Résumé
+stats.category.records	Records et favoris
+stats.category.travel	Voyages et véhicules
+stats.category_owner_hint	Catégorie · Personnage
+stats.challenges	Défis terminés
+stats.cigarettes	Cigarettes utilisées
+stats.collectible_cards	Cartes à collectionner
+stats.collectible_sets	Ensembles de collection
+stats.collectibles	Objets de collection trouvés
+stats.criminal_profile_level	Palier de rupture du profil criminel
+stats.criminal_profile_score	Score du profil criminel
+stats.dancing	Temps passé à danser
+stats.deaths	Décès
+stats.discoverables	Objets découvrables trouvés
+stats.distance_air	Distance parcourue en avion
+stats.distance_foot	Distance à pied
+stats.distance_land	Distance parcourue sur terre
+stats.distance_running	Distance parcourue en courant
+stats.distance_swimming	Distance parcourue à la nage
+stats.distance_total	Distance totale parcourue
+stats.distance_underwater	Distance parcourue sous l'eau
+stats.distance_vehicles	Distance parcourue en véhicule
+stats.distance_walking	Distance en marchant
+stats.distance_water	Distance parcourue par l'eau
+stats.drinks_consumed	Boissons consommées
+stats.drone_routes	Itinéraires de drones terminés
+stats.duration_format	{d}j {h}h {m}min {s}s
+stats.earned_buckme	Buck Me
+stats.earned_pickups	Argent ramassé
+stats.earned_robberies	Braquages
+stats.earned_safe	Coffres-forts
+stats.earned_tasks	Missions
+stats.earned_tills	Caisses
+stats.favorite_aircraft	Aéronef préféré
+stats.favorite_land_vehicle	Véhicule terrestre préféré
+stats.favorite_vehicle	Véhicule préféré
+stats.favorite_watercraft	Embarcation préférée
+stats.favorite_weapon	Arme préférée
+stats.fish_caught	Poisson pêché
+stats.fish_largest_species	Espèce du plus gros poisson
+stats.fish_lost	Poissons perdus
+stats.fish_species	Espèces de poissons attrapées
+stats.flashlight	Lampe de poche
+stats.focus_level	Concentration
+stats.food_consumed	Aliments consommés
+stats.headphones	Casque
+stats.headshots	Portraits
+stats.heat_areas	Zones de chaleur dégagées
+stats.holdups	Braquages ​​terminés
+stats.hoop_location	Panier de basket {n}
+stats.incapacitated_enemies	Ennemis neutralisés
+stats.incapacitated_law	Des magistrats frappés d'incapacité
+stats.kills_animals	Animaux tués
+stats.kills_armed	Tueries armées
+stats.kills_civilians	Civils tués
+stats.kills_driveby	Tueries au volant
+stats.kills_enemies	Ennemis tués
+stats.kills_law	Des policiers tués
+stats.kills_runover	Les gens écrasent
+stats.kills_total	Nombre total de victimes
+stats.kills_vehicle_weapon	L'arme du véhicule tue
+stats.knife_flights	Vols au couteau terminés
+stats.map_named_regions_visited	Régions nommées visitées
+stats.map_regions_revealed	Régions de la carte révélées
+stats.masks	Masques
+stats.meditations	Méditations uniques terminées
+stats.metal_detector	Détecteur de métaux
+stats.minigolf	Parcours de minigolf terminés
+stats.no	Non
+stats.no_save	Aucune sauvegarde lisible
+stats.no_values	Aucune statistique dans cette section
+stats.overpowers_focus	Capacités de concentration utilisées
+stats.overpowers_health	La santé l’emporte
+stats.overpowers_stamina	L'endurance domine
+stats.owner.general	Général
+stats.owner.jason	Jason
+stats.owner.lucia	Lucia
+stats.play_time	Temps de jeu total
+stats.pocket_money	Trésorerie en caisse
+stats.pool_opponents	Adversaires de poule vaincus
+stats.race_medals	Médailles d'or du défi de course
+stats.races_won	Des courses uniques gagnées
+stats.relationship	Relation entre les personnages
+stats.relationship.detail	Niveau de relation {level} · plage de l’histoire {min}–{max}
+stats.safe_robberies	Coffres-forts volés
+stats.save_not_active	Cette sauvegarde n’est peut-être pas active
+stats.save_source	Sauvegarde {slot} · {date} · {source}
+stats.shooting_medals	Médailles d'or du champ de tir
+stats.shots_fired	Coups de feu tirés
+stats.special_meter	Jauge de capacité spéciale
+stats.spent_clothing	Vêtements
+stats.spent_drinks	Boissons
+stats.spent_food	Nourriture
+stats.spent_fuel	Carburant
+stats.spent_garages	Garages
+stats.spent_hair	Coiffure
+stats.spent_registration	Immatriculation
+stats.spent_repairs	Réparations de véhicules
+stats.spent_tattoos	Tatouages
+stats.spent_tickets	Billets
+stats.spent_vehicle_mods	Modifications de véhicules
+stats.spent_weapons	Armes
+stats.stale	Données potentiellement obsolètes
+stats.stealth_takedowns	Abattages furtifs
+stats.stolen_by_slimjim	Véhicules volés avec un slim jim
+stats.stolen_by_window	Véhicules volés à travers une vitre brisée
+stats.stolen_vehicles	Véhicules volés
+stats.strength_level	Force
+stats.stunt_jumps	Sauts acrobatiques terminés
+stats.stunts	Cascades uniques terminées
+stats.tab	Statistiques
+stats.time_aircraft	Temps passé en avion
+stats.time_cover	Temps à couvert
+stats.time_in_vehicles	Temps passé dans les véhicules
+stats.time_jogging	Temps de jogging
+stats.time_on_foot	Temps à pied
+stats.time_parachute	Temps passé en parachute
+stats.time_running	Le temps passe
+stats.time_sprinting	Sprint temporel
+stats.time_stealth	Temps en mode furtif
+stats.time_swimming	Temps de natation
+stats.time_underwater	Temps sous l'eau
+stats.time_walking	Temps de marche
+stats.time_watercraft	Temps passé en motomarine
+stats.total_earned	Argent total gagné
+stats.total_funds	Fonds totaux
+stats.under_bridges	Cascades sous le pont terminées
+stats.unit.distance	m
+stats.vaults_robbed	Des coffres-forts volés
+stats.vaults_unique	Des coffres-forts uniques volés
+stats.vehicles_studied	Véhicules étudiés
+stats.video_games	Types de jeux d'arcade démarrés
+stats.wanted_evaded_any	Niveaux recherchés échappés
+stats.wanted_evaded_level	Évasion au niveau {n}
+stats.wanted_reached_any	Niveaux recherchés atteints
+stats.wanted_reached_level	Niveau de recherche {n} atteint
+stats.wanted_time_any	Temps passé recherché
+stats.wanted_time_level	Temps au niveau de recherche {n}
+stats.weapons_studied	Armes étudiées
+stats.workouts	Entraînements terminés
+stats.yes	Oui
+stats.source_game_save	sauvegarde du jeu
+stats.source_larp	sauvegarde LARP
+stats.unit.meter	m
+stats.unit.kilometer	km
+stats.duration_day	j
+stats.duration_hour	h
+stats.duration_minute	min
+stats.duration_second	s
+stats.finance.summary	Soldes
+stats.finance.income	Revenus
+stats.finance.expenses	Dépenses
+stats.hoops_found	Paniers marqués
+credits_source_gta6_explorer	GTA VI Explorer — recherche sur les statistiques du jeu
+stats.progress.live_completion	Progression actuelle
+stats.progress.last_completion	Progression · dernière lecture en jeu
+stats.progress.save_completion	Progression totale de cette sauvegarde
+stats.progress.story	Progression de l’histoire dans cette sauvegarde
+stats.progress.map_regions	Régions de la carte découvertes
+stats.finance.bank_both	Soldes bancaires cumulés des personnages
+stats.finance.cash_both	Espèces cumulées des personnages
+stats.finance.categories_may_overlap	Les revenus peuvent se chevaucher ; ne les additionnez pas.
+stats.section.progress	Progression de partie
+stats.section.development	Progression du personnage
+stats.section.criminal_profile	Profil criminel
+stats.section.abilities	Utilisations des capacités
+stats.section.boosts	Utilisations des bonus
+stats.section.income	Sources de revenus
+stats.section.expenses	Dépenses
+stats.section.combat	Combat
+stats.section.crime	Criminalité
+stats.section.police	Police et poursuites
+stats.section.distance	Distances parcourues
+stats.section.travel_time	Temps de déplacement
+stats.section.vehicles	Véhicules
+stats.section.sport	Sports et mini-jeux
+stats.section.stunts	Figures et défis
+stats.section.fishing	Pêche
+stats.section.lifestyle	Mode de vie
+stats.section.exploration	Exploration du monde
+stats.section.collections	Collections
+stats.section.equipment	Équipement
+stats.section.favorites	Favoris
+stats.section.personal_records	Records personnels
+stats.wanted.level	Niveau
+stats.wanted.times	Atteintes
+stats.wanted.escapes	Évasions
+stats.wanted.time_cumulative	Temps à ce niveau ou au-dessus
+stats.wanted.time_note	Les durées sont cumulées par niveau ; ne les additionnez pas.
+stats.section.featured	À retenir
+stats.finance.total_earned	Total gagné
+stats.finance.total_spent	Total dépensé
+stats.earned_vehicle_sales	Vente de véhicules
+stats.earned_jewelry_sales	Vente de bijoux
+stats.earned_drug_sales	Vente de stupéfiants
+stats.earned_collectible_sales	Vente de collectibles
+stats.earned_interest	Intérêts d’épargne
+stats.earned_looting	Pillage
+stats.savings_deposits	Versements sur le compte épargne
+stats.investments_made	Investissements réalisés
+stats.earned_marked_bills	Billets marqués écoulés
+stats.spent_tips	Pourboires
+stats.spent_tolls	Péages
+stats.spent_taxis	Taxis
+stats.spent_nails	Manucure
+stats.spent_ammo	Munitions
+stats.spent_zombix	Zombix
+stats.spent_transport	Transports publics
+stats.spent_piercings	Piercings
+stats.spent_hotel_tips	Pourboires à l’hôtel
+stats.spent_makeup	Maquillage
+stats.spent_rydeme	Trajets RydeMe
+stats.spent_parachutes	Parachutes
+stats.spent_weapon_mods	Modifications d’armes
+stats.spent_armor	Gilets pare-balles
+stats.spent_activities	Activités
+stats.spent_alcohol	Alcool
+stats.spent_waitstaff	Pourboires au personnel
+stats.spent_fast_food	Restauration rapide
+stats.spent_room_service	Service en chambre
+stats.spent_explosives	Explosifs
+stats.spent_melee_weapons	Armes de mêlée
+stats.spent_vehicle_recovery	Récupération de véhicules
+stats.spent_snacks	En-cas
+stats.spent_misc	Divers
+stats.spent_grill	Grillz
+stats.nav.category	Catégorie
+stats.nav.character	Personnage
+stats.visible_range	{start}–{end} sur {total}
+stats.equipment.acquired	Obtenu
+stats.equipment.not_acquired	Non obtenu
+stats.travel.overlap_note	Les catégories de distance peuvent se chevaucher ; ne les additionnez pas.
+stats.profile.professional	Professionnel
+stats.profile.hardened	Endurci
+stats.profile.violent	Violent
+stats.profile.psycho	Psychopathe
+stats.profile.irredeemable	Irrécupérable

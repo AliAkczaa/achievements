@@ -1,0 +1,79 @@
+detail_title	成就詳情
+unlock_condition	解鎖條件
+status	狀態
+unlocked	已解鎖
+in_progress	進行中
+locked	未解鎖
+secret	隱藏成就
+progress	進度
+score	Gamerscore
+originally_secret	原為隱藏成就
+date_unknown	已找回 — 解鎖日期不明
+first_detected	模組首次偵測時間（當地時間）
+first_detected_short	偵測到
+detected_time_note	此為偵測時間；實際解鎖時間可能不同
+visible_positions	顯示位置：{total} 項中的 {start}–{end} 項
+action_details	詳情
+action_reveal	揭露
+action_expand	展開
+action_collapse	收合
+action_hide_spoiler	隱藏劇透
+action_back	返回
+action_scroll	捲動
+action_filter	切換分頁
+action_toggle_overlay	切換覆蓋介面
+action_close_overlay	關閉
+credits_about_tab	關於
+credits_subtitle	在同一覆蓋層中查看成就、詳細遊戲統計與 GTA VI 完成進度。
+credits_version	版本
+credits_disclaimer	非官方社群專案，與 Rockstar Games、Take-Two Interactive 或 Microsoft 無關。
+credits_license_label	MIT 授權條款
+credits_licenses	查看授權聲明
+credits_licenses_title	授權聲明
+credits_back	返回
+credits_scroll	捲動
+activity.0	劇情章節
+activity.1	達成 100% 所需的支線任務
+activity.2	已清除的幫派行動
+activity.3	銀行搶案
+activity.4	Payday Loans 工作
+activity.5	Smash ’n’ Grab 搶案
+activity.6	持械搶劫
+activity.7	已銷贓毒品
+activity.8	已銷贓珠寶
+activity.9	已銷贓標記鈔票
+activity.10	已洗劫的金庫
+activity.11	已銷贓載具
+activity.12	Kenton 套組
+activity.13	收藏卡套組
+activity.14	WAiNK 地點
+activity.15	水下發現
+activity.16	雜誌、書籍與漫畫
+activity.17	冥想地點
+activity.18	古柯鹼火鶴
+activity.19	獨特播放清單
+activity.20	已發現的風格
+activity.21	贏得的不同競賽
+activity.22	競賽挑戰金牌
+activity.23	射擊場金牌
+activity.24	已遊玩的電玩遊戲
+activity.25	擊敗的撞球對手
+activity.26	迷你高爾夫球場
+activity.27	籃球框
+activity.28	無人機計時賽
+activity.29	特技
+activity.30	挑戰
+activity.31	Bret 的目標牌組
+activity.32	已掃描載具
+activity.33	找到的標準武器
+activity.34	已研究動物
+aggregate_name	威斯城自有代價！
+aggregate_description	恭喜！你已成為萊奧尼達傳奇。
+aggregate_note	取得遊戲內全部 54 項成就後，模組會在本機授予系統 Mythic 獎勵；這不是遊戲回報的成就，也沒有遊戲成就 ID。
+credits_slogan	不只是成就。
+credits_developer_title	作者與專案維護者
+credits_developer_name	MowMiAli
+credits_original_title	原始專案
+credits_original_line	以 Sumo1433（SumoNoir）的 SumoNoir Achievements 為基礎。
+credits_sources_title	研究與資料來源
+credits_extra_info	完整的致謝與來源說明請見專案儲存庫。

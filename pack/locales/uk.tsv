@@ -1,0 +1,79 @@
+detail_title	Деталі досягнення
+unlock_condition	Умова отримання
+status	Статус
+unlocked	Здобуто
+in_progress	У процесі
+locked	Не здобуто
+secret	Секретне досягнення
+progress	Прогрес
+score	Gamerscore
+originally_secret	Спочатку було приховане
+date_unknown	Відновлено — дата здобуття невідома
+first_detected	Вперше помічено модом (місцевий час)
+first_detected_short	Помічено
+detected_time_note	Час виявлення; фактичний час здобуття може відрізнятися
+visible_positions	Видимі: {start}–{end} із {total} позицій
+action_details	Деталі
+action_reveal	Показати
+action_expand	Розгорнути
+action_collapse	Згорнути
+action_hide_spoiler	Приховати спойлер
+action_back	Назад
+action_scroll	Прокрутити
+action_filter	Змінити вкладку
+action_toggle_overlay	Відкрити або закрити оверлей
+action_close_overlay	Закрити
+credits_about_tab	Про проєкт
+credits_subtitle	Досягнення, докладна ігрова статистика та відстеження проходження GTA VI в одному оверлеї.
+credits_version	Версія
+credits_disclaimer	Неофіційний проєкт спільноти. Не пов’язаний із Rockstar Games, Take-Two Interactive чи Microsoft.
+credits_license_label	Ліцензія MIT
+credits_licenses	Переглянути ліцензійні повідомлення
+credits_licenses_title	Ліцензійні повідомлення
+credits_back	Назад
+credits_scroll	Прокрутити
+activity.0	Сюжетні розділи
+activity.1	Завдання заради 100%
+activity.2	Завершені операції банд
+activity.3	Пограбування банків
+activity.4	Завдання Payday Loans
+activity.5	Нальоти Smash ’n’ Grab
+activity.6	Збройні пограбування
+activity.7	Збут наркотиків
+activity.8	Збут коштовностей
+activity.9	Збут маркованих купюр
+activity.10	Пограбовані сховища
+activity.11	Збут транспортних засобів
+activity.12	Набори Кентона
+activity.13	Набори колекційних карт
+activity.14	Локації WAiNK
+activity.15	Підводні знахідки
+activity.16	Журнали, книжки й комікси
+activity.17	Місця для медитації
+activity.18	Кокаїнові фламінго
+activity.19	Унікальні плейлисти
+activity.20	Відкриті стилі
+activity.21	Перемоги в різних перегонах
+activity.22	Золото у випробуваннях перегонів
+activity.23	Золото на стрільбищі
+activity.24	Зіграні відеоігри
+activity.25	Перемоги в більярді
+activity.26	Траси мінігольфу
+activity.27	Баскетбольні кільця
+activity.28	Перегони на час для дронів
+activity.29	Трюки
+activity.30	Випробування
+activity.31	Мішені Брета
+activity.32	Проскановані транспортні засоби
+activity.33	Знайдені звичайні види зброї
+activity.34	Досліджені тварини
+aggregate_name	У Вайсу є своя ціна!
+aggregate_description	Вітаємо! Ти став легендою Леоніди.
+aggregate_note	Локальна нагорода Mythic за здобуття всіх 54 ігрових досягнень; гра її не повідомляє, і вона не має ігрового ID.
+credits_slogan	Більше, ніж просто досягнення.
+credits_developer_title	Автор і супровід проєкту
+credits_developer_name	MowMiAli
+credits_original_title	Початковий проєкт
+credits_original_line	На основі SumoNoir Achievements від Sumo1433 (SumoNoir).
+credits_sources_title	Джерела досліджень і даних
+credits_extra_info	Повний список авторів і джерел доступний у репозиторії проєкту.

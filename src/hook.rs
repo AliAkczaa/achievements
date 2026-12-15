@@ -4,13 +4,12 @@
 //! The slots are found by content ID in a prepared runtime image and the verified target
 //! executable's import table. Prepared module names are only candidate selectors; file and loaded
 //! PE identities, exports, IAT bindings and hashes are checked before either hook is installed.
-#![cfg_attr(feature = "diagnostics", allow(dead_code))]
 use crate::pe;
 use crate::progress::parse_update;
 use crate::win::*;
-use std::ffi::{c_char, c_void};
 use std::collections::HashSet;
 use std::ffi::OsString;
+use std::ffi::{c_char, c_void};
 use std::os::windows::ffi::OsStringExt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicUsize, Ordering};
@@ -19,7 +18,10 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 pub const DLL: &str = "libHttpClient.GDK.dll";
-pub const NAMES: [&str; 2] = ["HCHttpCallRequestSetRequestBodyBytes", "HCHttpCallRequestSetRequestBodyString"];
+pub const NAMES: [&str; 2] = [
+    "HCHttpCallRequestSetRequestBodyBytes",
+    "HCHttpCallRequestSetRequestBodyString",
+];
 const TITLE_IMAGE_ID: &str = "b99f876b74d4a77f";
 const PROVIDER_IMAGE_ID: &str = "45d7eba75627fecc";
 const GAME_EXE: &str = "game_scarlett_master.exe";
@@ -67,8 +69,11 @@ fn observe(body: &[u8]) {
 }
 
 unsafe extern "system" fn set_body_bytes(call: *mut c_void, body: *const u8, size: u32) -> i32 {
-    let copy = (!body.is_null() && size > 0 && size as usize <= MAX_BODY).then(|| read_memory(body as usize, size as usize)).flatten();
-    let next: unsafe extern "system" fn(*mut c_void, *const u8, u32) -> i32 = std::mem::transmute(NEXT_BYTES.load(Ordering::Acquire));
+    let copy = (!body.is_null() && size > 0 && size as usize <= MAX_BODY)
+        .then(|| read_memory(body as usize, size as usize))
+        .flatten();
+    let next: unsafe extern "system" fn(*mut c_void, *const u8, u32) -> i32 =
+        std::mem::transmute(NEXT_BYTES.load(Ordering::Acquire));
     let result = next(call, body, size);
     if result >= 0 {
         if let Some(copy) = copy {
@@ -79,8 +84,11 @@ unsafe extern "system" fn set_body_bytes(call: *mut c_void, body: *const u8, siz
 }
 
 unsafe extern "system" fn set_body_string(call: *mut c_void, body: *const c_char) -> i32 {
-    let copy = (!body.is_null()).then(|| read_c_string(body as usize, MAX_BODY)).flatten();
-    let next: unsafe extern "system" fn(*mut c_void, *const c_char) -> i32 = std::mem::transmute(NEXT_STRING.load(Ordering::Acquire));
+    let copy = (!body.is_null())
+        .then(|| read_c_string(body as usize, MAX_BODY))
+        .flatten();
+    let next: unsafe extern "system" fn(*mut c_void, *const c_char) -> i32 =
+        std::mem::transmute(NEXT_STRING.load(Ordering::Acquire));
     let result = next(call, body);
     if result >= 0 {
         if let Some(copy) = copy {
@@ -98,7 +106,10 @@ fn read_c_string(addr: usize, max: usize) -> Option<Vec<u8>> {
         let current = addr.checked_add(out.len())?;
         let area = region(current)?;
         let end = area.base.checked_add(area.region_size)?;
-        let len = end.saturating_sub(current).min(max + 1 - out.len()).min(4096);
+        let len = end
+            .saturating_sub(current)
+            .min(max + 1 - out.len())
+            .min(4096);
         if len == 0 {
             return None;
         }
@@ -160,7 +171,10 @@ fn game_dirs() -> Vec<PathBuf> {
     }
     for arg in std::env::args_os() {
         let path = PathBuf::from(arg);
-        if path.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(GAME_EXE)) {
+        if path
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(GAME_EXE))
+        {
             if let Some(parent) = path.parent() {
                 dirs.push(parent.to_path_buf());
             }
@@ -170,7 +184,9 @@ fn game_dirs() -> Vec<PathBuf> {
         dirs.push(d);
     }
     let mut seen = HashSet::new();
-    dirs.into_iter().filter(|d| seen.insert(d.clone())).collect()
+    dirs.into_iter()
+        .filter(|d| seen.insert(d.clone()))
+        .collect()
 }
 
 fn modules() -> Vec<Module> {
@@ -179,7 +195,13 @@ fn modules() -> Vec<Module> {
     let mut out = Vec::new();
     unsafe {
         let me = GetCurrentProcess();
-        if K32EnumProcessModules(me, handles.as_mut_ptr(), (handles.len() * 8) as u32, &mut needed) == 0 {
+        if K32EnumProcessModules(
+            me,
+            handles.as_mut_ptr(),
+            (handles.len() * 8) as u32,
+            &mut needed,
+        ) == 0
+        {
             return out;
         }
         for &h in &handles[..(needed as usize / 8).min(handles.len())] {
@@ -196,7 +218,8 @@ fn modules() -> Vec<Module> {
 
 fn module_path(base: usize) -> Option<PathBuf> {
     let mut path = vec![0u16; 32768];
-    let len = unsafe { GetModuleFileNameW(base as HANDLE, path.as_mut_ptr(), path.len() as u32) } as usize;
+    let len = unsafe { GetModuleFileNameW(base as HANDLE, path.as_mut_ptr(), path.len() as u32) }
+        as usize;
     if len == 0 || len >= path.len() {
         return None;
     }
@@ -205,7 +228,10 @@ fn module_path(base: usize) -> Option<PathBuf> {
 
 /// Compatible prepared images use a shared 16-hex content ID and clear the title IAT. Recover
 /// RVAs from the exact game EXE and verify the prepared title/provider and original HTTP files.
-fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Module, [usize; 2], ProviderIdentity)> {
+fn find_slots(
+    log: &dyn Fn(&str),
+    checked: &mut HashSet<PathBuf>,
+) -> Option<(Module, [usize; 2], ProviderIdentity)> {
     let loaded = modules();
     let titles = image_candidates(&loaded, TITLE_IMAGE_ID);
     let providers = image_candidates(&loaded, PROVIDER_IMAGE_ID);
@@ -218,10 +244,16 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
     let image = *titles.first()?;
     let provider = *providers.first()?;
     if !TITLE_CANDIDATE_LOGGED.swap(true, Ordering::AcqRel) {
-        log(&format!("prepared-title-candidate-detected: {}", image.name));
+        log(&format!(
+            "prepared-title-candidate-detected: {}",
+            image.name
+        ));
     }
     if !PROVIDER_CANDIDATE_LOGGED.swap(true, Ordering::AcqRel) {
-        log(&format!("prepared-provider-candidate-detected: {}", provider.name));
+        log(&format!(
+            "prepared-provider-candidate-detected: {}",
+            provider.name
+        ));
     }
     let title_path = module_path(image.base)?;
     if checked.contains(&title_path) {
@@ -265,7 +297,8 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
         }
         return None;
     };
-    let Some(provider_exports) = NAMES.map(|name| pe::export_rva(&prepared_reader, name))
+    let Some(provider_exports) = NAMES
+        .map(|name| pe::export_rva(&prepared_reader, name))
         .into_iter()
         .collect::<Option<Vec<_>>>()
         .and_then(|v| <[u32; 2]>::try_from(v).ok())
@@ -278,13 +311,19 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
     if !PROVIDER_VALIDATION_LOGGED.swap(true, Ordering::AcqRel) {
         log("prepared-provider-hash-pe-and-export-validation-passed");
     }
-    let provider_identity = ProviderIdentity { base: provider.base, image: provider_image_id, exports: provider_exports };
+    let provider_identity = ProviderIdentity {
+        base: provider.base,
+        image: provider_image_id,
+        exports: provider_exports,
+    };
     for dir in game_dirs() {
         let path = dir.join(GAME_EXE);
         if checked.contains(&path) {
             continue;
         }
-        let Ok(bytes) = std::fs::read(&path) else { continue };
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
         if !hash_matches(&bytes, GAME_SHA256) {
             checked.insert(path);
             log("target-exe-hash-mismatch; capture disabled");
@@ -296,7 +335,8 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
             log("target-exe-identity-invalid; capture disabled");
             continue;
         };
-        let loaded_game = |rva: u32, len: usize| read_memory(image.base.checked_add(rva as usize)?, len);
+        let loaded_game =
+            |rva: u32, len: usize| read_memory(image.base.checked_add(rva as usize)?, len);
         if pe::image_id(&loaded_game) != Some(game_image_id) {
             log("loaded-title-image-mismatch; capture disabled");
             continue;
@@ -312,7 +352,10 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
             continue;
         }
         let http_reader = pe::file_reader(&http_bytes);
-        if !NAMES.iter().all(|name| pe::export_rva(&http_reader, name).is_some()) {
+        if !NAMES
+            .iter()
+            .all(|name| pe::export_rva(&http_reader, name).is_some())
+        {
             checked.insert(path);
             log("http-library-exports-missing; capture disabled");
             continue;
@@ -326,7 +369,8 @@ fn find_slots(log: &dyn Fn(&str), checked: &mut HashSet<PathBuf>) -> Option<(Mod
             continue;
         };
         let base = image.base;
-        let (Some(a), Some(b)) = (base.checked_add(*a as usize), base.checked_add(*b as usize)) else {
+        let (Some(a), Some(b)) = (base.checked_add(*a as usize), base.checked_add(*b as usize))
+        else {
             log("import-slot-address-overflow; capture disabled");
             continue;
         };
@@ -343,7 +387,9 @@ fn hash_matches(bytes: &[u8], expected: [u8; 32]) -> bool {
     }
     let mut algorithm = std::ptr::null_mut();
     let name: Vec<u16> = "SHA256\0".encode_utf16().collect();
-    if unsafe { BCryptOpenAlgorithmProvider(&mut algorithm, name.as_ptr(), std::ptr::null(), 0) } != 0 {
+    if unsafe { BCryptOpenAlgorithmProvider(&mut algorithm, name.as_ptr(), std::ptr::null(), 0) }
+        != 0
+    {
         return false;
     }
     let mut hash = [0u8; 32];
@@ -362,7 +408,12 @@ fn hash_matches(bytes: &[u8], expected: [u8; 32]) -> bool {
     result == 0 && hash == expected
 }
 
-fn target_is_export(addr: usize, name: &str, expected: ProviderIdentity, export_index: usize) -> Option<usize> {
+fn target_is_export(
+    addr: usize,
+    name: &str,
+    expected: ProviderIdentity,
+    export_index: usize,
+) -> Option<usize> {
     let Some(r) = region(addr) else { return None };
     let base = r.allocation_base;
     if base != expected.base || !modules().iter().any(|m| m.base == base) {
@@ -373,23 +424,35 @@ fn target_is_export(addr: usize, name: &str, expected: ProviderIdentity, export_
         return None;
     }
     let rva = pe::export_rva(&mem, name)?;
-    (rva == expected.exports[export_index] && base.checked_add(rva as usize) == Some(addr)).then_some(base)
+    (rva == expected.exports[export_index] && base.checked_add(rva as usize) == Some(addr))
+        .then_some(base)
 }
 
 fn valid_slot(slot: usize, image_base: usize) -> bool {
     if slot % std::mem::align_of::<AtomicPtr<c_void>>() != 0 {
         return false;
     }
-    let Some(page) = region(slot) else { return false };
+    let Some(page) = region(slot) else {
+        return false;
+    };
     let readable_data_page = matches!(page.protect & 0xff, 0x02 | 0x04 | 0x08);
-    let Some(end) = page.base.checked_add(page.region_size) else { return false };
+    let Some(end) = page.base.checked_add(page.region_size) else {
+        return false;
+    };
     page.allocation_base == image_base
         && readable_data_page
         && page.protect & 0x100 == 0
-        && slot.checked_add(std::mem::size_of::<usize>()).is_some_and(|slot_end| slot_end <= end)
+        && slot
+            .checked_add(std::mem::size_of::<usize>())
+            .is_some_and(|slot_end| slot_end <= end)
 }
 
-unsafe fn replace_slot(slot: usize, image_base: usize, expected: usize, replacement: usize) -> Result<(), &'static str> {
+pub(crate) unsafe fn replace_slot(
+    slot: usize,
+    image_base: usize,
+    expected: usize,
+    replacement: usize,
+) -> Result<(), &'static str> {
     if !valid_slot(slot, image_base) {
         return Err("slot is not aligned readable image data");
     }
@@ -420,7 +483,8 @@ unsafe fn replace_slot(slot: usize, image_base: usize, expected: usize, replacem
                 )
                 .is_ok();
         let mut ignored = 0u32;
-        let protection_restored = VirtualProtect(p.cast(), std::mem::size_of::<usize>(), old, &mut ignored) != 0;
+        let protection_restored =
+            VirtualProtect(p.cast(), std::mem::size_of::<usize>(), old, &mut ignored) != 0;
         return Err(match (rolled_back, protection_restored) {
             (true, true) => "could not restore protection; slot rollback succeeded",
             (false, true) => "could not restore protection; slot rollback failed",
@@ -434,7 +498,7 @@ unsafe fn replace_slot(slot: usize, image_base: usize, expected: usize, replacem
     Ok(())
 }
 
-fn read_slot(slot: usize) -> Option<usize> {
+pub(crate) fn read_slot(slot: usize) -> Option<usize> {
     let bytes = read_memory(slot, std::mem::size_of::<usize>())?;
     Some(usize::from_ne_bytes(bytes.as_slice().try_into().ok()?))
 }
@@ -450,7 +514,7 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
             break found;
         }
         tried += 1;
-        if started.elapsed() > Duration::from_secs(if cfg!(feature = "diagnostics") { 90 } else { 600 }) {
+        if started.elapsed() > Duration::from_secs(600) {
             log("target-image-not-found; nothing changed");
             return;
         }
@@ -459,10 +523,12 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
     // Both slots must be readable data in the exact title image and lead to a module export.
     let bound = |a: usize| {
         valid_slot(a, module.base)
-            && read_slot(a).is_some_and(|v| executable(v) && region(v).is_some_and(|r| r.allocation_base != module.base))
+            && read_slot(a).is_some_and(|v| {
+                executable(v) && region(v).is_some_and(|r| r.allocation_base != module.base)
+            })
     };
     while !(bound(slots[0]) && bound(slots[1])) {
-        if started.elapsed() > Duration::from_secs(if cfg!(feature = "diagnostics") { 90 } else { 600 }) {
+        if started.elapsed() > Duration::from_secs(600) {
             log("imports-not-bound; nothing changed");
             return;
         }
@@ -498,7 +564,10 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
         return;
     }
     unsafe {
-        let (a, b) = (set_body_bytes as *const () as usize, set_body_string as *const () as usize);
+        let (a, b) = (
+            set_body_bytes as *const () as usize,
+            set_body_string as *const () as usize,
+        );
         // The next functions are in place before either hook can be reached.
         NEXT_BYTES.store(originals[0], Ordering::Release);
         NEXT_STRING.store(originals[1], Ordering::Release);
@@ -517,7 +586,9 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
                     });
                 }
             },
-            Err(e) => log(&format!("first-hook-install-failed: {e}; capture-disabled-forward-only")),
+            Err(e) => log(&format!(
+                "first-hook-install-failed: {e}; capture-disabled-forward-only"
+            )),
         }
     }
 }
@@ -583,7 +654,11 @@ mod tests {
 
     #[test]
     fn game_search_includes_the_runtime_executable_directory() {
-        let exe_dir = std::env::current_exe().unwrap().parent().unwrap().to_path_buf();
+        let exe_dir = std::env::current_exe()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .to_path_buf();
         assert!(game_dirs().contains(&exe_dir));
     }
 }

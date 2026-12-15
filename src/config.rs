@@ -18,10 +18,12 @@ pub struct Config {
     pub key: u8,
     /// Modifier bits for the open/close key: Ctrl=1, Shift=2, Alt=4.
     pub key_modifiers: u8,
-    /// XInput chord that toggles the overlay; zero disables the controller shortcut.
+    /// Physical-device controller chord that toggles the overlay; zero disables the shortcut.
     pub controller_toggle: u16,
-    /// `auto` deliberately falls back to Xbox glyphs because XInput does not identify pad type.
+    /// `auto` detects native supported Sony HID devices; XInput falls back to Xbox glyphs.
     pub controller_glyphs: ControllerGlyphs,
+    /// Best-effort IAT isolation for supported runtime input calls while the overlay is open.
+    pub input_isolation: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -45,6 +47,7 @@ impl Default for Config {
             key_modifiers: 0,
             controller_toggle: 0x0302,
             controller_glyphs: ControllerGlyphs::Auto,
+            input_isolation: true,
         }
     }
 }
@@ -65,10 +68,12 @@ scale = 1.0
 toast_seconds = 7.0
 ; key: F1-F24, e.g. F4, Ctrl+F4, or Ctrl+Shift+F12
 key = F4
-; controller_toggle: XInput chord; needs at least two buttons; set to off to disable
+; controller_toggle: one-controller chord; needs at least two buttons; set to off to disable
 controller_toggle = LB+RB+DPadDown
-; controller_glyphs: auto (Xbox fallback), xbox, or ps
+; controller_glyphs: auto (native Sony HID detection, Xbox fallback), xbox, or ps
 controller_glyphs = auto
+; input_isolation: on blocks supported runtime IAT input paths while the overlay is open; off disables it
+input_isolation = on
 ";
 
 fn on(v: &str) -> Option<bool> {
@@ -129,6 +134,7 @@ pub fn parse(text: &str) -> Config {
                     _ => c.controller_glyphs,
                 }
             }
+            "input_isolation" => c.input_isolation = on(v).unwrap_or(c.input_isolation),
             _ => {}
         }
     }
@@ -292,6 +298,9 @@ mod tests {
         let c = parse("controller_toggle=off\ncontroller_glyphs=ps");
         assert_eq!(c.controller_toggle, 0);
         assert_eq!(c.controller_glyphs, ControllerGlyphs::PlayStation);
+        assert!(c.input_isolation);
+        assert!(!parse("input_isolation=off").input_isolation);
+        assert!(parse("input_isolation=invalid").input_isolation);
     }
 
     #[test]

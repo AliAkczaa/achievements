@@ -1,0 +1,81 @@
+# key	value
+# Tradução comunitária baseada nos textos em inglês do projeto; não é uma localização oficial.
+detail_title	Detalhes da conquista
+unlock_condition	Condição para desbloquear
+status	Status
+unlocked	Desbloqueada
+in_progress	Em andamento
+locked	Bloqueada
+secret	Segredo oculto
+progress	Progresso
+score	Gamerscore
+originally_secret	Oculta originalmente
+date_unknown	Conquista recuperada — data de desbloqueio desconhecida
+first_detected	Primeira detecção pelo mod (horário local)
+first_detected_short	Detectada
+detected_time_note	Horário da detecção; o momento real do desbloqueio pode ser diferente
+visible_positions	Visíveis: {start}–{end} de {total} posições
+action_details	Detalhes
+action_reveal	Revelar
+action_expand	Expandir
+action_collapse	Recolher
+action_hide_spoiler	Ocultar spoiler
+action_back	Voltar
+action_scroll	Rolar
+action_filter	Trocar de aba
+action_toggle_overlay	Abrir ou fechar o menu
+action_close_overlay	Fechar
+credits_about_tab	Sobre o projeto
+credits_subtitle	Conquistas, estatísticas detalhadas e progresso de GTA VI em um único overlay.
+credits_version	Versão
+credits_disclaimer	Projeto comunitário não oficial. Não afiliado à Rockstar Games, Take-Two Interactive nem à Microsoft.
+credits_license_label	Licença MIT
+credits_licenses	Ver avisos de licença
+credits_licenses_title	Avisos de licença
+credits_back	Voltar
+credits_scroll	Rolar
+activity.0	Capítulos da história
+activity.1	Tarefas opcionais
+activity.2	Operações de gangues concluídas
+activity.3	Assaltos a bancos
+activity.4	Serviços da Payday Loans
+activity.5	Assaltos Smash 'n' Grab
+activity.6	Assaltos à mão armada
+activity.7	Drogas repassadas
+activity.8	Joias repassadas
+activity.9	Notas marcadas repassadas
+activity.10	Cofres arrombados
+activity.11	Veículos repassados
+activity.12	Coleções de Kenton
+activity.13	Conjuntos de cartas colecionáveis
+activity.14	Locais WAiNK
+activity.15	Descobertas subaquáticas
+activity.16	Revistas, livros e quadrinhos
+activity.17	Locais de meditação
+activity.18	Flamingos com cocaína
+activity.19	Playlists únicas
+activity.20	Estilos descobertos
+activity.21	Corridas únicas vencidas
+activity.22	Ouro nos desafios de corrida
+activity.23	Ouro no estande de tiro
+activity.24	Jogos de videogame jogados
+activity.25	Oponentes de sinuca derrotados
+activity.26	Percursos de minigolfe
+activity.27	Cestas de basquete
+activity.28	Provas de tempo com drones
+activity.29	Acrobacias
+activity.30	Desafios
+activity.31	Alvos do Bret
+activity.32	Veículos escaneados
+activity.33	Armas padrão encontradas
+activity.34	Animais estudados
+aggregate_name	Vice tem seu preço!
+aggregate_description	Parabéns! Você é uma lenda de Leonida.
+aggregate_note	Distinção Mythic do sistema, calculada localmente após conquistar as 54 conquistas do jogo; não é uma conquista nem um ID informado pelo jogo.
+credits_slogan	Muito mais que conquistas.
+credits_developer_title	Autor e responsável pelo projeto
+credits_developer_name	MowMiAli
+credits_original_title	Projeto original
+credits_original_line	Baseado em SumoNoir Achievements, de Sumo1433 (SumoNoir).
+credits_sources_title	Fontes de pesquisa e dados
+credits_extra_info	Os créditos e as fontes completos estão disponíveis no repositório do projeto.

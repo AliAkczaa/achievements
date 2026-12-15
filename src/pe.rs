@@ -54,7 +54,11 @@ fn headers(read: &Reader) -> Option<Headers> {
         let at = dirs + i as usize * 8;
         Some((u32_at(&nt, at)?, u32_at(&nt, at + 4)?))
     };
-    Some(Headers { pe64, export: dir(0)?, import: dir(1)? })
+    Some(Headers {
+        pe64,
+        export: dir(0)?,
+        import: dir(1)?,
+    })
 }
 
 /// A compact PE identity used to compare an original file with a loaded image.
@@ -68,7 +72,10 @@ pub fn image_id(read: &Reader) -> Option<ImageId> {
     if nt.get(..4)? != b"PE\0\0" || u16_at(&nt, 24)? != 0x20b {
         return None;
     }
-    Some(ImageId { timestamp: u32_at(&nt, 8)?, size: u32_at(&nt, 24 + 56)? })
+    Some(ImageId {
+        timestamp: u32_at(&nt, 8)?,
+        size: u32_at(&nt, 24 + 56)?,
+    })
 }
 
 fn cstr(read: &Reader, rva: u32) -> Option<String> {
@@ -114,7 +121,11 @@ pub fn import_slots(read: &Reader, dll: &str, names: &[&str]) -> Option<Vec<Opti
         let table = if lookup != 0 { lookup } else { iat };
         for k in 0..65536u32 {
             let t = read(table.checked_add(k * width)?, width as usize)?;
-            let v = if h.pe64 { u64_at(&t, 0)? } else { u32_at(&t, 0)? as u64 };
+            let v = if h.pe64 {
+                u64_at(&t, 0)?
+            } else {
+                u32_at(&t, 0)? as u64
+            };
             if v == 0 {
                 break;
             }
@@ -122,7 +133,9 @@ pub fn import_slots(read: &Reader, dll: &str, names: &[&str]) -> Option<Vec<Opti
             if by_ordinal {
                 continue;
             }
-            let Some(fname) = cstr(read, (v as u32).checked_add(2)?) else { continue };
+            let Some(fname) = cstr(read, (v as u32).checked_add(2)?) else {
+                continue;
+            };
             if let Some(j) = names.iter().position(|n| *n == fname) {
                 found[j] = Some(iat + k * width);
             }
@@ -166,13 +179,23 @@ pub fn file_reader(bytes: &[u8]) -> impl Fn(u32, usize) -> Option<Vec<u8>> + '_ 
                 .filter_map(|i| {
                     let s = table + i * 40;
                     // virtual size, virtual address, raw size, raw pointer
-                    Some((u32_at(bytes, s + 8)?, u32_at(bytes, s + 12)?, u32_at(bytes, s + 16)?, u32_at(bytes, s + 20)?))
+                    Some((
+                        u32_at(bytes, s + 8)?,
+                        u32_at(bytes, s + 12)?,
+                        u32_at(bytes, s + 16)?,
+                        u32_at(bytes, s + 20)?,
+                    ))
                 })
                 .collect(),
         )
     })()
     .unwrap_or_default();
-    let headers_end = sections.iter().map(|s| s.3).filter(|p| *p > 0).min().unwrap_or(0x400) as usize;
+    let headers_end = sections
+        .iter()
+        .map(|s| s.3)
+        .filter(|p| *p > 0)
+        .min()
+        .unwrap_or(0x400) as usize;
     move |rva: u32, len: usize| {
         let rva = rva as usize;
         if rva + len <= headers_end {
@@ -200,7 +223,12 @@ pub(crate) mod tests {
 
     /// A PE32+ DLL with one section at RVA 0x1000 (file offset 0x200) holding an import table
     /// for `dll` (`imports`, plus one by ordinal) and exports `exports`.
-    pub fn build(dll: &str, imports: &[&str], exports: &[(&str, u32)], with_lookup: bool) -> Vec<u8> {
+    pub fn build(
+        dll: &str,
+        imports: &[&str],
+        exports: &[(&str, u32)],
+        with_lookup: bool,
+    ) -> Vec<u8> {
         let mut sec = vec![0u8; 0x1000];
         let base = 0x1000u32;
         let mut at = 0usize;
@@ -221,7 +249,11 @@ pub(crate) mod tests {
             hints.push(put(&mut sec, &b, 2) as u64);
         }
         hints.push(1u64 << 63 | 7); // by ordinal
-        let thunks: Vec<u8> = hints.iter().chain([0u64].iter()).flat_map(|v| v.to_le_bytes()).collect();
+        let thunks: Vec<u8> = hints
+            .iter()
+            .chain([0u64].iter())
+            .flat_map(|v| v.to_le_bytes())
+            .collect();
         let lookup = put(&mut sec, &thunks, 8);
         let iat = put(&mut sec, &thunks, 8);
         let mut other = [0u8; 20];
@@ -237,12 +269,17 @@ pub(crate) mod tests {
         table.extend_from_slice(&[0u8; 20]);
         let imp = put(&mut sec, &table, 4);
         // exports
-        let fnames: Vec<u32> = exports.iter().map(|(n, _)| put(&mut sec, format!("{n}\0").as_bytes(), 2)).collect();
+        let fnames: Vec<u32> = exports
+            .iter()
+            .map(|(n, _)| put(&mut sec, format!("{n}\0").as_bytes(), 2))
+            .collect();
         let funcs: Vec<u8> = exports.iter().flat_map(|(_, r)| r.to_le_bytes()).collect();
         let funcs = put(&mut sec, &funcs, 4);
         let names: Vec<u8> = fnames.iter().flat_map(|r| r.to_le_bytes()).collect();
         let names = put(&mut sec, &names, 4);
-        let ords: Vec<u8> = (0..exports.len() as u16).flat_map(|i| i.to_le_bytes()).collect();
+        let ords: Vec<u8> = (0..exports.len() as u16)
+            .flat_map(|i| i.to_le_bytes())
+            .collect();
         let ords = put(&mut sec, &ords, 2);
         let mut ed = [0u8; 40];
         ed[20..24].copy_from_slice(&(exports.len() as u32).to_le_bytes());
@@ -287,21 +324,39 @@ pub(crate) mod tests {
         m
     }
 
-    const NAMES: [&str; 2] = ["HCHttpCallRequestSetRequestBodyBytes", "HCHttpCallRequestSetRequestBodyString"];
+    const NAMES: [&str; 2] = [
+        "HCHttpCallRequestSetRequestBodyBytes",
+        "HCHttpCallRequestSetRequestBodyString",
+    ];
 
     #[test]
     fn finds_import_slots_in_a_file_and_in_memory() {
-        let f = build("libHttpClient.GDK.dll", &["HCInitialize", NAMES[1], NAMES[0]], &[], true);
+        let f = build(
+            "libHttpClient.GDK.dll",
+            &["HCInitialize", NAMES[1], NAMES[0]],
+            &[],
+            true,
+        );
         let id = image_id(&file_reader(&f)).unwrap();
-        assert_eq!(id, ImageId { timestamp: 0x1234_5678, size: 0x2000 });
+        assert_eq!(
+            id,
+            ImageId {
+                timestamp: 0x1234_5678,
+                size: 0x2000
+            }
+        );
         let from_file = import_slots(&file_reader(&f), "libhttpclient.gdk.dll", &NAMES).unwrap();
         let m = mapped(&f);
-        let mem = |rva: u32, len: usize| m.get(rva as usize..rva as usize + len).map(<[u8]>::to_vec);
+        let mem =
+            |rva: u32, len: usize| m.get(rva as usize..rva as usize + len).map(<[u8]>::to_vec);
         let from_memory = import_slots(&mem, "libHttpClient.GDK.dll", &NAMES).unwrap();
         assert_eq!(from_file, from_memory);
         let (a, b) = (from_file[0].unwrap(), from_file[1].unwrap());
         assert_eq!(a, b + 8, "slots follow the import order");
-        assert_eq!(import_slots(&mem, "libHttpClient.GDK.dll", &["Missing"]), Some(vec![None]));
+        assert_eq!(
+            import_slots(&mem, "libHttpClient.GDK.dll", &["Missing"]),
+            Some(vec![None])
+        );
         assert_eq!(import_slots(&mem, "nothere.dll", &NAMES), None);
     }
 
@@ -314,7 +369,12 @@ pub(crate) mod tests {
 
     #[test]
     fn finds_exports() {
-        let f = build("x.dll", &[], &[(NAMES[0], 0x2d10), (NAMES[1], 0x5c00), ("Fwd", 0)], true);
+        let f = build(
+            "x.dll",
+            &[],
+            &[(NAMES[0], 0x2d10), (NAMES[1], 0x5c00), ("Fwd", 0)],
+            true,
+        );
         let r = file_reader(&f);
         assert_eq!(export_rva(&r, NAMES[0]), Some(0x2d10));
         assert_eq!(export_rva(&r, NAMES[1]), Some(0x5c00));
@@ -332,9 +392,16 @@ pub(crate) mod tests {
     /// Checks the reader on a real Windows file: ACH_TEST_PE=<a .dll or .exe built with mingw>.
     #[test]
     fn a_real_windows_file() {
-        let Ok(path) = std::env::var("ACH_TEST_PE") else { return };
+        let Ok(path) = std::env::var("ACH_TEST_PE") else {
+            return;
+        };
         let bytes = std::fs::read(path).unwrap();
-        let slots = import_slots(&file_reader(&bytes), "KERNEL32.dll", &["GetProcAddress", "LoadLibraryW"]).unwrap();
+        let slots = import_slots(
+            &file_reader(&bytes),
+            "KERNEL32.dll",
+            &["GetProcAddress", "LoadLibraryW"],
+        )
+        .unwrap();
         assert!(slots.iter().all(Option::is_some), "{slots:?}");
     }
 }

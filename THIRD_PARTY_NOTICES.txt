@@ -4,6 +4,85 @@ These crates are in the locked Windows x64 runtime dependency tree (serde_json a
 The listed crates permit use under MIT; the complete package-specific MIT notices follow.
 Build-only and preview-only dependencies are not linked into the Windows DLL.
 
+Project and research references shown in About → License Notices
+---------------------------------------------------------------
+The About screen uses compact project names. These are the full reference addresses:
+
+Project repository:
+https://github.com/AliAkczaa/gta-vi-achievements-enhanced
+Project credits and contribution roles:
+https://github.com/AliAkczaa/gta-vi-achievements-enhanced/blob/main/CREDITS.md
+Original MIT codebase, Sumo1433 larp-achievements:
+https://github.com/Sumo1433/larp-achievements
+Current SumoNoir upstream and reused MIT source:
+https://github.com/Sumo1433/SumoNoir-Achievements
+ViceTrack technical reference:
+https://github.com/alonesch/ViceTrack
+LARP City project and contributors:
+https://github.com/larpcity/larp
+Achievement research pull request #3313:
+https://github.com/larpcity/larp/pull/3313
+Achievement UI/research pull request #4686:
+https://github.com/larpcity/larp/pull/4686
+Achievement artwork source credited by ViceTrack:
+https://www.gtabase.com/
+
+Criminal profile research, Kerosene team (14 December 2026):
+https://kerosene.gg/research/player/criminal-profile/
+lixiangwuxian (#35), Gamen0ut (#55), oakboat (gta6master) and worldsmithh (worldsmith, PR #34).
+Save field evidence from NotHGM / Save Garage, including PS5 observations credited to someasshole:
+https://github.com/NotHGM/save-garage/blob/d0767100bb1b1a8817f36f81c9ddcfd7abe74407/engine/player.py
+
+These links document provenance and acknowledgements; they do not imply endorsement,
+direct participation, or permission to redistribute third-party assets or metadata. See
+`CREDITS.md` for the short project, upstream, contributor and research acknowledgements.
+
+Third-party achievement artwork
+-------------------------------
+SumoNoir Achievements 3.1.1 distributes a single DLL with achievement icons. Its own LICENSE
+states that the bundled icons belong to the game's rights holders and are not covered by the MIT
+license: https://github.com/Sumo1433/SumoNoir-Achievements/blob/v3.1.1/LICENSE. This records the
+upstream packaging model, not a permission grant to this project or a conclusion about whether a
+particular use is allowed. Every build of this project requires and embeds 55 bundled
+achievement images. The source files are part of the build inputs. See `docs/ACHIEVEMENT-ARTWORK.md` for
+the required local inputs and build behavior. This notice does not grant rights to redistribute the
+source artwork or a DLL containing it.
+
+Adapted controller report parsing
+---------------------------------
+The DualSense, DualSense Edge, and DualShock 4 HID report layouts in `src/input.rs` are adapted
+from SumoNoir Achievements 3.1.1 (`https://github.com/Sumo1433/SumoNoir-Achievements`),
+Copyright (c) 2026 SumoNoir, under the MIT License. The parser and device integration here have
+been adapted for this project; the complete MIT license is in `LICENSE`.
+
+Adapted 100% checklist metadata
+-------------------------------
+The 35-item checklist targets, groups, weights, unit flags, and `totalprogressmade` qualifier
+hashes are adapted from `src/saves.rs` and `src/stats.rs` in SumoNoir Achievements 3.1.1 at
+`https://github.com/Sumo1433/SumoNoir-Achievements`, Copyright (c) 2026 SumoNoir, under the MIT
+License. The upstream checklist credits GTABase for goals/weights and NotHGM's GTA 6 hash
+database for `totalprogressmade`; see the cited upstream files for those attributions. Polish
+labels are this project's translations. The achievement-card estimate for ID 27 uses Sumo's
+`COUNTS` target of 18 because the runtime report was correlated with meditation; other ID-based
+achievement counts are not used while the crosswalk remains provisional. `src/saves.rs` also adapts
+the upstream ASAV header validation and runtime save-directory discovery to display only the
+newest on-disk save's title and modification time; save data is never used as live game progress.
+
+Achievement catalog translations
+--------------------------------
+The built-in German, French, Russian, and Simplified Chinese achievement names/descriptions are
+adapted from the community translation files in SumoNoir Achievements 3.1.1 at
+`https://github.com/Sumo1433/SumoNoir-Achievements`, Copyright (c) 2026 SumoNoir, under the MIT
+License. English and Polish catalog text is maintained in this project; Polish is a community
+translation. These are not represented as official Rockstar translations.
+
+Input isolation design reference
+--------------------------------
+The V3 input wrapper/release-guard design was informed by `src/block.rs` and the corresponding
+runtime/input code in SumoNoir Achievements 3.1.1 (same copyright and MIT license above). The
+current host-IAT-only implementation and rollback path use this project's existing PE parser and
+IAT replacement routine; they are not a copy of Sumo's prologue-patching implementation.
+
 serde_json 1.0.157 — MIT OR Apache-2.0
 Package authors: Not declared in the crate package metadata
 --------------------------------------------

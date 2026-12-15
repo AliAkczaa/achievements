@@ -1,0 +1,253 @@
+# Extended Statistics V3
+stats.animals_photographed	Fotoğraflanan hayvanlar
+stats.animals_studied	İncelenen hayvanlar
+stats.arrests	Tutuklamalar
+stats.bank_balance	Banka bakiyesi
+stats.base_jumps	BASE atlayışları
+stats.binoculars	Dürbün
+stats.buffs_focus	Kullanılan odak güçlendirmeleri
+stats.buffs_health	Sağlık artırır
+stats.buffs_stamina	Dayanıklılık artar
+stats.cardio_level	Dayanıklılık
+stats.category.activities	Etkinlikler
+stats.category.collections	Koleksiyonlar ve keşifler
+stats.category.combat	Çatışma ve polis
+stats.category.development	Karakter gelişimi
+stats.category.finances	Finans
+stats.category.overview	Genel bakış
+stats.category.records	Rekorlar ve Favoriler
+stats.category.travel	Seyahat ve araçlar
+stats.category_owner_hint	Kategori · Karakter
+stats.challenges	Tamamlanan zorluklar
+stats.cigarettes	Kullanılan sigaralar
+stats.collectible_cards	Koleksiyonluk kartlar
+stats.collectible_sets	Koleksiyonluk setler
+stats.collectibles	Koleksiyon parçaları bulundu
+stats.criminal_profile_level	Suç profili eşik seviyesi
+stats.criminal_profile_score	Suç profili puanı
+stats.dancing	Dans ederek geçirilen zaman
+stats.deaths	Ölümler
+stats.discoverables	Bulunan keşfedilebilir öğeler
+stats.distance_air	Hava yoluyla kat edilen mesafe
+stats.distance_foot	Yürüyerek gidilen mesafe
+stats.distance_land	Karada kat edilen mesafe
+stats.distance_running	Koşarken kat edilen mesafe
+stats.distance_swimming	Yüzmede kat edilen mesafe
+stats.distance_total	Kat edilen toplam mesafe
+stats.distance_underwater	Su altında kat edilen mesafe
+stats.distance_vehicles	Araçlarda kat edilen mesafe
+stats.distance_walking	Yürüme mesafesi
+stats.distance_water	Suyun kat ettiği mesafe
+stats.drinks_consumed	Tüketilen içecekler
+stats.drone_routes	Drone rotaları tamamlandı
+stats.duration_format	{d}g {h}sa {m}dk {s}sn
+stats.earned_buckme	Buck Me
+stats.earned_pickups	Toplanan nakit
+stats.earned_robberies	Soygunlar
+stats.earned_safe	Kasalar
+stats.earned_tasks	Görevler
+stats.earned_tills	Yazar kasalar
+stats.favorite_aircraft	Favori hava aracı
+stats.favorite_land_vehicle	Favori kara aracı
+stats.favorite_vehicle	Favori araç
+stats.favorite_watercraft	Favori deniz aracı
+stats.favorite_weapon	Favori silah
+stats.fish_caught	Yakalanan balık
+stats.fish_largest_species	En büyük balığın türü
+stats.fish_lost	Kaçırılan balıklar
+stats.fish_species	Yakalanan balık türleri
+stats.flashlight	El feneri
+stats.focus_level	Odak
+stats.food_consumed	Tüketilen yiyecekler
+stats.headphones	Kulaklıklar
+stats.headshots	Kafadan Vuruşlar
+stats.heat_areas	Isı alanları temizlendi
+stats.holdups	Engellemeler tamamlandı
+stats.hoop_location	Basketbol potası {n}
+stats.incapacitated_enemies	Düşmanlar aciz durumda
+stats.incapacitated_law	Hukuk memurları iş göremez
+stats.kills_animals	Öldürülen hayvanlar
+stats.kills_armed	Silahlı cinayetler
+stats.kills_civilians	Siviller öldürüldü
+stats.kills_driveby	Arabayla ölümler
+stats.kills_enemies	Düşmanlar öldürüldü
+stats.kills_law	Hukuk görevlileri öldürüldü
+stats.kills_runover	İnsanlar koşuyor
+stats.kills_total	Toplam öldürme
+stats.kills_vehicle_weapon	Araç silahı öldürür
+stats.knife_flights	Bıçak uçuşları tamamlandı
+stats.map_named_regions_visited	Ziyaret edilen adlı bölgeler
+stats.map_regions_revealed	Keşfedilen harita bölgeleri
+stats.masks	Maskeler
+stats.meditations	Benzersiz meditasyonlar tamamlandı
+stats.metal_detector	Metal dedektörü
+stats.minigolf	Minigolf sahaları tamamlandı
+stats.no	Hayır
+stats.no_save	Okunabilir kayıt bulunamadı
+stats.no_values	Bu bölümde istatistik yok
+stats.overpowers_focus	Kullanılan odak yetenekleri
+stats.overpowers_health	Sağlığın üstesinden gelir
+stats.overpowers_stamina	Dayanıklılık çok güçlüdür
+stats.owner.general	Genel
+stats.owner.jason	Jason
+stats.owner.lucia	Lucia
+stats.play_time	Toplam oynatma süresi
+stats.pocket_money	Eldeki nakit
+stats.pool_opponents	Havuz rakipleri mağlup oldu
+stats.race_medals	Yarış mücadelesi altın madalyaları
+stats.races_won	Kazanılan benzersiz yarışlar
+stats.relationship	Karakterler arasındaki ilişki
+stats.relationship.detail	İlişki düzeyi {level} · hikâye aralığı {min}–{max}
+stats.safe_robberies	Soyulan kasa kasaları
+stats.save_not_active	Bu kayıt etkin slot olmayabilir
+stats.save_source	Kayıt {slot} · {date} · {source}
+stats.shooting_medals	Atış poligonu altın madalyaları
+stats.shots_fired	Ateş edildi
+stats.special_meter	Özel yetenek göstergesi
+stats.spent_clothing	Kıyafetler
+stats.spent_drinks	İçecekler
+stats.spent_food	Yemek
+stats.spent_fuel	Yakıt
+stats.spent_garages	Garajlar
+stats.spent_hair	Saç kesimi
+stats.spent_registration	Araç kaydı
+stats.spent_repairs	Araç tamiri
+stats.spent_tattoos	Dövmeler
+stats.spent_tickets	Biletler
+stats.spent_vehicle_mods	Araç modifikasyonları
+stats.spent_weapons	Silahlar
+stats.stale	Veriler güncel olmayabilir
+stats.stealth_takedowns	Gizli yayından kaldırma işlemleri
+stats.stolen_by_slimjim	Slim Jim ile çalınan araçlar
+stats.stolen_by_window	Araçlar kırık camdan çalındı
+stats.stolen_vehicles	Çalınan araçlar
+stats.strength_level	Güç
+stats.stunt_jumps	Dublör atlayışları tamamlandı
+stats.stunts	Benzersiz gösteriler tamamlandı
+stats.tab	İstatistikler
+stats.time_aircraft	Uçakta geçirilen süre
+stats.time_cover	Siper arkasında geçirilen süre
+stats.time_in_vehicles	Araçlarda geçirilen süre
+stats.time_jogging	Hafif tempoda koşma süresi
+stats.time_on_foot	Yaya zamanı
+stats.time_parachute	Paraşütte geçirilen süre
+stats.time_running	Zaman çalışıyor
+stats.time_sprinting	Sprint süresi
+stats.time_stealth	Gizlilikte geçirilen süre
+stats.time_swimming	Yüzme zamanı
+stats.time_underwater	Su altında geçirilen süre
+stats.time_walking	Yürüyüş zamanı
+stats.time_watercraft	Deniz taşıtlarında geçirilen süre
+stats.total_earned	Kazanılan toplam para
+stats.total_funds	Toplam bakiye
+stats.under_bridges	Köprü altı çalışmaları tamamlandı
+stats.unit.distance	m
+stats.vaults_robbed	Soyulan banka kasaları
+stats.vaults_unique	Benzersiz kasalar soyuldu
+stats.vehicles_studied	İncelenen araçlar
+stats.video_games	Arcade oyun türleri başladı
+stats.wanted_evaded_any	Aranan seviyeler kaçtı
+stats.wanted_evaded_level	Aranma seviyesi {n} atlatıldı
+stats.wanted_reached_any	İstenilen seviyeye ulaşıldı
+stats.wanted_reached_level	Aranma seviyesi {n} ulaşıldı
+stats.wanted_time_any	İstenilen süre harcandı
+stats.wanted_time_level	Aranma seviyesi {n} süresi
+stats.weapons_studied	İncelenen silahlar
+stats.workouts	Tamamlanan antrenmanlar
+stats.yes	Evet
+stats.source_game_save	oyun kaydı
+stats.source_larp	LARP kaydı
+stats.unit.meter	m
+stats.unit.kilometer	km
+stats.duration_day	g
+stats.duration_hour	sa
+stats.duration_minute	dk
+stats.duration_second	sn
+stats.finance.summary	Mali durum
+stats.finance.income	Gelirler
+stats.finance.expenses	Giderler
+stats.hoops_found	İsabetli basketler
+credits_source_gta6_explorer	GTA VI Explorer — oyun istatistikleri araştırması
+stats.progress.live_completion	Canlı oyun ilerlemesi
+stats.progress.last_completion	Oyun ilerlemesi · oyundan son okuma
+stats.progress.save_completion	Bu kayıttaki genel tamamlanma
+stats.progress.story	Bu kayıttaki hikâye ilerlemesi
+stats.progress.map_regions	Keşfedilen harita bölgeleri
+stats.finance.bank_both	Karakterlerin toplam banka bakiyesi
+stats.finance.cash_both	Karakterlerin toplam nakdi
+stats.finance.categories_may_overlap	Gelir kategorileri çakışabilir; değerleri toplamayın.
+stats.section.progress	Oyun İlerlemesi
+stats.section.development	Karakter Gelişimi
+stats.section.criminal_profile	Suç Profili
+stats.section.abilities	Yetenek Kullanımları
+stats.section.boosts	Güçlendirme Kullanımları
+stats.section.income	Gelir Kaynakları
+stats.section.expenses	Harcamalar
+stats.section.combat	Çatışma
+stats.section.crime	Suçlar
+stats.section.police	Polis ve Takipler
+stats.section.distance	Katedilen Mesafeler
+stats.section.travel_time	Seyahat Süresi
+stats.section.vehicles	Araçlar
+stats.section.sport	Spor ve Mini Oyunlar
+stats.section.stunts	Gösteriler ve Mücadeleler
+stats.section.fishing	Balıkçılık
+stats.section.lifestyle	Yaşam Tarzı
+stats.section.exploration	Dünya Keşfi
+stats.section.collections	Koleksiyonlar
+stats.section.equipment	Ekipman
+stats.section.favorites	Favoriler
+stats.section.personal_records	Kişisel Rekorlar
+stats.wanted.level	Seviye
+stats.wanted.times	Ulaşılan
+stats.wanted.escapes	Kaçış
+stats.wanted.time_cumulative	Bu seviyede veya üstünde geçen süre
+stats.wanted.time_note	Süreler seviyeler arasında birikimlidir; toplamayın.
+stats.section.featured	Öne Çıkanlar
+stats.finance.total_earned	Toplam Kazanç
+stats.finance.total_spent	Toplam Harcama
+stats.earned_vehicle_sales	Araç satışları
+stats.earned_jewelry_sales	Mücevher satışları
+stats.earned_drug_sales	Uyuşturucu satışları
+stats.earned_collectible_sales	Koleksiyon satışları
+stats.earned_interest	Birikim faizi
+stats.earned_looting	Yağmalama
+stats.savings_deposits	Birikim hesabına yatırılanlar
+stats.investments_made	Yapılan yatırımlar
+stats.earned_marked_bills	İşaretli banknotların elden çıkarılması
+stats.spent_tips	Bahşişler
+stats.spent_tolls	Yol ücretleri
+stats.spent_taxis	Taksi yolculukları
+stats.spent_nails	Tırnak bakımı
+stats.spent_ammo	Mühimmat
+stats.spent_zombix	Zombix
+stats.spent_transport	Toplu taşıma
+stats.spent_piercings	Piercing
+stats.spent_hotel_tips	Otel bahşişleri
+stats.spent_makeup	Makyaj
+stats.spent_rydeme	RydeMe yolculukları
+stats.spent_parachutes	Paraşütler
+stats.spent_weapon_mods	Silah modifikasyonları
+stats.spent_armor	Vücut zırhı
+stats.spent_activities	Etkinlikler
+stats.spent_alcohol	Alkol
+stats.spent_waitstaff	Bar ve servis bahşişleri
+stats.spent_fast_food	Fast food
+stats.spent_room_service	Oda servisi
+stats.spent_explosives	Patlayıcılar
+stats.spent_melee_weapons	Yakın dövüş silahları
+stats.spent_vehicle_recovery	Araç kurtarma
+stats.spent_snacks	Atıştırmalıklar
+stats.spent_misc	Diğer
+stats.spent_grill	Grillz
+stats.nav.category	Kategori
+stats.nav.character	Karakter
+stats.visible_range	{start}–{end} / {total}
+stats.equipment.acquired	Alındı
+stats.equipment.not_acquired	Alınmadı
+stats.travel.overlap_note	Mesafe kategorileri çakışabilir; değerleri toplamayın.
+stats.profile.professional	Profesyonel
+stats.profile.hardened	Sertleşmiş
+stats.profile.violent	Şiddet yanlısı
+stats.profile.psycho	Psikopat
+stats.profile.irredeemable	Islah olmaz

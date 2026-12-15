@@ -1,0 +1,253 @@
+# Extended Statistics V3
+stats.animals_photographed	Животные сфотографированы
+stats.animals_studied	Животные изучены
+stats.arrests	Аресты
+stats.bank_balance	Баланс банка
+stats.base_jumps	Прыжки BASE
+stats.binoculars	Бинокль
+stats.buffs_focus	Использовано усилений концентрации
+stats.buffs_health	Улучшает здоровье
+stats.buffs_stamina	Повышение выносливости
+stats.cardio_level	Выносливость
+stats.category.activities	Активности
+stats.category.collections	Коллекции и открытия
+stats.category.combat	Бой и полиция
+stats.category.development	Развитие персонажа
+stats.category.finances	Финансы
+stats.category.overview	Обзор
+stats.category.records	Записи и избранное
+stats.category.travel	Поездки и транспорт
+stats.category_owner_hint	Категория · Персонаж
+stats.challenges	Испытания завершены
+stats.cigarettes	Использованные сигареты
+stats.collectible_cards	Коллекционные карты
+stats.collectible_sets	Коллекционные наборы
+stats.collectibles	Найдены предметы коллекционирования
+stats.criminal_profile_level	Пороговый уровень криминального профиля
+stats.criminal_profile_score	Очки криминального профиля
+stats.dancing	Время, проведенное в танцах
+stats.deaths	Смерти
+stats.discoverables	Обнаруженные объекты найдены
+stats.distance_air	Расстояние, пройденное по воздуху
+stats.distance_foot	Путь пешком
+stats.distance_land	Расстояние, пройденное по суше
+stats.distance_running	Расстояние, пройденное бегом
+stats.distance_swimming	Расстояние, пройденное плаванием
+stats.distance_total	Общий пройденный путь
+stats.distance_underwater	Расстояние, пройденное под водой
+stats.distance_vehicles	Расстояние, пройденное на транспортных средствах
+stats.distance_walking	Расстояние при ходьбе
+stats.distance_water	Расстояние, пройденное по воде
+stats.drinks_consumed	Выпитые напитки
+stats.drone_routes	Маршруты дронов завершены
+stats.duration_format	{d}д {h}ч {m}м {s}с
+stats.earned_buckme	Buck Me
+stats.earned_pickups	Подобранные деньги
+stats.earned_robberies	Ограбления
+stats.earned_safe	Сейфы
+stats.earned_tasks	Задания
+stats.earned_tills	Кассы
+stats.favorite_aircraft	Любимый летательный аппарат
+stats.favorite_land_vehicle	Любимое наземное средство
+stats.favorite_vehicle	Любимое транспортное средство
+stats.favorite_watercraft	Любимое водное средство
+stats.favorite_weapon	Любимое оружие
+stats.fish_caught	Рыба поймана
+stats.fish_largest_species	Вид крупнейшей рыбы
+stats.fish_lost	Упущенная рыба
+stats.fish_species	Пойманные виды рыб
+stats.flashlight	Фонарик
+stats.focus_level	Концентрация
+stats.food_consumed	Потребляемая еда
+stats.headphones	Наушники
+stats.headshots	Выстрелы в голову
+stats.heat_areas	Очищены тепловые зоны
+stats.holdups	Ограбления завершены
+stats.hoop_location	Баскетбольное кольцо {n}
+stats.incapacitated_enemies	Враги выведены из строя
+stats.incapacitated_law	Сотрудники правоохранительных органов признаны недееспособными
+stats.kills_animals	Животные убиты
+stats.kills_armed	Вооруженные убийства
+stats.kills_civilians	Мирные жители убиты
+stats.kills_driveby	Убийства из-за проезжающего мимо автомобиля
+stats.kills_enemies	Враги убиты
+stats.kills_law	Сотрудники правоохранительных органов убиты
+stats.kills_runover	Люди переезжают
+stats.kills_total	Всего убийств
+stats.kills_vehicle_weapon	Убийства из транспортного средства
+stats.knife_flights	Полеты ножей завершены
+stats.map_named_regions_visited	Посещённые именные регионы
+stats.map_regions_revealed	Открытые регионы карты
+stats.masks	Маски
+stats.meditations	Уникальные медитации завершены
+stats.metal_detector	Металлоискатель
+stats.minigolf	Поля для мини-гольфа завершены
+stats.no	Нет
+stats.no_save	Читаемое сохранение не найдено
+stats.no_values	В этом разделе нет статистики
+stats.overpowers_focus	Использовано способностей концентрации
+stats.overpowers_health	Здоровье пересиливает
+stats.overpowers_stamina	Выносливость одолевает
+stats.owner.general	Общее
+stats.owner.jason	Джейсон
+stats.owner.lucia	Лусия
+stats.play_time	Общее время игры
+stats.pocket_money	Наличные в наличии
+stats.pool_opponents	Противники пула побеждены
+stats.race_medals	Золотые медали в гонках
+stats.races_won	Выиграны уникальные гонки
+stats.relationship	Отношения между персонажами
+stats.relationship.detail	Уровень отношений {level} · сюжетный диапазон {min}–{max}
+stats.safe_robberies	Сейфы ограблены
+stats.save_not_active	Этот слот может быть неактивным
+stats.save_source	Сохранение {slot} · {date} · {source}
+stats.shooting_medals	Золотые медали на стрельбище
+stats.shots_fired	Выстрелы
+stats.special_meter	Шкала особой способности
+stats.spent_clothing	Одежда
+stats.spent_drinks	Напитки
+stats.spent_food	Еда
+stats.spent_fuel	Топливо
+stats.spent_garages	Гаражи
+stats.spent_hair	Стрижки
+stats.spent_registration	Регистрация транспорта
+stats.spent_repairs	Ремонт транспорта
+stats.spent_tattoos	Татуировки
+stats.spent_tickets	Билеты
+stats.spent_vehicle_mods	Тюнинг транспорта
+stats.spent_weapons	Оружие
+stats.stale	Данные могут быть устаревшими
+stats.stealth_takedowns	Скрытые тейкдауны
+stats.stolen_by_slimjim	Транспортные средства, украденные с помощью тонкого Джима
+stats.stolen_by_window	Автомобили, украденные через разбитое окно
+stats.stolen_vehicles	Украдены транспортные средства
+stats.strength_level	Сила
+stats.stunt_jumps	Каскадерские прыжки завершены
+stats.stunts	Уникальные трюки выполнены.
+stats.tab	Статистика
+stats.time_aircraft	Время в самолете
+stats.time_cover	Время за укрытием
+stats.time_in_vehicles	Время в транспортных средствах
+stats.time_jogging	Время бега
+stats.time_on_foot	Время пешком
+stats.time_parachute	Время на парашюте
+stats.time_running	Время бежит
+stats.time_sprinting	Бег на время
+stats.time_stealth	Время в скрытности
+stats.time_swimming	Время плавания
+stats.time_underwater	Время под водой
+stats.time_walking	Время ходьбы
+stats.time_watercraft	Время в гидроцикле
+stats.total_earned	Всего заработано денег
+stats.total_funds	Общие средства
+stats.under_bridges	Трюки под мостом завершены
+stats.unit.distance	м
+stats.vaults_robbed	Хранилища ограблены
+stats.vaults_unique	Уникальные хранилища ограблены
+stats.vehicles_studied	Изученные транспортные средства
+stats.video_games	Запущены типы аркадных игр
+stats.wanted_evaded_any	Разыскиваемые уровни пройдены
+stats.wanted_evaded_level	Побег при уровне розыска {n}
+stats.wanted_reached_any	Достигнут желаемый уровень
+stats.wanted_reached_level	Достигнут уровень розыска {n}
+stats.wanted_time_any	Желаемое время потрачено
+stats.wanted_time_level	Время на уровне розыска {n}
+stats.weapons_studied	Оружие изучено
+stats.workouts	Тренировки завершены
+stats.yes	Да
+stats.source_game_save	сохранение игры
+stats.source_larp	сохранение LARP
+stats.unit.meter	м
+stats.unit.kilometer	км
+stats.duration_day	д
+stats.duration_hour	ч
+stats.duration_minute	мин
+stats.duration_second	с
+stats.finance.summary	Итоги
+stats.finance.income	Доходы
+stats.finance.expenses	Расходы
+stats.hoops_found	Попадания в кольцо
+credits_source_gta6_explorer	GTA VI Explorer — исследование меню статистики
+stats.progress.live_completion	Прогресс игры (текущий)
+stats.progress.last_completion	Прохождение · последние данные из игры
+stats.progress.save_completion	Общее прохождение по сохранению
+stats.progress.story	Прогресс сюжета в сохранении
+stats.progress.map_regions	Открытые регионы карты
+stats.finance.bank_both	Общий банковский баланс персонажей
+stats.finance.cash_both	Общие наличные персонажей
+stats.finance.categories_may_overlap	Источники дохода могут пересекаться — не складывайте их.
+stats.section.progress	Прогресс игры
+stats.section.development	Развитие персонажа
+stats.section.criminal_profile	Криминальный профиль
+stats.section.abilities	Использование способностей
+stats.section.boosts	Использование усилений
+stats.section.income	Источники дохода
+stats.section.expenses	Расходы
+stats.section.combat	Бой
+stats.section.crime	Преступления
+stats.section.police	Полиция и погони
+stats.section.distance	Пройденные расстояния
+stats.section.travel_time	Время в пути
+stats.section.vehicles	Транспорт
+stats.section.sport	Спорт и мини-игры
+stats.section.stunts	Трюки и испытания
+stats.section.fishing	Рыбалка
+stats.section.lifestyle	Образ жизни
+stats.section.exploration	Исследование мира
+stats.section.collections	Коллекции
+stats.section.equipment	Снаряжение
+stats.section.favorites	Избранное
+stats.section.personal_records	Личные рекорды
+stats.wanted.level	Уровень
+stats.wanted.times	Достижения
+stats.wanted.escapes	Побеги
+stats.wanted.time_cumulative	Время на этом уровне и выше
+stats.wanted.time_note	Время суммируется по уровням — не складывайте его.
+stats.section.featured	Главное
+stats.finance.total_earned	Всего заработано
+stats.finance.total_spent	Всего потрачено
+stats.earned_vehicle_sales	Продажа транспорта
+stats.earned_jewelry_sales	Продажа украшений
+stats.earned_drug_sales	Продажа наркотиков
+stats.earned_collectible_sales	Продажа коллекций
+stats.earned_interest	Проценты по вкладам
+stats.earned_looting	Грабежи
+stats.savings_deposits	Взносы на накопительный счёт
+stats.investments_made	Вложения
+stats.earned_marked_bills	Сбыт меченых купюр
+stats.spent_tips	Чаевые
+stats.spent_tolls	Платные дороги
+stats.spent_taxis	Такси
+stats.spent_nails	Маникюр
+stats.spent_ammo	Боеприпасы
+stats.spent_zombix	Zombix
+stats.spent_transport	Общественный транспорт
+stats.spent_piercings	Пирсинг
+stats.spent_hotel_tips	Чаевые в отеле
+stats.spent_makeup	Макияж
+stats.spent_rydeme	Поездки RydeMe
+stats.spent_parachutes	Парашюты
+stats.spent_weapon_mods	Модификации оружия
+stats.spent_armor	Бронежилеты
+stats.spent_activities	Активности
+stats.spent_alcohol	Алкоголь
+stats.spent_waitstaff	Чаевые персоналу
+stats.spent_fast_food	Фастфуд
+stats.spent_room_service	Обслуживание номера
+stats.spent_explosives	Взрывчатка
+stats.spent_melee_weapons	Оружие ближнего боя
+stats.spent_vehicle_recovery	Возврат транспорта
+stats.spent_snacks	Закуски
+stats.spent_misc	Прочее
+stats.spent_grill	Грилзы
+stats.nav.category	Категория
+stats.nav.character	Персонаж
+stats.visible_range	{start}–{end} из {total}
+stats.equipment.acquired	Получено
+stats.equipment.not_acquired	Не получено
+stats.travel.overlap_note	Категории дистанции могут пересекаться — не складывайте их.
+stats.profile.professional	Профессионал
+stats.profile.hardened	Закалённый
+stats.profile.violent	Жестокий
+stats.profile.psycho	Психопат
+stats.profile.irredeemable	Неисправимый

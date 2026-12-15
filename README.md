@@ -1,76 +1,131 @@
 <p align="center">
-  <img src="docs/achievements-logo.png" alt="GTA VI Achievements Enhanced logo" width="128" height="128">
+  <img src="docs/assets/banner.png" alt="GTA VI Achievements Enhanced — More than just achievements. — V3.0" width="100%">
 </p>
+
+<p align="center">
+  <img src="docs/assets/version.svg" alt="V3.0.0">
+  <img src="docs/assets/platform.svg" alt="Windows x64">
+  <img src="docs/assets/achievements.svg" alt="55 achievements">
+  <img src="docs/assets/languages.svg" alt="12 languages">
+  <img src="docs/assets/controller.svg" alt="Controller support">
+</p>
+
+<p align="center"><a href="https://github.com/AliAkczaa/gta-vi-achievements-enhanced/releases/latest"><b>Download for Windows</b></a> · <a href="#install-or-update">Installation</a> · <a href="#controls">Controls</a> · <a href="README.pl.md">Polski</a></p>
 
 # GTA VI Achievements Enhanced
 
-**Track. Unlock. Complete.**
+Press **F4** to see what you’ve unlocked and what to tackle next. Track all 55 achievements, explore detailed game statistics for Jason and Lucia, and follow your progress toward 100% completion. One Windows x64 DLL. No account and no runtime network connection.
 
-An independent, local achievement overlay for GTA VI, developed by MowMiAli. **Stable V2: v2.0.0.**
+<p align="center"><img src="docs/assets/features.png" alt="Achievements, Extended Statistics, and 100% Completion Tracking" width="100%"></p>
 
-## Features
+## Inside the overlay
 
-- One self-contained Windows x64 DLL; no launcher, account, or runtime network connection.
-- Local recovery and persistence of progress reported by the game.
-- English and Polish interface and achievement text, hidden-achievement controls, filters, details, and Gamerscore.
-- Achievement notifications, keyboard and XInput controller navigation.
-- Cached scrolling renderer and embedded project logo.
-- Optional build-time import of artwork supplied locally by the builder. The public source and default DLL omit third-party achievement artwork.
+These previews use the native Windows renderer with synthetic progress and save data. Open any preview at full size to read the details.
 
-## Installation
+### Achievements
 
-Download `achievements.dll` from the [v2.0.0 release](https://github.com/AliAkczaa/achievements/releases/tag/2.0.0) and copy it into the existing `mods` folder used by a compatible runtime. No extra process, installer, environment variable, or resource directory is required. The mod creates its local configuration and progress files on first start.
+- 54 game achievements worth 1000G, plus a local 0G Mythic award for unlocking them all
+- Progress recovery and local persistence
+- Unlock notifications, secret achievements, filters, and detailed conditions
 
-The default data folder is `%LOCALAPPDATA%\GTA VI Achievements Enhanced`. Set `ACH_DIR` only if you want to use another folder. On first run, valid progress/configuration can be migrated from one unambiguous legacy LARP data folder when the new destination has no data; source files are left untouched. Conflicting legacy sources are not merged.
+| Achievement list | Achievement details |
+|---|---|
+| ![Achievement list](docs/assets/previews/list.png) | ![Achievement details](docs/assets/previews/detail.png) |
+
+<p align="center"><img src="docs/assets/previews/toast.png" alt="Achievement unlocked notification" width="70%"></p>
+
+### Extended Statistics
+
+Compare Jason and Lucia side by side or select one character to inspect their Criminal Profile. Shared statistics stay in the general view.
+
+| Category | What you can check |
+|---|---|
+| Overview | Play time, distance traveled and game progress |
+| Character Development | Fitness levels, Criminal Profile and relationship meter |
+| Finances | Bank balance, cash, earnings and spending |
+| Combat & Police | Combat totals and wanted history across six levels |
+| Travel & Vehicles | Distances, travel time and vehicles |
+| Activities | Participation and activity counters |
+| Collections & Discovery | Collectibles and map exploration |
+| Records & Favorites | Personal records and identified favorites |
+
+![Statistics overview](docs/assets/previews/overview.png)
+
+| Character comparison | Criminal Profile |
+|---|---|
+| ![Character development](docs/assets/previews/development.png) | ![Criminal Profile](docs/assets/previews/profile.png) |
+
+### 100% Completion Tracking
+
+Follow 35 checklist entries across story, exploration and discovery. Look for `≈` beside estimates and `—` where no reliable reading is available. The live total and latest save are shown separately.
+
+![100% checklist](docs/assets/previews/completion.png)
+
+## What's new in V3
+
+V3 adds the 100% checklist, Extended Statistics, save-backed character data and Criminal Profile, all twelve UI languages, and a refined Astra interface. It also improves controller navigation, input handling, rendering reuse, and save refresh behavior. See [the changelog](CHANGELOG.md).
+
+## Install or update
+
+1. Download `achievements.dll` from the [latest release](https://github.com/AliAkczaa/gta-vi-achievements-enhanced/releases/latest).
+2. Close the game and place the DLL in the loader’s `mods` folder. For updates, replace the existing `achievements.dll`.
+3. Keep only one copy of this mod in the loader folder, then start the game.
+
+The mod stores progress and configuration locally in `%LOCALAPPDATA%\GTA VI Achievements Enhanced`. Existing legacy data can be migrated when there is one clear source. Source files are left untouched.
 
 ## Controls
 
-| Input | Action |
-|---|---|
-| F4 | Open or close the overlay (default; configurable) |
-| Backspace | Go back or close the overlay |
-| Enter | Select, open details, expand, or reveal |
-| Tab / Shift+Tab | Next / previous tab |
-| Arrow keys / PgUp / PgDn | Navigate / scroll |
-| XInput A / B | Select / go back |
-| XInput D-pad | Navigate |
-| XInput LB / RB | Change tab |
-| Configured XInput chord | Open or close the overlay (default `LB+RB+DPadDown`) |
+| Action | Keyboard | Controller |
+|---|---|---|
+| Open or close | F4 | LB + RB + D-pad Down |
+| Go back | Backspace | B |
+| Select | Enter | A |
+| Change tab | Tab / Shift+Tab | LB / RB |
+| Navigate | Arrows | D-pad |
+| Filter or character | Space | Y |
 
-Escape remains available to the game. The overlay does not suppress game input. XInput controller input is implemented, but controller runtime operation has not been tested. PlayStation pads may work when Windows or Steam Input exposes them through XInput; direct DualShock/DualSense input is not implemented.
+The keyboard toggle is configurable. XInput controllers use Xbox prompts by default. Controller chords must be pressed on one device. Native DualShock 4, DualSense, and DualSense Edge report parsing is implemented. Physical controller testing for this release is not claimed. Analog menu navigation is not implemented.
 
-## Configuration
+## Settings and languages
 
-`config.ini` is created beside the local progress file on first launch. Changes take effect after restart.
+Choose English, Polish, Russian, Ukrainian, German, French, Spanish, Italian, Brazilian Portuguese, Turkish, Simplified Chinese or Traditional Chinese. Set `language` to `auto`, `en`, `pl`, `ru`, `uk`, `de`, `fr`, `es`, `it`, `pt-BR`, `tr`, `zh-CN`, or `zh-TW`. Other settings include scale, sound and volume, toast duration, secret details, controller glyphs, and best-effort input isolation. Edit `config.ini` beside the local data after first launch. Changes apply after restart.
 
-| Option | Default | Values |
-|---|---:|---|
-| `language` | `auto` | `auto`, `en`, `pl`, `ru`, `uk`, `de`, `fr`, `es`, `it`, `pt-BR`, `tr`, `zh-CN`, `zh-TW` |
-| `hidden` | `hide` | `hide` or `show` secret achievement details before unlock |
-| `sound` | `on` | `on` / `off` |
-| `sound_volume` | `0.65` | `0.0`–`1.0` |
-| `scale` | `1.0` | `0.6`–`2.0` |
-| `toast_seconds` | `7.0` | `2`–`15` seconds |
-| `key` | `F4` | `F1`–`F24`, optionally with Ctrl/Shift/Alt, e.g. `Ctrl+Shift+F12` |
-| `controller_toggle` | `LB+RB+DPadDown` | XInput chord of at least two buttons, or `off`; button aliases include D-pad directions, LB/L1, RB/R1, View/Back, Start, A/B/X/Y and PlayStation glyph names |
-| `controller_glyphs` | `auto` | `auto`, `xbox`, or `ps`; controls labels only, not input mapping |
+<details>
+<summary>Configuration defaults and ranges</summary>
 
-The chord must be pressed on one controller. Navigation buttons themselves are fixed. `auto` uses Xbox glyphs because XInput does not reliably identify controller type.
+| Setting | Default | Options |
+|---|---|---|
+| `scale` | 1.0 | 0.6–2.0 |
+| `hidden` | hide | hide / show |
+| `sound`, `sound_volume` | on, 0.65 | on / off, 0–1 |
+| `toast_seconds` | 7 | 2–15 |
+| `key` | F4 | F1–F24 with optional Ctrl, Shift or Alt |
+| `controller_toggle` | LB+RB+DPadDown | Two or more buttons, or off |
+| `controller_glyphs` | auto | auto / xbox / ps |
+| `input_isolation` | on | on / off |
+
+</details>
 
 ## Compatibility
 
-| Runtime | Evidence |
+| Loader | Verified scope |
 |---|---|
-| Darner | User-tested with V2 commit `7c12f43`: overlay, both capture hooks, and silent recovery of 23 reports confirmed. |
-| LARP | An earlier V1 build was tested with LARP 1.3.0. V2 has not had a LARP regression run. |
-| CNF-LARP / Vodka | Not runtime-tested. |
-| Other runtimes | Compatibility is unconfirmed; shared implementation details alone are not proof. |
+| LARP | Earlier builds reported working. V3 Game Completion tested in game. |
+| Darner | V2 overlay, capture and progress recovery tested in game. |
+| Vodka and MiniXS | Earlier builds reported working. Exact versions unknown. |
+| Other loaders | Untested. |
 
-The hook validates game/provider identity and required PE imports/exports and stays disabled when checks fail. See [compatibility notes](docs/COMPATIBILITY.md). The numeric game-ID to display-record mapping remains provisional; see [metadata notes](docs/ACHIEVEMENTS.md).
+Full V3.0.0 compatibility is unconfirmed on all loaders. Hooks stay disabled when executable or import checks fail.
 
-## Building from source
+## Privacy and limitations
 
-Install stable Rust and the Visual Studio Build Tools C++ x64 toolchain. From Windows PowerShell at the repository root:
+Achievement progress is observed locally and saved locally. A background worker checks local saves every 60 seconds and caches the latest readable statistics. Save changes can take up to a polling cycle to appear. The 100% page reads live progress while open. It does not write to the game or saves. The DLL makes no runtime network requests.
+
+The selected save cannot be conclusively matched to the live memory reading. Some checklist counts are estimates. Achievement ID-to-title mapping is provisional apart from the documented meditation correlation. Input isolation covers checked host imports and does not block Raw Input, every mouse path, or every controller API. Windows frametime and full current-V3 gameplay compatibility remain unverified.
+
+## Build from source
+
+Windows x64 with Visual Studio C++ tools and Rust:
 
 ```powershell
 rustup target add x86_64-pc-windows-msvc
@@ -78,20 +133,17 @@ cargo test --locked --target x86_64-pc-windows-msvc
 cargo build --locked --release --target x86_64-pc-windows-msvc
 ```
 
-The DLL is written to `target/x86_64-pc-windows-msvc/release/achievements.dll`. Host-side tests can also be run on Linux with `cargo test --locked`. The default build is self-contained and contains no third-party achievement artwork. For locally supplied art, follow [Private artwork build instructions](docs/PRIVATE_ARTWORK.md). The opt-in `private-art` feature embeds files at compile time; the game does not load them from disk.
+All 55 artwork files are bundled in `pack/achievement-icons/`. Every standard build embeds them. A missing or invalid image stops compilation. See [artwork build requirements](docs/ACHIEVEMENT-ARTWORK.md). The output is `target/x86_64-pc-windows-msvc/release/achievements.dll`.
 
-## Known limitations
+## Credits
 
-- The game reports numeric IDs and percentages. Mapping IDs to catalog titles, descriptions, Gamerscore, secret flags, and artwork is not independently verified. Catalog order is not proof.
-- The catalog includes 54 game-reported records. “Vice Got a Price!” is a local 0G completion aggregate with no native game report ID.
-- Metadata is triangulated from public community lists, not an official Microsoft export. Polish achievement text is a community translation.
-- Controller runtime use, direct PlayStation input, input suppression, Windows idle cost, in-game frametime, DLSS FG/MFG, Streamline, and VRR/G-Sync have not been verified.
-- V2 runtime testing is confirmed on Darner only; see the compatibility table above.
+<details>
+<summary>View the About screen</summary>
 
-## Credits & License
+![About screen](docs/assets/previews/about.png)
 
-**Developed by MowMiAli.** Based on the MIT-licensed [Sumo1433/larp-achievements](https://github.com/Sumo1433/larp-achievements); original author and copyright notices are preserved.
+</details>
 
-Special thanks to [alonesch](https://github.com/alonesch/ViceTrack) for technical reference, [LARP City](https://github.com/larpcity/larp) developers and contributors, [zorde23](https://github.com/larpcity/larp/pull/3313) and [Amzi-01](https://github.com/larpcity/larp/pull/4686) for achievement-related proposals, and GTABase as the artwork source credited by ViceTrack. These acknowledgements do not imply direct involvement in this project.
+Created and maintained by **MowMiAli**. Built on the MIT-licensed Sumo1433/SumoNoir achievement project. Research references include Kerosene, Save Garage, GTA VI Hash Database, LARP Launcher, and GTA VI Explorer. Project contributors, source attribution, and third-party assets are listed in [CREDITS.md](CREDITS.md).
 
-The source code is distributed under the [MIT License](LICENSE); dependency notices are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt). MIT covers the code, not third-party metadata or artwork. This unofficial community project is not affiliated with Rockstar Games, Take-Two Interactive, or Microsoft.
+Unofficial community project. Not affiliated with Rockstar Games, Take-Two Interactive, or Microsoft.

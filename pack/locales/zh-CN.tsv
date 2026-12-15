@@ -1,0 +1,79 @@
+detail_title	成就详情
+unlock_condition	解锁条件
+status	状态
+unlocked	已解锁
+in_progress	进行中
+locked	未解锁
+secret	隐藏成就
+progress	进度
+score	Gamerscore
+originally_secret	原为隐藏成就
+date_unknown	已找回 — 解锁日期未知
+first_detected	模组首次检测时间（当地时间）
+first_detected_short	检测到
+detected_time_note	这是检测时间；实际解锁时间可能不同
+visible_positions	显示位置：共 {total} 项，当前 {start}–{end} 项
+action_details	详情
+action_reveal	揭示
+action_expand	展开
+action_collapse	收起
+action_hide_spoiler	隐藏剧透
+action_back	返回
+action_scroll	滚动
+action_filter	切换标签页
+action_toggle_overlay	打开或关闭覆盖界面
+action_close_overlay	关闭
+credits_about_tab	关于
+credits_subtitle	在同一覆盖层中查看成就、详细游戏统计和 GTA VI 完成进度。
+credits_version	版本
+credits_disclaimer	非官方社区项目。与 Rockstar Games、Take-Two Interactive 或 Microsoft 无关。
+credits_license_label	MIT 许可证
+credits_licenses	查看许可证声明
+credits_licenses_title	许可证声明
+credits_back	返回
+credits_scroll	滚动
+activity.0	剧情章节
+activity.1	达成 100% 所需的支线任务
+activity.2	已清除的帮派行动
+activity.3	银行抢劫
+activity.4	Payday Loans 任务
+activity.5	Smash ’n’ Grab 抢劫
+activity.6	持械抢劫
+activity.7	已销赃毒品
+activity.8	已销赃珠宝
+activity.9	已销赃标记钞票
+activity.10	已洗劫的金库
+activity.11	已销赃载具
+activity.12	Kenton 套组
+activity.13	收藏卡套组
+activity.14	WAiNK 地点
+activity.15	水下发现
+activity.16	杂志、书籍与漫画
+activity.17	冥想地点
+activity.18	可卡因火烈鸟
+activity.19	独特播放列表
+activity.20	已发现的风格
+activity.21	赢得的不同竞赛
+activity.22	竞赛挑战金牌
+activity.23	射击场金牌
+activity.24	已游玩的电子游戏
+activity.25	击败的台球对手
+activity.26	迷你高尔夫球场
+activity.27	篮球框
+activity.28	无人机计时赛
+activity.29	特技
+activity.30	挑战
+activity.31	Bret 的目标牌组
+activity.32	已扫描载具
+activity.33	找到的标准武器
+activity.34	已研究动物
+aggregate_name	威斯城自有代价！
+aggregate_description	恭喜！你已成为莱奥尼达传奇。
+aggregate_note	获得游戏内全部 54 项成就后，本模组会在本地授予系统 Mythic 奖励；它并非游戏上报的成就，也没有游戏成就 ID。
+credits_slogan	不止是成就。
+credits_developer_title	作者与项目维护者
+credits_developer_name	MowMiAli
+credits_original_title	原始项目
+credits_original_line	基于 Sumo1433（SumoNoir）的 SumoNoir Achievements。
+credits_sources_title	研究与数据来源
+credits_extra_info	完整的致谢与来源说明请见项目仓库。
