@@ -4,6 +4,7 @@
 //! The slots are found by content ID in a prepared runtime image and the verified target
 //! executable's import table. Prepared module names are only candidate selectors; file and loaded
 //! PE identities, exports, IAT bindings and hashes are checked before either hook is installed.
+#![cfg_attr(feature = "diagnostics", allow(dead_code))]
 use crate::pe;
 use crate::progress::parse_update;
 use crate::win::*;
@@ -514,7 +515,13 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
             break found;
         }
         tried += 1;
-        if started.elapsed() > Duration::from_secs(600) {
+        if started.elapsed()
+            > Duration::from_secs(if cfg!(feature = "diagnostics") {
+                90
+            } else {
+                600
+            })
+        {
             log("target-image-not-found; nothing changed");
             return;
         }
@@ -528,7 +535,13 @@ pub fn install(tx: Sender<(u32, u32)>, log: &dyn Fn(&str)) {
             })
     };
     while !(bound(slots[0]) && bound(slots[1])) {
-        if started.elapsed() > Duration::from_secs(600) {
+        if started.elapsed()
+            > Duration::from_secs(if cfg!(feature = "diagnostics") {
+                90
+            } else {
+                600
+            })
+        {
             log("imports-not-bound; nothing changed");
             return;
         }

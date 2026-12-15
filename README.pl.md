@@ -1,11 +1,11 @@
-<p align="center"><img src="docs/assets/banner.png" alt="GTA VI Achievements Enhanced — More than just achievements. — V3.0" width="100%"></p>
+<p align="center"><img src="docs/assets/banner.png" alt="GTA VI Achievements Enhanced — More than just achievements. — V3.1" width="100%"></p>
 <p align="center"><a href="README.md">English</a></p>
 
 # GTA VI Achievements Enhanced
 
 **More than just achievements.**
 
-Lokalny overlay do śledzenia osiągnięć w GTA VI. Obejmuje 55 osiągnięć, rozszerzone statystyki Jasona i Lucii oraz checklistę ukończenia gry w 100%. Działa offline jako pojedynczy DLL Windows x64.
+Lokalny overlay do śledzenia osiągnięć w GTA VI. Obejmuje 55 osiągnięć, 249 statystyk i 18 dynamicznych liczników oraz rozszerzone statystyki Jasona i Lucii oraz checklistę ukończenia gry w 100%. Działa offline jako pojedynczy DLL Windows x64.
 
 <p align="center"><img src="docs/assets/features.png" alt="Osiągnięcia, Extended Statistics i śledzenie 100%" width="100%"></p>
 
@@ -23,6 +23,10 @@ Podglądy pochodzą z natywnego renderera Windows. Pokazują syntetyczne przykł
 - **Extended Statistics** — osiem kategorii dla profilu ogólnego oraz Jasona i Lucii. Obejmują finanse, walkę, podróże, aktywności, kolekcje, rekordy, rozwój postaci i Criminal Profile.
 - **100% Completion** — 35 pozycji checklisty gry. Dane live, szacunki, brakujące i nieaktualne odczyty są rozróżniane.
 - Interfejs dostępny w 12 językach oraz `auto`.
+
+## Wydanie 3.1.0
+
+Katalog obejmuje 249 statystyk i 18 dynamicznych liczników poziomu pościgu. Poprawiono prezentację zweryfikowanych danych oraz układ i przewijanie wszystkich ośmiu kategorii. Podglądy używają syntetycznych wartości.
 
 ## Instalacja i aktualizacja
 

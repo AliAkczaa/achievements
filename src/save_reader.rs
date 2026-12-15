@@ -9,15 +9,19 @@ use ctr::cipher::{KeyIvInit, StreamCipher};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
-
+#[cfg(feature = "diagnostics")]
+use std::fs::OpenOptions;
 use std::fs::{self, File};
-
+#[cfg(all(test, feature = "diagnostics"))]
+use std::io::{BufRead, BufReader};
+#[cfg(feature = "diagnostics")]
+use std::io::{BufWriter, Write};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, OnceLock, RwLock};
-#[cfg(test)]
+#[cfg(any(feature = "diagnostics", test))]
 use std::time::SystemTime;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
@@ -32,6 +36,10 @@ const MAX_JSAV_BLOCKS: usize = 4096;
 const TITLE_ID: &str = "7952987A";
 const BODY_MAGIC: &[u8] = b"{\"CodeSaveBlocks\":[";
 const POLL_INTERVAL: Duration = Duration::from_secs(60);
+#[cfg(feature = "diagnostics")]
+const MANIFEST_HEADER: &str = "session_id\tcapture_id\tactive_slot\tsource\tslot\theader_slot\tversion_dir\tfile_path\tfile_size\tsaved_at_unix\ttitle\theader_percent\tcache_status\tread_status\tgroup_count\trow_count\tread_us\tparse_us\twrite_us\tstats_file\terror";
+#[cfg(feature = "diagnostics")]
+const STATS_HEADER: &str = "slot\tsaved_at_unix\theader_percent\tactive_slot\tgroup_id\tvalue_type\trow_index\tbase_index\tbase_hash\tbase_name\tbase_confidence\tqualifier_index\tqualifier_hash\tqualifier_name\tqualifier_confidence\towner_index\towner_hash\towner_name\towner_confidence\towner_scope\tscreen_label\tvalue_exact\tvalue_f32_bits";
 
 static REQUEST: OnceLock<SyncSender<()>> = OnceLock::new();
 static SNAPSHOTS: OnceLock<RwLock<BTreeMap<String, Arc<SaveSnapshot>>>> = OnceLock::new();
@@ -181,16 +189,54 @@ struct CachedExport {
     stale: bool,
     data: Arc<DecodedSave>,
     generation: u64,
+    #[cfg(feature = "diagnostics")]
+    stats_file: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug)]
 struct SaveCandidate {
     path: PathBuf,
     source: String,
-
+    #[cfg(feature = "diagnostics")]
+    slot_dir: String,
     slot_key: String,
     version_dir: String,
     fallback_versions: Vec<(String, PathBuf)>,
+}
+
+/// A read-only adapter for the offline UI harness. It uses the same embedded key and decoder as
+/// the production cache, but is compiled only with the developer diagnostics feature.
+#[cfg(feature = "diagnostics")]
+pub fn preview_statistics_from_path(
+    path: &Path,
+    source: &str,
+) -> Result<crate::game_stats::Snapshot, String> {
+    let raw = fs::read(path).map_err(|error| format!("could not read save: {error}"))?;
+    let keys = embedded_keys()?;
+    let decoded = decode_save(&raw, &keys)?;
+    Ok(crate::game_stats::Snapshot::from_save(
+        &decoded, source, false, 1,
+    ))
+}
+
+/// Resolve the newest candidate through the production loader-aware resolver. The result is a
+/// disk candidate only; callers must not label it as the active slot.
+#[cfg(feature = "diagnostics")]
+pub fn latest_preview_save_path() -> Option<PathBuf> {
+    let candidates = discover_slots(&save_roots());
+    candidates
+        .into_iter()
+        .filter_map(|candidate| {
+            let modified = fs::metadata(&candidate.path)
+                .and_then(|metadata| metadata.modified())
+                .ok()?
+                .duration_since(UNIX_EPOCH)
+                .ok()?
+                .as_secs();
+            Some((modified, candidate.path))
+        })
+        .max_by_key(|(modified, _)| *modified)
+        .map(|(_, path)| path)
 }
 
 #[derive(Clone, Debug)]
@@ -199,12 +245,14 @@ struct SlotResult {
     header: Option<SaveHeader>,
     status: String,
     cache_status: String,
-
+    #[cfg(feature = "diagnostics")]
+    stats_file: Option<PathBuf>,
     row_count: usize,
     group_count: usize,
     read_us: u64,
     parse_us: u64,
-
+    #[cfg(feature = "diagnostics")]
+    write_us: u64,
     file_size: u64,
     error: String,
 }
@@ -253,9 +301,18 @@ pub fn start() {
     {
         log(&format!("save-reader-worker-start-failed error={error}"));
     }
+    #[cfg(feature = "diagnostics")]
+    if let Ok(keys) = embedded_keys() {
+        log(&format!(
+            "save-reader-ready key_fingerprint={} trigger=automatic-poll,F3",
+            key_fingerprint(&keys)
+        ));
+    } else if cfg!(feature = "diagnostics") {
+        log("save-reader-ready key_status=invalid trigger=F3");
+    }
 }
 
-/// Queues a single coalesced request.
+/// Queues a single coalesced request; F3 never reads files itself.
 pub fn request() {
     if let Some(tx) = REQUEST.get() {
         let _ = tx.try_send(());
@@ -268,9 +325,17 @@ fn worker(rx: Receiver<()>) {
         // Keep save discovery and decoding below the game's normal worker priority.
         let _ = SetThreadPriority(GetCurrentThread(), -1);
     }
-
+    #[cfg(feature = "diagnostics")]
+    let session = {
+        let started = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or_default();
+        format!("{}-{started:032x}", std::process::id())
+    };
     let mut cache: HashMap<String, CachedExport> = HashMap::new();
-
+    #[cfg(feature = "diagnostics")]
+    let mut capture_id = 0u64;
     let mut run_now = true;
     loop {
         let requested = if run_now {
@@ -278,7 +343,7 @@ fn worker(rx: Receiver<()>) {
         } else {
             match rx.recv_timeout(POLL_INTERVAL) {
                 Ok(()) => {
-                    // Give a save write time to settle; combine repeated requests.
+                    // Give a save write time to settle; combine repeated diagnostic hotkeys.
                     std::thread::sleep(Duration::from_millis(450));
                     while rx.try_recv().is_ok() {}
                     true
@@ -288,7 +353,31 @@ fn worker(rx: Receiver<()>) {
             }
         };
         run_now = false;
-
+        #[cfg(feature = "diagnostics")]
+        {
+            capture_id = capture_id.saturating_add(1);
+            let started = Instant::now();
+            let (results, metrics) = capture(&mut cache, requested);
+            let manifest_ok = if requested {
+                write_manifest(&session, capture_id, &results)
+            } else {
+                true
+            };
+            log(&format!(
+                "save-reader-capture session_id={session} capture_id={capture_id} requested={} slots={} decoded={} cache_hits={} rows={} bytes_read={} read_us={} parse_us={} write_us={} elapsed_us={} manifest_ok={manifest_ok}",
+                requested,
+                results.len(),
+                metrics.decoded,
+                metrics.cache_hits,
+                metrics.rows,
+                metrics.bytes_read,
+                metrics.read_us,
+                metrics.parse_us,
+                metrics.write_us,
+                started.elapsed().as_micros(),
+            ));
+        }
+        #[cfg(not(feature = "diagnostics"))]
         {
             let _ = requested;
             poll_automatic(&mut cache);
@@ -296,12 +385,99 @@ fn worker(rx: Receiver<()>) {
     }
 }
 
+#[cfg(feature = "diagnostics")]
+#[derive(Default)]
+struct CaptureMetrics {
+    decoded: usize,
+    cache_hits: usize,
+    rows: usize,
+    bytes_read: u64,
+    read_us: u64,
+    parse_us: u64,
+    write_us: u64,
+}
+
+#[cfg(feature = "diagnostics")]
+fn capture(
+    cache: &mut HashMap<String, CachedExport>,
+    export_tsv: bool,
+) -> (Vec<SlotResult>, CaptureMetrics) {
+    #[cfg(feature = "diagnostics")]
+    let started = Instant::now();
+    let roots = save_roots();
+    let candidates = discover_slots(&roots);
+    #[cfg(feature = "diagnostics")]
+    let output_dir = diagnostics_dir();
+    #[cfg(not(feature = "diagnostics"))]
+    let output_dir = PathBuf::new();
+    #[cfg(feature = "diagnostics")]
+    if let Err(error) = fs::create_dir_all(&output_dir) {
+        log(&format!("save-reader-output-dir-failed error={error}"));
+        return (Vec::new(), CaptureMetrics::default());
+    }
+    let keys = match embedded_keys() {
+        Ok(keys) => keys,
+        Err(error) => {
+            #[cfg(feature = "diagnostics")]
+            log(&format!("save-reader-key-error error={error}"));
+            #[cfg(not(feature = "diagnostics"))]
+            let _ = error;
+            return (Vec::new(), CaptureMetrics::default());
+        }
+    };
+
+    let mut results = Vec::with_capacity(candidates.len());
+    let mut metrics = CaptureMetrics::default();
+    for candidate in candidates {
+        let (mut result, bytes_read) =
+            process_candidate(&candidate, &output_dir, keys, cache, export_tsv);
+        metrics.bytes_read = metrics.bytes_read.saturating_add(bytes_read);
+        metrics.read_us = metrics.read_us.saturating_add(result.read_us);
+        metrics.parse_us = metrics.parse_us.saturating_add(result.parse_us);
+        metrics.write_us = metrics.write_us.saturating_add(result.write_us);
+        if result.cache_status == "hit" {
+            metrics.cache_hits += 1;
+        }
+        if result.cache_status == "miss" || result.cache_status == "recovered-older-version" {
+            metrics.decoded += 1;
+        }
+        metrics.rows = metrics.rows.saturating_add(result.row_count);
+        if result
+            .stats_file
+            .as_ref()
+            .is_some_and(|path| !path.is_file())
+        {
+            result.status = "stats-export-missing".into();
+            result.stats_file = None;
+        }
+        results.push(result);
+    }
+    mark_undiscovered_stale(cache, |key| {
+        results
+            .iter()
+            .any(|result| result.candidate.slot_key == key)
+    });
+    #[cfg(feature = "diagnostics")]
+    if export_tsv {
+        log(&format!(
+            "save-reader-discovery roots={} candidates={} elapsed_us={} output_dir={}",
+            roots.len(),
+            results.len(),
+            started.elapsed().as_micros(),
+            output_dir.display()
+        ));
+    }
+    (results, metrics)
+}
+
+#[cfg(not(feature = "diagnostics"))]
 fn poll_automatic(cache: &mut HashMap<String, CachedExport>) {
     let roots = save_roots();
     let candidates = discover_slots(&roots);
     poll_candidates(cache, &candidates);
 }
 
+#[cfg(any(not(feature = "diagnostics"), test))]
 fn poll_candidates(cache: &mut HashMap<String, CachedExport>, candidates: &[SaveCandidate]) {
     let Ok(keys) = embedded_keys() else {
         return;
@@ -320,7 +496,7 @@ fn poll_candidates(cache: &mut HashMap<String, CachedExport>, candidates: &[Save
         }
         // Only changed, new, or incomplete candidates need the full decode path. Unchanged
         // candidates never allocate diagnostic SlotResult strings or construct row snapshots.
-        let _ = process_candidate(candidate, keys, cache);
+        let _ = process_candidate(candidate, Path::new(""), keys, cache, false);
     }
     mark_undiscovered_stale(cache, |key| {
         candidates.iter().any(|candidate| candidate.slot_key == key)
@@ -367,20 +543,24 @@ fn mark_undiscovered_stale(
 
 fn process_candidate(
     candidate: &SaveCandidate,
+    _output_dir: &Path,
     keys: AsavKeys,
     cache: &mut HashMap<String, CachedExport>,
+    export_tsv: bool,
 ) -> (SlotResult, u64) {
     let mut result = SlotResult {
         candidate: candidate.clone(),
         header: None,
         status: "unread".into(),
         cache_status: "miss".into(),
-
+        #[cfg(feature = "diagnostics")]
+        stats_file: None,
         row_count: 0,
         group_count: 0,
         read_us: 0,
         parse_us: 0,
-
+        #[cfg(feature = "diagnostics")]
+        write_us: 0,
         file_size: 0,
         error: String::new(),
     };
@@ -400,7 +580,10 @@ fn process_candidate(
                     result.header = Some(previous.data.header.clone());
                     result.row_count = previous.data.rows.len();
                     result.group_count = previous.data.group_count;
-
+                    #[cfg(feature = "diagnostics")]
+                    {
+                        result.stats_file = previous.stats_file.clone();
+                    }
                     publish_snapshot(
                         candidate,
                         previous.data.clone(),
@@ -415,7 +598,22 @@ fn process_candidate(
                 result.cache_status = "hit".into();
                 result.row_count = previous.data.rows.len();
                 result.group_count = previous.data.group_count;
-
+                #[cfg(feature = "diagnostics")]
+                if export_tsv {
+                    match export_stats(_output_dir, &previous.data, &previous.data_path, marker) {
+                        Ok((path, write_us)) => {
+                            result.stats_file = Some(path.clone());
+                            result.write_us = write_us;
+                            if let Some(entry) = cache.get_mut(&cache_key) {
+                                entry.stats_file = Some(path);
+                            }
+                        }
+                        Err(error) => {
+                            result.status = "stats-export-failed".into();
+                            result.error = error;
+                        }
+                    }
+                }
                 return (result, (HEADER_SIZE + TAG_SIZE) as u64);
             }
         }
@@ -427,7 +625,10 @@ fn process_candidate(
             result.header = Some(previous.data.header.clone());
             result.row_count = previous.data.rows.len();
             result.group_count = previous.data.group_count;
-
+            #[cfg(feature = "diagnostics")]
+            {
+                result.stats_file = previous.stats_file.clone();
+            }
             publish_snapshot(
                 candidate,
                 previous.data.clone(),
@@ -494,7 +695,10 @@ fn process_candidate(
             result.row_count = previous.data.rows.len();
             result.group_count = previous.data.group_count;
             result.header = Some(previous.data.header.clone());
-
+            #[cfg(feature = "diagnostics")]
+            {
+                result.stats_file = previous.stats_file.clone();
+            }
             publish_snapshot(
                 candidate,
                 previous.data.clone(),
@@ -511,6 +715,8 @@ fn process_candidate(
                     stale: true,
                     data: previous.data.clone(),
                     generation: previous.generation,
+                    #[cfg(feature = "diagnostics")]
+                    stats_file: previous.stats_file.clone(),
                 },
             );
         }
@@ -527,7 +733,10 @@ fn process_candidate(
             result.header = Some(previous.data.header.clone());
             result.row_count = previous.data.rows.len();
             result.group_count = previous.data.group_count;
-
+            #[cfg(feature = "diagnostics")]
+            {
+                result.stats_file = previous.stats_file.clone();
+            }
             publish_snapshot(
                 candidate,
                 previous.data.clone(),
@@ -544,6 +753,8 @@ fn process_candidate(
                     stale: true,
                     data: previous.data.clone(),
                     generation: previous.generation,
+                    #[cfg(feature = "diagnostics")]
+                    stats_file: previous.stats_file.clone(),
                 },
             );
             return (result, bytes_read);
@@ -569,6 +780,7 @@ fn process_candidate(
     let generation = previous_generation.saturating_add(1);
     let data = Arc::new(decoded);
     let stale = selected_version != candidate.version_dir;
+    #[cfg(not(feature = "diagnostics"))]
     let _ = stable_marker;
     publish_snapshot(
         candidate,
@@ -577,7 +789,25 @@ fn process_candidate(
         generation,
         selected_path.clone(),
     );
-
+    #[cfg(feature = "diagnostics")]
+    let stats_file = if export_tsv {
+        match export_stats(_output_dir, &data, &selected_path, &stable_marker) {
+            Ok((path, write_us)) => {
+                result.write_us = write_us;
+                result.stats_file = Some(path.clone());
+                Some(path)
+            }
+            Err(error) => {
+                result.status = "stats-export-failed".into();
+                result.error = error;
+                None
+            }
+        }
+    } else {
+        None
+    };
+    #[cfg(not(feature = "diagnostics"))]
+    let _ = export_tsv;
     cache.insert(
         cache_key,
         CachedExport {
@@ -587,6 +817,8 @@ fn process_candidate(
             stale,
             data,
             generation,
+            #[cfg(feature = "diagnostics")]
+            stats_file,
         },
     );
     (result, bytes_read)
@@ -640,11 +872,229 @@ fn publish_snapshot(
     }
 }
 
-fn config_file() -> PathBuf {
+#[cfg(feature = "diagnostics")]
+fn write_manifest(session: &str, capture_id: u64, results: &[SlotResult]) -> bool {
+    let dir = diagnostics_dir();
+    if fs::create_dir_all(&dir).is_err() {
+        return false;
+    }
+    let path = dir.join("save-reader-captures-v1.tsv");
+    let Ok(file) = OpenOptions::new().create(true).append(true).open(path) else {
+        return false;
+    };
+    let write_header = file
+        .metadata()
+        .map(|metadata| metadata.len() == 0)
+        .unwrap_or(false);
+    let mut output = BufWriter::with_capacity(64 * 1024, file);
+    if write_header && writeln!(output, "{MANIFEST_HEADER}").is_err() {
+        return false;
+    }
+    for result in results {
+        let header = result.header.as_ref();
+        let row = [
+            session.to_owned(),
+            capture_id.to_string(),
+            "unknown".to_owned(),
+            result.candidate.source.clone(),
+            header
+                .map(|value| value.slot.as_str())
+                .unwrap_or_else(|| result.candidate.slot_dir.as_str())
+                .to_owned(),
+            header
+                .map(|value| value.slot.as_str())
+                .unwrap_or("")
+                .to_owned(),
+            result.candidate.version_dir.clone(),
+            result.candidate.path.to_string_lossy().into_owned(),
+            result.file_size.to_string(),
+            header
+                .map(|value| value.saved_at_unix.to_string())
+                .unwrap_or_default(),
+            header
+                .map(|value| value.title.as_str())
+                .unwrap_or("")
+                .to_owned(),
+            header
+                .map(|value| format!("{:.8}", value.percent))
+                .unwrap_or_default(),
+            result.cache_status.clone(),
+            result.status.clone(),
+            result.group_count.to_string(),
+            result.row_count.to_string(),
+            result.read_us.to_string(),
+            result.parse_us.to_string(),
+            result.write_us.to_string(),
+            result
+                .stats_file
+                .as_ref()
+                .map(|path| path.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+            result.error.clone(),
+        ];
+        let line = row
+            .iter()
+            .map(|field| tsv_cell(field))
+            .collect::<Vec<_>>()
+            .join("\t");
+        if writeln!(output, "{line}").is_err() {
+            return false;
+        }
+    }
+    output.flush().is_ok()
+}
+
+#[cfg(feature = "diagnostics")]
+fn export_stats(
+    output_dir: &Path,
+    decoded: &DecodedSave,
+    data_path: &Path,
+    marker: &FileMarker,
+) -> Result<(PathBuf, u64), String> {
+    let signature = marker_hash(marker, data_path);
+    let slot = safe_name(&decoded.header.slot);
+    let path = output_dir.join(format!(
+        "save-reader-stats-{}-{slot}-{signature:016x}.tsv",
+        decoded.header.saved_at_unix
+    ));
+    if path.is_file() {
+        return Ok((path, 0));
+    }
+    let started = Instant::now();
+    write_stats_atomic(&path, decoded)?;
+    Ok((path, started.elapsed().as_micros() as u64))
+}
+
+#[cfg(feature = "diagnostics")]
+fn write_stats_atomic(path: &Path, decoded: &DecodedSave) -> Result<(), String> {
+    let mut temporary = path.to_path_buf();
+    temporary.set_extension("tsv.tmp");
+    let file = File::create(&temporary).map_err(|error| error.to_string())?;
+    let mut output = BufWriter::with_capacity(256 * 1024, file);
+    writeln!(
+        output,
+        "# schema_version=1 active_slot=unknown slot={} title={} saved_at_unix={} header_percent={:.8} rows={} groups={}",
+        tsv_cell(&decoded.header.slot),
+        tsv_cell(&decoded.header.title),
+        decoded.header.saved_at_unix,
+        decoded.header.percent,
+        decoded.rows.len(),
+        decoded.group_count
+    )
+    .map_err(|error| error.to_string())?;
+    writeln!(output, "{STATS_HEADER}").map_err(|error| error.to_string())?;
+    for row in &decoded.rows {
+        let (base_name, base_confidence) = catalog_entry(
+            &crate::stats_hash_db_catalog::STAT_BASE_NAMES,
+            row.base_hash,
+        );
+        let (qualifier_name, qualifier_confidence) = catalog_entry(
+            &crate::stats_hash_db_catalog::STAT_QUALIFIER_NAMES,
+            row.qualifier_hash,
+        );
+        let (owner_name, owner_confidence) = catalog_entry(
+            &crate::stats_hash_db_catalog::STAT_OWNER_NAMES,
+            row.owner_hash,
+        );
+        let owner_scope = match row.owner_hash {
+            0x5b5e_effe => "general",
+            0x2535_0e5c => "jason",
+            0xb363_4b85 => "lucia",
+            0x99b6_b6dc => "with_partner",
+            _ => "other",
+        };
+        let screen_label = crate::stats_hash_db_catalog::SCREEN_LABELS
+            .binary_search_by_key(
+                &(row.base_hash, row.qualifier_hash, row.owner_hash),
+                |entry| (entry.0, entry.1, entry.2),
+            )
+            .ok()
+            .map(|index| crate::stats_hash_db_catalog::SCREEN_LABELS[index].3)
+            .unwrap_or("");
+        let fields = [
+            decoded.header.slot.clone(),
+            decoded.header.saved_at_unix.to_string(),
+            format!("{:.8}", decoded.header.percent),
+            "unknown".to_owned(),
+            format!("0x{:08x}", row.group_id),
+            row.value_type.to_owned(),
+            row.row_index.to_string(),
+            row.base_index.to_string(),
+            format!("0x{:08x}", row.base_hash),
+            base_name.unwrap_or("").to_owned(),
+            confidence_name(base_confidence).to_owned(),
+            row.qualifier_index.to_string(),
+            format!("0x{:08x}", row.qualifier_hash),
+            qualifier_name.unwrap_or("").to_owned(),
+            confidence_name(qualifier_confidence).to_owned(),
+            row.owner_index.to_string(),
+            format!("0x{:08x}", row.owner_hash),
+            owner_name.unwrap_or("").to_owned(),
+            confidence_name(owner_confidence).to_owned(),
+            owner_scope.to_owned(),
+            screen_label.to_owned(),
+            row.value_exact.clone(),
+            row.value_f32_bits
+                .map(|value| format!("0x{value:08x}"))
+                .unwrap_or_default(),
+        ];
+        let line = fields
+            .iter()
+            .map(|field| tsv_cell(field))
+            .collect::<Vec<_>>()
+            .join("\t");
+        if let Err(error) = writeln!(output, "{line}") {
+            let _ = fs::remove_file(&temporary);
+            return Err(error.to_string());
+        }
+    }
+    output.flush().map_err(|error| error.to_string())?;
+    if path.exists() {
+        fs::remove_file(path).map_err(|error| error.to_string())?;
+    }
+    fs::rename(&temporary, path).map_err(|error| error.to_string())
+}
+
+#[cfg(feature = "diagnostics")]
+fn catalog_entry(entries: &[(u32, &'static str, u8)], hash: u32) -> (Option<&'static str>, u8) {
+    match entries.binary_search_by_key(&hash, |entry| entry.0) {
+        Ok(index) => (Some(entries[index].1), entries[index].2),
+        Err(_) => (None, 0),
+    }
+}
+
+#[cfg(feature = "diagnostics")]
+fn confidence_name(confidence: u8) -> &'static str {
+    match confidence {
+        1 => "named",
+        2 => "likely",
+        3 => "inferred",
+        4 => "confirmed",
+        _ => "",
+    }
+}
+
+#[cfg(feature = "diagnostics")]
+fn tsv_cell(value: &str) -> String {
+    if value.contains(['\t', '\r', '\n', '"']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_owned()
+    }
+}
+
+fn diagnostics_dir() -> PathBuf {
     let base = env_path("ACH_DIR")
         .or_else(|| env_path("LOCALAPPDATA").map(|path| path.join("GTA VI Achievements Enhanced")))
         .unwrap_or_else(|| PathBuf::from("."));
-    base.join("save_reader.ini")
+    base.join("diagnostics")
+}
+
+fn config_file() -> PathBuf {
+    diagnostics_dir()
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join("save_reader.ini")
 }
 
 fn env_path(name: &str) -> Option<PathBuf> {
@@ -910,7 +1360,8 @@ fn discover_slots(roots: &[(PathBuf, String)]) -> Vec<SaveCandidate> {
                     let candidate = SaveCandidate {
                         path: path.clone(),
                         source: source.clone(),
-
+                        #[cfg(feature = "diagnostics")]
+                        slot_dir: slot_dir.clone(),
                         slot_key: format!(
                             "{}/{}/{}",
                             user.file_name().to_string_lossy().to_ascii_lowercase(),
@@ -949,6 +1400,15 @@ fn version_dirs(slot_dir: &Path) -> Option<Vec<(u64, PathBuf)>> {
         .collect::<Vec<_>>();
     versions.sort_by(|left, right| right.0.cmp(&left.0));
     (!versions.is_empty()).then_some(versions)
+}
+
+#[cfg(feature = "diagnostics")]
+fn safe_name(value: &str) -> String {
+    value
+        .chars()
+        .filter(|character| character.is_ascii_alphanumeric() || *character == '-')
+        .take(32)
+        .collect::<String>()
 }
 
 fn modified_ns(metadata: &fs::Metadata) -> u128 {
@@ -1027,6 +1487,23 @@ fn read_stable_with(path: &Path, tries: usize) -> Result<(Vec<u8>, FileMarker, u
         std::thread::sleep(Duration::from_millis(180));
     }
     Err(last_error)
+}
+
+#[cfg(feature = "diagnostics")]
+fn marker_hash(marker: &FileMarker, path: &Path) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325u64;
+    let mut feed = |bytes: &[u8]| {
+        for byte in bytes {
+            hash = (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    };
+    feed(path.to_string_lossy().as_bytes());
+    feed(&marker.size.to_le_bytes());
+    feed(&marker.modified_ns.to_le_bytes());
+    feed(&marker.header);
+    feed(&marker.tag);
+    drop(feed);
+    hash
 }
 
 fn header_checksum(header: &[u8]) -> u32 {
@@ -1979,6 +2456,273 @@ mod tests {
         assert!(candidates
             .iter()
             .any(|candidate| candidate.slot_key.ends_with("/sarc0001")));
+        fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[cfg(feature = "diagnostics")]
+    #[test]
+    #[ignore = "requires local saves and the reference export in environment variables"]
+    fn local_asav_matches_save_garage_reference_export() {
+        let save_root = PathBuf::from(std::env::var("ACH_ASAV_TEST_SAVE_ROOT").unwrap());
+        let reference_path = PathBuf::from(std::env::var("ACH_ASAV_REFERENCE_TSV").unwrap());
+        let mut reference = HashMap::new();
+        let mut lines = BufReader::new(File::open(reference_path).unwrap()).lines();
+        let header = lines.next().unwrap().unwrap();
+        let columns = header
+            .split('\t')
+            .enumerate()
+            .map(|(index, name)| (name.to_owned(), index))
+            .collect::<HashMap<_, _>>();
+        for line in lines.flatten() {
+            let cells = line.split('\t').map(str::to_owned).collect::<Vec<_>>();
+            let key = (
+                cells[*columns.get("slot").unwrap()].clone(),
+                cells[*columns.get("group_key").unwrap()].clone(),
+                cells[*columns.get("row_index").unwrap()]
+                    .parse::<usize>()
+                    .unwrap(),
+            );
+            reference.insert(key, cells);
+        }
+        let candidates = discover_slots(&[(save_root, "test:manual-root".into())]);
+        assert!(!candidates.is_empty(), "no saves found under test root");
+        let temp = std::env::temp_dir().join(format!(
+            "gta-save-reader-integration-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let mut cache = HashMap::new();
+        let mut rows_compared = 0usize;
+        let mut read_us = 0u64;
+        let mut parse_us = 0u64;
+        let mut write_us = 0u64;
+        let mut cache_us = 0u64;
+        let mut bytes_read = 0u64;
+        let mut slots = 0usize;
+        let mut reference_value_drifts = Vec::new();
+        for candidate in &candidates {
+            let (first, bytes) =
+                process_candidate(candidate, &temp, embedded_keys().unwrap(), &mut cache, true);
+            assert_eq!(
+                first.status,
+                "ok",
+                "{}: {}",
+                candidate.path.display(),
+                first.error
+            );
+            assert_eq!(first.cache_status, "miss");
+            let file = first.stats_file.as_ref().unwrap();
+            let mut rows = BufReader::new(File::open(file).unwrap()).lines();
+            let _metadata_line = rows.next().unwrap().unwrap();
+            let stats_header = rows.next().unwrap().unwrap();
+            let stats_columns = stats_header
+                .split('\t')
+                .enumerate()
+                .map(|(index, name)| (name.to_owned(), index))
+                .collect::<HashMap<_, _>>();
+            for line in rows.flatten() {
+                let cells = line.split('\t').collect::<Vec<_>>();
+                let key = (
+                    cells[*stats_columns.get("slot").unwrap()].to_owned(),
+                    cells[*stats_columns.get("group_id").unwrap()].replace("0x", "$0x"),
+                    cells[*stats_columns.get("row_index").unwrap()]
+                        .parse::<usize>()
+                        .unwrap(),
+                );
+                let Some(expected) = reference.get(&key) else {
+                    // This local save can contain slots created after the checked-in reference
+                    // export. Keep the comparison exhaustive for every referenced row without
+                    // requiring a historical oracle for new slots.
+                    continue;
+                };
+                assert_eq!(
+                    cells[*stats_columns.get("value_type").unwrap()],
+                    expected[*columns.get("value_type").unwrap()]
+                );
+                for (actual_name, reference_name) in [
+                    ("base_hash", "base_hash"),
+                    ("qualifier_hash", "qualifier_hash"),
+                    ("owner_hash", "owner_hash"),
+                ] {
+                    assert_eq!(
+                        cells[*stats_columns.get(actual_name).unwrap()],
+                        expected[*columns.get(reference_name).unwrap()]
+                    );
+                }
+                let actual_value = cells[*stats_columns.get("value_exact").unwrap()];
+                let expected_value = expected[*columns.get("value").unwrap()].as_str();
+                if cells[*stats_columns.get("value_type").unwrap()] == "float" {
+                    let actual = actual_value.parse::<f64>().unwrap();
+                    let expected = expected_value.parse::<f64>().unwrap();
+                    if (actual - expected).abs() > 0.000001 {
+                        reference_value_drifts.push(format!(
+                            "slot={} group={} row={} float={} expected={}",
+                            key.0, key.1, key.2, actual_value, expected_value
+                        ));
+                    }
+                } else if cells[*stats_columns.get("value_type").unwrap()] == "bool" {
+                    if actual_value.to_ascii_lowercase() != expected_value.to_ascii_lowercase() {
+                        reference_value_drifts.push(format!(
+                            "slot={} group={} row={} bool={} expected={}",
+                            key.0, key.1, key.2, actual_value, expected_value
+                        ));
+                    }
+                } else if actual_value != expected_value {
+                    reference_value_drifts.push(format!(
+                        "slot={} group={} row={} type={} base={} qualifier={} owner={} actual={} reference={}",
+                        key.0,
+                        key.1,
+                        key.2,
+                        cells[*stats_columns.get("value_type").unwrap()],
+                        cells[*stats_columns.get("base_hash").unwrap()],
+                        cells[*stats_columns.get("qualifier_hash").unwrap()],
+                        cells[*stats_columns.get("owner_hash").unwrap()],
+                        actual_value,
+                        expected_value,
+                    ));
+                }
+                rows_compared += 1;
+            }
+            let (second, cached_bytes) =
+                process_candidate(candidate, &temp, embedded_keys().unwrap(), &mut cache, true);
+            assert_eq!(second.cache_status, "hit");
+            assert_eq!(second.status, "ok");
+            read_us = read_us.saturating_add(first.read_us);
+            parse_us = parse_us.saturating_add(first.parse_us);
+            write_us = write_us.saturating_add(first.write_us);
+            cache_us = cache_us.saturating_add(second.read_us);
+            bytes_read = bytes_read
+                .saturating_add(bytes)
+                .saturating_add(cached_bytes);
+            slots += 1;
+        }
+        assert_eq!(rows_compared, reference.len());
+        let decoded_payload_bytes = cache
+            .values()
+            .map(|entry| {
+                std::mem::size_of::<StatRow>() * entry.data.rows.capacity()
+                    + entry
+                        .data
+                        .rows
+                        .iter()
+                        .map(|row| row.value_exact.capacity())
+                        .sum::<usize>()
+                    + entry.data.header.slot.capacity()
+                    + entry.data.header.title.capacity()
+            })
+            .sum::<usize>();
+
+        // Exercise the production path against a private temporary copy: no TSV directory is
+        // created, unchanged data hits cache, a partial write marks stale while keeping rows,
+        // and a later complete replacement publishes a new generation.
+        let source = &candidates[0];
+        let auto_dir = temp.join("automatic-cache-test");
+        fs::create_dir_all(&auto_dir).unwrap();
+        let auto_path = auto_dir.join("0");
+        fs::copy(&source.path, &auto_path).unwrap();
+        let mut auto_candidate = source.clone();
+        auto_candidate.path = auto_path.clone();
+        auto_candidate.fallback_versions.clear();
+        let no_export_dir = temp.join("no-production-tsv");
+        let mut auto_cache = HashMap::new();
+        let (initial, _) = process_candidate(
+            &auto_candidate,
+            &no_export_dir,
+            embedded_keys().unwrap(),
+            &mut auto_cache,
+            false,
+        );
+        assert_eq!(initial.status, "ok");
+        assert_eq!(initial.row_count, 23_760);
+        assert!(!no_export_dir.exists());
+        let initial_generation = auto_cache[&auto_candidate.slot_key].generation;
+        let initial_decoded = auto_cache[&auto_candidate.slot_key].data.clone();
+        poll_candidates(&mut auto_cache, std::slice::from_ref(&auto_candidate));
+        assert_eq!(
+            auto_cache[&auto_candidate.slot_key].generation,
+            initial_generation
+        );
+        assert!(Arc::ptr_eq(
+            &initial_decoded,
+            &auto_cache[&auto_candidate.slot_key].data
+        ));
+        let repeated_decoded =
+            decode_save(&fs::read(&auto_path).unwrap(), &embedded_keys().unwrap())
+                .expect("complete temporary save must decode repeatedly");
+        assert_eq!(initial_decoded.header, repeated_decoded.header);
+        assert_eq!(initial_decoded.rows, repeated_decoded.rows);
+        assert_eq!(initial_decoded.group_count, repeated_decoded.group_count);
+
+        let (cached, _) = process_candidate(
+            &auto_candidate,
+            &no_export_dir,
+            embedded_keys().unwrap(),
+            &mut auto_cache,
+            false,
+        );
+        assert_eq!(cached.cache_status, "hit");
+        assert_eq!(
+            auto_cache[&auto_candidate.slot_key].generation,
+            initial_generation
+        );
+
+        fs::write(&auto_path, [0u8; 20]).unwrap();
+        let (partial, _) = process_candidate(
+            &auto_candidate,
+            &no_export_dir,
+            embedded_keys().unwrap(),
+            &mut auto_cache,
+            false,
+        );
+        assert_eq!(partial.cache_status, "stale");
+        assert_eq!(partial.row_count, 23_760);
+        assert!(!no_export_dir.exists());
+
+        fs::copy(&source.path, &auto_path).unwrap();
+        let (recovered, _) = process_candidate(
+            &auto_candidate,
+            &no_export_dir,
+            embedded_keys().unwrap(),
+            &mut auto_cache,
+            false,
+        );
+        assert_eq!(recovered.status, "ok");
+        assert!(auto_cache[&auto_candidate.slot_key].generation > initial_generation);
+        assert!(!no_export_dir.exists());
+
+        let recovered_generation = auto_cache[&auto_candidate.slot_key].generation;
+        mark_undiscovered_stale(&mut auto_cache, |_| false);
+        assert!(auto_cache[&auto_candidate.slot_key].stale);
+        assert!(auto_cache[&auto_candidate.slot_key].probe_marker.is_none());
+        let missing_snapshot = snapshots()
+            .into_iter()
+            .find(|snapshot| snapshot.slot_key == auto_candidate.slot_key)
+            .unwrap();
+        assert!(missing_snapshot.stale);
+        assert_eq!(missing_snapshot.generation, recovered_generation);
+        assert_eq!(missing_snapshot.data.rows.len(), 23_760);
+
+        let (rediscovered, _) = process_candidate(
+            &auto_candidate,
+            &no_export_dir,
+            embedded_keys().unwrap(),
+            &mut auto_cache,
+            false,
+        );
+        assert_eq!(rediscovered.status, "ok");
+        assert!(!auto_cache[&auto_candidate.slot_key].stale);
+        assert!(auto_cache[&auto_candidate.slot_key].generation > recovered_generation);
+        assert!(!no_export_dir.exists());
+
+        eprintln!(
+            "save-reader-reference slots={slots} rows={rows_compared} decoded_payload_bytes={decoded_payload_bytes} historical_value_drifts={} first_drift={:?} disk_bytes_read={bytes_read} first_read_us={read_us} parse_us={parse_us} export_write_us={write_us} cache_probe_us={cache_us}",
+            reference_value_drifts.len(),
+            reference_value_drifts.first(),
+        );
         fs::remove_dir_all(temp).unwrap();
     }
 }

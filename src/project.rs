@@ -36,7 +36,7 @@ static EN: CreditsText = CreditsText {
     about_tab: "About",
     project: "GTA VI Achievements Enhanced",
     slogan: "More than just achievements.",
-    subtitle: "Achievements, expanded stats, and full game completion in one overlay.",
+    subtitle: "Achievements, 249 statistics and 18 wanted-level counters, plus 100% tracking.",
     version: "Version",
     developer_title: "Developer & Maintainer",
     developer_lines: [
@@ -66,7 +66,7 @@ static PL: CreditsText = CreditsText {
     about_tab: "O projekcie",
     project: "GTA VI Achievements Enhanced",
     slogan: "Więcej niż same osiągnięcia.",
-    subtitle: "Osiągnięcia, rozszerzone statystyki i śledzenie ukończenia gry w jednym overlayu.",
+    subtitle: "Osiągnięcia, 249 statystyk, 18 liczników poziomu pościgu i śledzenie 100%.",
     version: "Wersja",
     developer_title: "Autor i opiekun projektu",
     developer_lines: [
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn project_identity_and_credits_are_current() {
-        assert_eq!(VERSION, "v3.0.0");
+        assert_eq!(VERSION, "v3.1.0");
         assert_eq!(
             PROJECT_GITHUB_URL,
             "https://github.com/AliAkczaa/gta-vi-achievements-enhanced"

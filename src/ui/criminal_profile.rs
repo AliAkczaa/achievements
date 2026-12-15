@@ -77,14 +77,7 @@ impl Profile {
         );
         let score = self
             .score
-            .map(|v| {
-                let text = v.to_string();
-                if matches!(lang, Lang::En | Lang::ZhCn | Lang::ZhTw) {
-                    text
-                } else {
-                    text.replace('.', ",")
-                }
-            })
+            .map(|v| (v.round() as i32).to_string())
             .unwrap_or_else(|| "—".into());
         let points = format!(
             "{}   {score}",

@@ -1,6 +1,6 @@
 [package]
 name = "achievements"
-version = "3.0.0"
+version = "3.1.0"
 edition = "2021"
 authors = ["MowMiAli", "SumoNoir (Sumo1433)"]
 license = "MIT"
@@ -12,8 +12,14 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = ["save-reader"]
+# A separate, silent build used only to capture ID/percent events in a scratch directory.
+diagnostics = ["save-reader"]
 # Offline, read-only save statistics cache used by the production build.
 save-reader = ["dep:aes", "dep:ctr", "dep:lz4_flex", "dep:sha2"]
+# UI-test build: same overlay, isolated scratch data, no hooks, Ctrl+Shift+F12 queues a fake toast.
+ui-test = []
+# Instrumented offline renderer benchmark; never enabled in the production DLL.
+perf-probe = []
 
 [dependencies]
 serde_json = "1"
@@ -27,9 +33,13 @@ jpeg-decoder = { version = "0.3", default-features = false }
 png = "0.17"
 
 # Windows dependencies are statically linked; no third-party runtime DLL is required. Off Windows
-# the crate also uses font rasterization and PNG support for tests.
+# the crate also uses font rasterization and PNG support for tests and rendering previews.
 [target.'cfg(not(windows))'.dependencies]
 fontdue = "0.9"
+png = "0.17"
+
+# The preview example writes PNG files on any system.
+[dev-dependencies]
 png = "0.17"
 
 [profile.release]

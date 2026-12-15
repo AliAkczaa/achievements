@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="GTA VI Achievements Enhanced — More than just achievements. — V3.0" width="100%">
+  <img src="docs/assets/banner.png" alt="GTA VI Achievements Enhanced — More than just achievements. — V3.1" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/assets/version.svg" alt="V3.0.0">
+  <img src="docs/assets/version.svg" alt="V3.1.0">
   <img src="docs/assets/platform.svg" alt="Windows x64">
   <img src="docs/assets/achievements.svg" alt="55 achievements">
   <img src="docs/assets/languages.svg" alt="12 languages">
@@ -55,15 +55,23 @@ Compare Jason and Lucia side by side or select one character to inspect their Cr
 |---|---|
 | ![Character development](docs/assets/previews/development.png) | ![Criminal Profile](docs/assets/previews/profile.png) |
 
+### Statistics at a glance
+
+V3.1 includes 249 catalogued statistics and 18 dynamic wanted-level counters across eight categories. The examples below use synthetic preview data.
+
+| Finances | Combat and pursuits | Travel and vehicles | Activities | Collections | Records and favorites |
+|---|---|---|---|---|---|
+| ![Finances](docs/assets/previews/finances.png) | ![Combat](docs/assets/previews/combat.png) | ![Travel](docs/assets/previews/travel.png) | ![Activities](docs/assets/previews/activities.png) | ![Collections](docs/assets/previews/collections.png) | ![Records and favorites](docs/assets/previews/records.png) |
+
 ### 100% Completion Tracking
 
 Follow 35 checklist entries across story, exploration and discovery. Look for `≈` beside estimates and `—` where no reliable reading is available. The live total and latest save are shown separately.
 
 ![100% checklist](docs/assets/previews/completion.png)
 
-## What's new in V3
+## What’s new in V3.1
 
-V3 adds the 100% checklist, Extended Statistics, save-backed character data and Criminal Profile, all twelve UI languages, and a refined dark-and-gold interface. It also improves controller navigation, input handling, rendering reuse, and save refresh behavior. See [the changelog](CHANGELOG.md).
+V3.1 expands the statistics catalog to 249 statistics and 18 dynamic per-level counters. It improves verified save-value presentation, finance grouping, police and combat sections, travel, activities, collections, records, scrolling, and the general, Jason, and Lucia views across all eight categories. V3.0 introduced the 100% checklist, Extended Statistics, save-backed character data and Criminal Profile, twelve UI languages, and the dark-and-gold interface. See [the changelog](CHANGELOG.md).
 
 ## Install or update
 
@@ -115,7 +123,7 @@ Choose English, Polish, Russian, Ukrainian, German, French, Spanish, Italian, Br
 | Vodka and MiniXS | Earlier builds reported working. Exact versions unknown. |
 | Other loaders | Untested. |
 
-Full V3.0.0 compatibility is unconfirmed on all loaders. Hooks stay disabled when executable or import checks fail.
+Full V3.1.0 compatibility is unconfirmed on all loaders. Hooks stay disabled when executable or import checks fail.
 
 ## Privacy and limitations
 

@@ -1,4 +1,5 @@
 //! Runtime paths, settings, achievement capture, persistence, and overlay windows.
+#![cfg_attr(feature = "diagnostics", allow(dead_code))]
 use crate::config::{self, Config};
 use crate::gfx::Image;
 use crate::i18n::{self, Lang};
@@ -21,6 +22,10 @@ pub fn log(line: &str) {
     if let Ok(mut g) = LOG.lock() {
         if let Some(f) = g.as_mut() {
             let _ = writeln!(f, "[{}] {line}", now());
+            // The diagnostics build is actively inspected while the game stays open. Force its
+            // low-volume records to storage instead of leaving them visible only on process exit.
+            #[cfg(feature = "diagnostics")]
+            let _ = f.sync_data();
         }
     }
 }
@@ -52,6 +57,10 @@ fn pick_dir(ach: Option<&str>, local: &Path) -> (PathBuf, &'static str) {
         local.join("GTA VI Achievements Enhanced"),
         "LOCALAPPDATA default",
     )
+}
+
+fn diagnostic_dir(ach: Option<&str>, local: &Path) -> PathBuf {
+    pick_dir(ach, local).0.join("diagnostics")
 }
 
 pub fn data_dir() -> PathBuf {
@@ -670,6 +679,8 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
         std::array::from_fn(|_| crate::input::NavigationRepeat::default());
     let mut prev_keys = [false; 14];
     let mut prev_pad = crate::input::Snapshot::default();
+    #[cfg(feature = "ui-test")]
+    let mut ui_test_chord_was_down = false;
 
     loop {
         let frame_elapsed = last_frame_time.elapsed().as_secs_f32();
@@ -787,7 +798,16 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
 
         // XInput includes Xbox/Steam Input; native Sony HID is kept as a separate device.
         let key = |vk: i32| unsafe { GetAsyncKeyState(vk) } as u16 & 0x8000 != 0;
-
+        #[cfg(feature = "ui-test")]
+        {
+            let chord_down = focused && key(0x11) && key(0x10) && key(0x7b);
+            if chord_down && !ui_test_chord_was_down {
+                // Queue a toast directly. This path does not call record_report or save progress.
+                queue.push_back(ui::toast_snapshot(&pack, &progress, 13));
+                log("ui-test toast queued for ID 13; progress was not modified");
+            }
+            ui_test_chord_was_down = chord_down;
+        }
         let modifier_state = (if key(0x11) { 1 } else { 0 })
             | (if key(0x10) || key(0xa0) || key(0xa1) {
                 2
@@ -1286,11 +1306,85 @@ fn ui(rx: Receiver<(u32, u32)>, dir: PathBuf, migration_blocked: bool) {
     }
 }
 
+/// Feeds a fake report for the isolated UI-test build only.
+#[cfg(feature = "ui-test")]
+pub fn inject(id: u32, pct: u32) {
+    if let Some(tx) = TX.get() {
+        let _ = tx.lock().map(|t| t.send((id, pct)));
+    }
+}
+
+#[cfg(feature = "diagnostics")]
+fn diagnostic_sink(rx: Receiver<(u32, u32)>, dir: PathBuf) {
+    let path = dir.join("progress.txt");
+    let mut progress = read_text(&path)
+        .map(|t| Progress::from_text(&t))
+        .unwrap_or_default();
+    if !path.exists() {
+        match progress::save(&path, &progress) {
+            Ok(()) => log("scratch-progress-created"),
+            Err(_) => log("scratch-progress-create-failed"),
+        }
+    }
+    let mut dirty = false;
+    let mut retry_at = Instant::now();
+    loop {
+        while let Ok((id, pct)) = rx.try_recv() {
+            let report_seq = crate::stats::live::note_report();
+            log(&format!(
+                "achievement-report seq={report_seq} id={id} percent={}",
+                pct.min(100)
+            ));
+            let effect = progress::record_report(&mut progress, id, pct, 0, false);
+            dirty |= effect.changed;
+            if effect.newly_unlocked {
+                log(&format!("achievement-unlocked id={id} date=unknown"));
+            }
+        }
+        if dirty && Instant::now() >= retry_at {
+            match progress::save(&path, &progress) {
+                Ok(()) => {
+                    dirty = false;
+                    log("scratch-progress-saved");
+                }
+                Err(_) => {
+                    retry_at = Instant::now() + Duration::from_secs(5);
+                    log("scratch-progress-save-failed; retrying");
+                }
+            }
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
 /// Initializes the mod after loader lock has been released.
 pub fn start(hook: bool) {
-    let dir = data_dir();
-    let _ = std::fs::create_dir_all(dir.join("icons"));
-    let log_file = "achievements.log";
+    let diagnostic = cfg!(feature = "diagnostics");
+    let ui_test = cfg!(feature = "ui-test");
+    let (dir, _why) = if diagnostic {
+        (
+            diagnostic_dir(std::env::var("ACH_DIR").ok().as_deref(), &local()),
+            "isolated diagnostic data",
+        )
+    } else if ui_test {
+        (
+            local().join("larp").join("achievements-ui-test"),
+            "isolated UI-test data",
+        )
+    } else {
+        let var = |k| std::env::var(k).ok();
+        pick_dir(var("ACH_DIR").as_deref(), &local())
+    };
+    let _ = if diagnostic {
+        std::fs::create_dir_all(&dir)
+    } else {
+        std::fs::create_dir_all(dir.join("icons"))
+    };
+    let log_file = if diagnostic {
+        "diagnostics.log"
+    } else {
+        "achievements.log"
+    };
     *LOG.lock().unwrap() = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -1301,8 +1395,20 @@ pub fn start(hook: bool) {
         crate::project::VERSION,
         crate::project::UPSTREAM_VERSION
     ));
-    log("data-directory-selected");
-    let _migration_blocked = {
+    if diagnostic {
+        log(&format!(
+            "diagnostics-data-dir-selected path={}",
+            dir.display()
+        ));
+    }
+    log(if diagnostic {
+        "mode=diagnostic; no UI/audio/migration; F1 scans stats, F2 resets scan cursor and comparison baseline"
+    } else if ui_test {
+        "mode=ui-test; no game hook or progress migration; fake toast hotkey enabled"
+    } else {
+        "data-directory-selected"
+    });
+    let _migration_blocked = if !diagnostic && !ui_test {
         let legacy_larp = std::env::var("LARP_DATA_DIR").ok();
         match with_store_lock(&dir.join("progress.txt"), || {
             migrate(&dir, &local(), legacy_larp.as_deref())
@@ -1318,16 +1424,20 @@ pub fn start(hook: bool) {
             }
             Ok(None) => false,
         }
+    } else {
+        false
     };
     let (tx, rx) = channel();
     let _ = TX.set(Mutex::new(tx.clone()));
     crate::stats::live::start();
-    #[cfg(feature = "save-reader")]
+    #[cfg(all(feature = "save-reader", not(feature = "ui-test")))]
     crate::save_reader::start();
-    if hook {
+    if hook && !ui_test {
         std::thread::spawn(move || crate::hook::install(tx, &log));
     }
-
+    #[cfg(feature = "diagnostics")]
+    std::thread::spawn(move || diagnostic_sink(rx, dir));
+    #[cfg(not(feature = "diagnostics"))]
     std::thread::spawn(move || ui(rx, dir, _migration_blocked));
 }
 
@@ -1398,6 +1508,16 @@ mod tests {
                 local.join("GTA VI Achievements Enhanced"),
                 "LOCALAPPDATA default"
             )
+        );
+        assert_eq!(
+            diagnostic_dir(None, local),
+            local
+                .join("GTA VI Achievements Enhanced")
+                .join("diagnostics")
+        );
+        assert_eq!(
+            diagnostic_dir(Some(r"C:\custom-data"), local),
+            PathBuf::from(r"C:\custom-data").join("diagnostics")
         );
     }
 

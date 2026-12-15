@@ -21,7 +21,7 @@ stats.category_owner_hint	分类 · 角色
 stats.challenges	已完成挑战
 stats.cigarettes	使用的香烟
 stats.collectible_cards	收藏卡
-stats.collectible_sets	收藏套装
+stats.collectible_sets	已完成的收藏套装
 stats.collectibles	找到收藏品
 stats.criminal_profile_level	犯罪档案突破等级
 stats.criminal_profile_score	犯罪档案分数
@@ -41,7 +41,6 @@ stats.distance_water	水路行驶距离
 stats.drinks_consumed	饮用的饮料
 stats.drone_routes	无人机路线完成
 stats.duration_format	{d}天 {h}小时 {m}分 {s}秒
-stats.earned_buckme	Buck Me
 stats.earned_pickups	拾取现金
 stats.earned_robberies	抢劫
 stats.earned_safe	保险箱
@@ -65,13 +64,15 @@ stats.heat_areas	清除热区域
 stats.holdups	已完成劫持
 stats.hoop_location	篮球框 {n}
 stats.incapacitated_enemies	敌人丧失行动能力
-stats.incapacitated_law	执法人员丧失行为能力
+stats.incapacitated_law	制服警察
+stats.incapacitated_law_total	制服执法人员总数
 stats.kills_animals	动物被杀
 stats.kills_armed	武装杀戮
 stats.kills_civilians	平民被杀
 stats.kills_driveby	开车路过杀人
 stats.kills_enemies	敌人被杀
-stats.kills_law	执法人员被杀
+stats.kills_law	击杀警察
+stats.kills_law_total	击杀执法人员总数
 stats.kills_runover	人们跑过去
 stats.kills_total	总击杀数
 stats.kills_vehicle_weapon	车辆武器杀人
@@ -79,15 +80,15 @@ stats.knife_flights	刀飞行完成
 stats.map_named_regions_visited	已访问的命名区域
 stats.map_regions_revealed	已揭示地图区域
 stats.masks	面具
-stats.meditations	完成独特的冥想
+stats.meditations	已完成的冥想地点
 stats.metal_detector	金属探测器
 stats.minigolf	迷你高尔夫球课程已完成
 stats.no	否
 stats.no_save	未找到可读取的存档
 stats.no_values	此分类暂无统计
-stats.overpowers_focus	专注力能力使用次数
-stats.overpowers_health	健康压倒一切
-stats.overpowers_stamina	耐力压倒一切
+stats.overpowers_focus	专注力提升
+stats.overpowers_health	生命值提升
+stats.overpowers_stamina	耐力提升
 stats.owner.general	总体
 stats.owner.jason	Jason
 stats.owner.lucia	Lucia
@@ -145,15 +146,14 @@ stats.unit.distance	米
 stats.vaults_robbed	金库被盗
 stats.vaults_unique	独特的金库被盗
 stats.vehicles_studied	研究车辆
-stats.video_games	街机游戏类型开始
-stats.wanted_evaded_any	通缉关卡逃脱
+stats.wanted_evaded_any	失去的通缉星级
 stats.wanted_evaded_level	逃脱通缉等级 {n}
-stats.wanted_reached_any	通缉等级已达到
+stats.wanted_reached_any	被通缉次数
 stats.wanted_reached_level	达到通缉等级 {n}
 stats.wanted_time_any	想要花费的时间
 stats.wanted_time_level	通缉等级 {n} 的时间
 stats.weapons_studied	研究的武器
-stats.workouts	锻炼完成
+stats.workouts	已完成的健身房训练
 stats.yes	是
 stats.source_game_save	游戏存档
 stats.source_larp	LARP 存档
@@ -175,12 +175,12 @@ stats.progress.story	此存档的故事进度
 stats.progress.map_regions	已发现地图区域
 stats.finance.bank_both	角色合计银行余额
 stats.finance.cash_both	角色合计现金
-stats.finance.categories_may_overlap	收入类别可能重叠，请勿相加。
+stats.finance.categories_may_overlap	收入和支出分类可能重叠或不完整；请勿将其相加视为总额。
 stats.section.progress	游戏进度
 stats.section.development	角色成长
 stats.section.criminal_profile	犯罪档案
-stats.section.abilities	能力使用次数
-stats.section.boosts	强化使用次数
+stats.section.abilities	属性提升
+stats.section.boosts	已使用强化
 stats.section.income	收入来源
 stats.section.expenses	支出
 stats.section.combat	战斗
@@ -191,7 +191,7 @@ stats.section.travel_time	移动时间
 stats.section.vehicles	载具
 stats.section.sport	运动与小游戏
 stats.section.stunts	特技与挑战
-stats.section.fishing	钓鱼
+stats.section.fishing	钓鱼与狩猎
 stats.section.lifestyle	生活方式
 stats.section.exploration	世界探索
 stats.section.collections	收藏品
@@ -212,7 +212,7 @@ stats.earned_drug_sales	毒品出售
 stats.earned_collectible_sales	收藏品出售
 stats.earned_interest	储蓄利息
 stats.earned_looting	搜刮所得
-stats.savings_deposits	存入储蓄账户的金额
+stats.savings_deposits	存入 BuckMe 家庭储蓄账户的金额
 stats.investments_made	已进行的投资
 stats.earned_marked_bills	销赃的标记钞票
 stats.spent_tips	小费
@@ -251,3 +251,129 @@ stats.profile.hardened	老练罪犯
 stats.profile.violent	暴力罪犯
 stats.profile.psycho	心理变态罪犯
 stats.profile.irredeemable	无可救药
+stats.crimes_reported	已举报罪行
+stats.deaths_combat	战斗死亡
+stats.deaths_drowning	溺水死亡
+stats.deaths_explosions	爆炸死亡
+stats.deaths_falls	坠落死亡
+stats.deaths_fire	火焰死亡
+stats.deaths_traffic	交通事故死亡
+stats.favorite_alcoholic_drink	最喜欢的酒精饮料
+stats.favorite_bar	最常去的酒吧
+stats.favorite_clothing_shop	最常去的服装店
+stats.favorite_drink	最喜欢的饮料
+stats.favorite_exercise	最喜欢的锻炼
+stats.favorite_food	最喜欢的食物
+stats.favorite_gunshop	最常去的枪店
+stats.favorite_hairshop	最常去的理发店
+stats.favorite_modshop	最常去的改装店
+stats.favorite_takeaway	最常去的外带店
+stats.favorite_tattooshop	最常去的纹身店
+stats.gym_memberships	已购买的健身房会员卡
+stats.incapacitated_civilians	使平民失去行动能力
+stats.incapacitated_military	使军人失去行动能力
+stats.incapacitated_noose	使 NOOSE 特工失去行动能力
+stats.kills_military	击杀军人
+stats.kills_noose	击杀 NOOSE 特工
+stats.partner_gang_operations	共同袭击的帮派行动
+stats.partner_handholding	牵手时间
+stats.partner_play_time	共同游戏时间
+stats.partner_robberies	共同抢劫次数
+stats.recognition_appearance	清除外貌识别
+stats.recognition_cleared	恢复未知身份状态
+stats.recognition_clothing	清除服装识别
+stats.recognition_partner	清除同伴识别
+stats.recognition_vehicle	清除车辆识别
+stats.solo_meditations	独自冥想
+stats.standout_vehicles	发现的特别车辆
+stats.weapon_variants	发现的独特武器变体
+stats.wanted_escapes_cops	逃脱警方追捕
+stats.wanted_failures_level	通缉等级 {n} 失败
+stats.wanted_longest_duration	最长通缉时长
+stats.wanted_stars_gained	累计获得的通缉星级
+stats.favorite_robbery	最喜欢的抢劫地点
+stats.cash_registers_robbed	被抢劫的收银台
+stats.cctv_destroyed	被摧毁的监控摄像头
+stats.clean_robberies	未触发警报的抢劫
+stats.garages_owned	拥有的车库
+stats.lockboxes_robbed	被抢劫的储物箱
+stats.lost_arrests	被捕时损失的钱
+stats.lost_buckme	损失的 BuckMe 资金
+stats.lost_deaths	死亡时损失的钱
+stats.lost_pocket_cash	损失的现金
+stats.lost_stash_bag	包中损失的钱
+stats.public_transport_rides	公共交通乘坐次数
+stats.recovered_stash_bag	从包中追回的钱
+stats.rydeme_rides	RydeMe 乘坐次数
+stats.lost_character_stash_bag	角色包中损失的钱
+stats.stolen_atvs	偷窃的全地形车
+stats.stolen_bicycles	偷窃的自行车
+stats.stolen_by_duplicate_key	用复制钥匙偷窃的车辆
+stats.stolen_cars	偷窃的汽车
+stats.stolen_cop_vehicles	偷窃的警车
+stats.stolen_helicopters	偷窃的直升机
+stats.stolen_motorcycles	偷窃的摩托车
+stats.stolen_planes	偷窃的飞机
+stats.stolen_watercraft	偷窃的船只
+stats.taxi_rides	出租车乘坐次数
+stats.vehicles_destroyed_air	摧毁的飞行器
+stats.vehicles_destroyed_land	摧毁的陆地车辆
+stats.vehicles_destroyed_water	摧毁的船只
+stats.vehicles_hotwired	短接启动的车辆
+stats.vehicles_impounded	被扣押的车辆
+stats.vehicles_owned_destroyed	被摧毁的自有车辆
+stats.vehicles_recharged	充电的车辆
+stats.vehicles_refueled	加油的车辆
+stats.vehicles_registered	登记的车辆
+stats.vehicles_rented	租用的车辆
+stats.vehicles_repaired_after_destroyed	修复的损毁车辆
+stats.vehicles_resprayed	重新喷漆的车辆
+stats.section.losses	损失的钱
+stats.section.recovered	追回的钱
+stats.wanted.time	时间
+stats.wanted.failures	失败次数
+stats.section.losses	损失的钱
+stats.section.recovered	追回的钱
+stats.wanted.time	时间
+stats.wanted.failures	逃脱失败次数
+stats.zombix_used	服用的 Zombix
+stats.adrenaline_used	使用的肾上腺素
+stats.cigars	抽过的雪茄
+stats.weed	抽过的大麻
+stats.vapes	使用电子烟次数
+stats.armor_equipped	穿戴护甲次数
+stats.alcohol_consumed	饮用酒精饮料次数
+stats.wanted_longest_six_star	六星通缉最长时间
+stats.wanted_evaded_k9	躲避警犬次数
+stats.wanted_evaded_land	驾驶陆地载具逃脱次数
+stats.wanted_evaded_water	驾驶水上载具逃脱次数
+stats.wanted_evaded_air	驾驶飞行器逃脱次数
+stats.wanted_evaded_foot	徒步逃脱次数
+stats.time_heat_areas	在危险区域停留时间
+stats.animals_sold	卖给 Bret 的动物
+stats.hunting_species_sold	卖给 Bret 的物种
+stats.hunting_earnings	出售动物所得
+stats.distance_parachute	跳伞距离
+stats.highest_fall_survived	存活的最高坠落高度
+stats.deaths_while_wanted	被通缉时死亡次数
+stats.incapacitated_armed	使用武器使目标失去行动能力
+stats.section.shared	共同统计
+stats.section.kills	击杀
+stats.section.incapacitations	制服
+stats.section.recognition	辨识度
+stats.section.deaths	死亡
+stats.section.thefts	载具盗窃
+stats.section.transport	交通出行
+stats.section.service	车库与保养
+stats.section.damage	被摧毁的载具
+stats.section.consumables	消耗品
+stats.section.places	最喜欢的地点
+stats.finance.group_sales	收入来源 · 出售
+stats.finance.group_crime	犯罪所得
+stats.finance.group_other	其他收入
+stats.finance.group_vehicles	支出 · 载具
+stats.finance.group_equipment	支出 · 装备
+stats.finance.group_appearance	支出 · 外观
+stats.finance.group_services	支出 · 服务
+stats.finance.group_shops	支出 · 商店
+stats.finance.group_misc	支出 · 其他

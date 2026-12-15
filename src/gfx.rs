@@ -78,6 +78,16 @@ pub struct Canvas {
     /// Premultiplied BGRA packed in the native 32-bit format used by layered windows.
     px: Vec<u32>,
     clip: Option<(usize, usize, usize, usize)>,
+    #[cfg(feature = "diagnostics")]
+    text_occupancy: Option<Vec<u16>>,
+    #[cfg(feature = "diagnostics")]
+    text_draw_id: u16,
+    #[cfg(feature = "diagnostics")]
+    text_overlap_pixels: u64,
+    #[cfg(feature = "diagnostics")]
+    text_clipped_ink_pixels: u64,
+    #[cfg(feature = "diagnostics")]
+    pub shortened_text_calls: u32,
 }
 
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
@@ -98,6 +108,97 @@ struct ShadowMask {
 
 static SHADOW_CACHE: OnceLock<Mutex<HashMap<ShadowKey, Arc<ShadowMask>>>> = OnceLock::new();
 
+#[cfg(feature = "perf-probe")]
+mod profile {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::OnceLock;
+    use std::time::Instant;
+
+    #[derive(Default)]
+    struct Counters {
+        canvas_ns: AtomicU64,
+        fill_ns: AtomicU64,
+        shadow_ns: AtomicU64,
+        image_ns: AtomicU64,
+        text_ns: AtomicU64,
+        blit_ns: AtomicU64,
+        copy_ns: AtomicU64,
+    }
+
+    #[derive(Clone, Copy, Default)]
+    pub struct Snapshot {
+        pub canvas_us: u64,
+        pub fill_us: u64,
+        pub shadow_us: u64,
+        pub image_us: u64,
+        pub text_us: u64,
+        pub blit_us: u64,
+        pub copy_us: u64,
+    }
+
+    static COUNTERS: OnceLock<Counters> = OnceLock::new();
+    fn counters() -> &'static Counters {
+        COUNTERS.get_or_init(Counters::default)
+    }
+    fn add(counter: &AtomicU64, start: Instant) {
+        counter.fetch_add(start.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    }
+
+    pub fn reset() {
+        let c = counters();
+        c.canvas_ns.store(0, Ordering::Relaxed);
+        c.fill_ns.store(0, Ordering::Relaxed);
+        c.shadow_ns.store(0, Ordering::Relaxed);
+        c.image_ns.store(0, Ordering::Relaxed);
+        c.text_ns.store(0, Ordering::Relaxed);
+        c.blit_ns.store(0, Ordering::Relaxed);
+        c.copy_ns.store(0, Ordering::Relaxed);
+    }
+    pub fn canvas(start: Instant) {
+        add(&counters().canvas_ns, start);
+    }
+    pub fn fill(start: Instant) {
+        add(&counters().fill_ns, start);
+    }
+    pub fn shadow(start: Instant) {
+        add(&counters().shadow_ns, start);
+    }
+    pub fn image(start: Instant) {
+        add(&counters().image_ns, start);
+    }
+    pub fn text(start: Instant) {
+        add(&counters().text_ns, start);
+    }
+    pub fn blit(start: Instant) {
+        add(&counters().blit_ns, start);
+    }
+    pub fn copy(start: Instant) {
+        add(&counters().copy_ns, start);
+    }
+    pub fn snapshot() -> Snapshot {
+        let c = counters();
+        Snapshot {
+            canvas_us: c.canvas_ns.load(Ordering::Relaxed) / 1000,
+            fill_us: c.fill_ns.load(Ordering::Relaxed) / 1000,
+            shadow_us: c.shadow_ns.load(Ordering::Relaxed) / 1000,
+            image_us: c.image_ns.load(Ordering::Relaxed) / 1000,
+            text_us: c.text_ns.load(Ordering::Relaxed) / 1000,
+            blit_us: c.blit_ns.load(Ordering::Relaxed) / 1000,
+            copy_us: c.copy_ns.load(Ordering::Relaxed) / 1000,
+        }
+    }
+}
+
+#[cfg(feature = "perf-probe")]
+pub fn reset_profile() {
+    profile::reset();
+}
+
+#[cfg(feature = "perf-probe")]
+pub fn profile_snapshot() -> profile::Snapshot {
+    profile::snapshot()
+}
+
 /// Signed distance from (px, py) to a rounded rectangle; negative inside.
 fn rrect_sd(px: f32, py: f32, x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
     let r = r.min(w / 2.0).min(h / 2.0).max(0.0);
@@ -108,13 +209,26 @@ fn rrect_sd(px: f32, py: f32, x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
 
 impl Canvas {
     pub fn new(w: usize, h: usize) -> Canvas {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let canvas = Canvas {
             w,
             h,
             px: vec![0; w * h],
             clip: None,
+            #[cfg(feature = "diagnostics")]
+            text_occupancy: None,
+            #[cfg(feature = "diagnostics")]
+            text_draw_id: 0,
+            #[cfg(feature = "diagnostics")]
+            text_overlap_pixels: 0,
+            #[cfg(feature = "diagnostics")]
+            text_clipped_ink_pixels: 0,
+            #[cfg(feature = "diagnostics")]
+            shortened_text_calls: 0,
         };
-
+        #[cfg(feature = "perf-probe")]
+        profile::canvas(started);
         canvas
     }
 
@@ -170,6 +284,8 @@ impl Canvas {
     /// Copies a retained surface into this canvas, clipping to its current clip rectangle.
     /// Fully opaque pixels are copied directly; fully transparent pixels are skipped.
     pub fn blit(&mut self, source: &Canvas, x: i32, y: i32) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let (mut dx0, mut dy0) = (x.max(0) as usize, y.max(0) as usize);
         let (mut dx1, mut dy1) = (
             (x + source.w as i32).max(0).min(self.w as i32) as usize,
@@ -207,11 +323,17 @@ impl Canvas {
                 }
             }
         }
+        #[cfg(feature = "perf-probe")]
+        profile::blit(started);
     }
 
     pub fn copy_from(&mut self, source: &Canvas) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         assert_eq!((self.w, self.h), (source.w, source.h));
         self.px.copy_from_slice(&source.px);
+        #[cfg(feature = "perf-probe")]
+        profile::copy(started);
     }
 
     /// Paints `paint` with coverage `cov(x, y)` (pixel centres) over the box (x0, y0)-(x1, y1).
@@ -224,6 +346,8 @@ impl Canvas {
         paint: Paint,
         cov: impl Fn(f32, f32) -> f32,
     ) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let mut xs = x0.floor().max(0.0) as usize;
         let mut ys = y0.floor().max(0.0) as usize;
         let mut xe = (x1.ceil().max(0.0) as usize).min(self.w);
@@ -243,9 +367,13 @@ impl Canvas {
                 }
             }
         }
+        #[cfg(feature = "perf-probe")]
+        profile::fill(started);
     }
 
     pub fn rrect(&mut self, x: f32, y: f32, w: f32, h: f32, r: f32, paint: impl Into<Paint>) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let mut xs = (x - 1.0).floor().max(0.0) as usize;
         let mut ys = (y - 1.0).floor().max(0.0) as usize;
         let mut xe = ((x + w + 1.0).ceil().max(0.0) as usize).min(self.w);
@@ -274,6 +402,8 @@ impl Canvas {
                 }
             }
         }
+        #[cfg(feature = "perf-probe")]
+        profile::fill(started);
     }
 
     /// A border of width `t` inside the rounded rectangle.
@@ -287,6 +417,8 @@ impl Canvas {
         t: f32,
         paint: impl Into<Paint>,
     ) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let mut xs = (x - 1.0).floor().max(0.0) as usize;
         let mut ys = (y - 1.0).floor().max(0.0) as usize;
         let mut xe = ((x + w + 1.0).ceil().max(0.0) as usize).min(self.w);
@@ -328,6 +460,8 @@ impl Canvas {
                 draw_range(py, xs, xe);
             }
         }
+        #[cfg(feature = "perf-probe")]
+        profile::fill(started);
     }
 
     pub fn circle(&mut self, cx: f32, cy: f32, r: f32, paint: impl Into<Paint>) {
@@ -396,6 +530,8 @@ impl Canvas {
 
     /// A soft shadow of a rounded rectangle: its shape, blurred by `blur` pixels.
     pub fn shadow(&mut self, x: f32, y: f32, w: f32, h: f32, r: f32, blur: f32, c: Rgba) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let pad = (blur * 2.0).ceil();
         let (bx, by) = ((x - pad).floor(), (y - pad).floor());
         let (bw, bh) = (
@@ -458,11 +594,15 @@ impl Canvas {
                 }
             }
         }
+        #[cfg(feature = "perf-probe")]
+        profile::shadow(started);
     }
 
     /// `img` scaled into a `size` square with corner radius `r` (area-averaged). `dim` turns
     /// it grey and dark, for what is still locked.
     pub fn image(&mut self, img: &Image, x: f32, y: f32, size: f32, r: f32, dim: bool) {
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
         let n = size.round().max(1.0) as usize;
         let (x0, y0) = (x.round(), y.round());
         // cover: crop the longer side
@@ -511,6 +651,8 @@ impl Canvas {
                 }
             }
         }
+        #[cfg(feature = "perf-probe")]
+        profile::image(started);
     }
 
     /// One line of text in the box (x, y, w, h), vertically centred, cut with an ellipsis.
@@ -530,8 +672,14 @@ impl Canvas {
         if s.is_empty() || w <= 0.0 {
             return 0.0;
         }
-
-        let s = text::fit(s, px, weight, w);
+        #[cfg(feature = "perf-probe")]
+        let started = std::time::Instant::now();
+        let fitted = text::fit(s, px, weight, w);
+        #[cfg(feature = "diagnostics")]
+        if fitted != s {
+            self.shortened_text_calls += 1;
+        }
+        let s = fitted;
         let m = text::render(&s, px, weight);
         let tw = m.w as f32;
         let lx = match align {
@@ -541,22 +689,58 @@ impl Canvas {
         };
         let ly = y + (h - m.h as f32) / 2.0;
         let (lx, ly) = (lx.round() as i64 - 1, ly.round() as i64);
+        #[cfg(feature = "diagnostics")]
+        {
+            self.text_draw_id = self.text_draw_id.wrapping_add(1).max(1);
+            if self.text_occupancy.is_none() {
+                self.text_occupancy = Some(vec![0; self.w.saturating_mul(self.h)]);
+            }
+        }
         for j in 0..m.h {
             for i in 0..m.w {
                 let a = m.a[j * m.w + i];
                 let (cx, cy) = (lx + i as i64, ly + j as i64);
+                #[cfg(feature = "diagnostics")]
+                if a > 0 {
+                    let in_bounds =
+                        cx >= 0 && cy >= 0 && (cx as usize) < self.w && (cy as usize) < self.h;
+                    let in_clip = self.clip.map_or(true, |(x0, y0, x1, y1)| {
+                        in_bounds
+                            && (cx as usize) >= x0
+                            && (cy as usize) >= y0
+                            && (cx as usize) < x1
+                            && (cy as usize) < y1
+                    });
+                    if !in_bounds || !in_clip {
+                        self.text_clipped_ink_pixels += 1;
+                    } else if let Some(occupancy) = self.text_occupancy.as_mut() {
+                        let index = cy as usize * self.w + cx as usize;
+                        let previous = occupancy[index];
+                        if previous != 0 && previous != self.text_draw_id {
+                            self.text_overlap_pixels += 1;
+                        }
+                        occupancy[index] = self.text_draw_id;
+                    }
+                }
                 if a > 0 && cx >= 0 && cy >= 0 && (cx as usize) < self.w && (cy as usize) < self.h {
                     self.over(cx as usize, cy as usize, c, a as f32 / 255.0);
                 }
             }
         }
-
+        #[cfg(feature = "perf-probe")]
+        profile::text(started);
         tw
     }
 
     /// Premultiplied BGRA, as `UpdateLayeredWindow` takes it.
     pub fn bgra(&self) -> &[u32] {
         &self.px
+    }
+
+    /// Diagnostics-only pixel-level text collision and clipping totals for offline UI QA.
+    #[cfg(feature = "diagnostics")]
+    pub fn text_layout_diagnostics(&self) -> (u64, u64) {
+        (self.text_overlap_pixels, self.text_clipped_ink_pixels)
     }
 
     /// Owns a copy for a toast that remains visible after this canvas is dropped.
@@ -618,6 +802,62 @@ fn box_blur(src: &[f32], w: usize, h: usize, r: usize, horizontal: bool) -> Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "diagnostics")]
+    #[test]
+    fn diagnostics_detect_overlapping_and_clipped_text_ink() {
+        let mut c = Canvas::new(220, 48);
+        c.text(
+            "overlap",
+            4.0,
+            4.0,
+            100.0,
+            28.0,
+            20.0,
+            400,
+            Rgba::hex(0xffffff),
+            Align::Left,
+        );
+        c.text(
+            "overlap",
+            4.0,
+            4.0,
+            100.0,
+            28.0,
+            20.0,
+            400,
+            Rgba::hex(0xffffff),
+            Align::Left,
+        );
+        c.clip_rect(0.0, 0.0, 20.0, 48.0);
+        c.text(
+            "clipped",
+            4.0,
+            4.0,
+            100.0,
+            28.0,
+            20.0,
+            400,
+            Rgba::hex(0xffffff),
+            Align::Left,
+        );
+        let (overlaps, clipped) = c.text_layout_diagnostics();
+        assert!(overlaps > 0);
+        assert!(clipped > 0);
+        let before = c.shortened_text_calls;
+        c.text(
+            "long label",
+            0.,
+            0.,
+            12.,
+            24.,
+            20.,
+            400,
+            Rgba::hex(0xffffff),
+            Align::Left,
+        );
+        assert_eq!(c.shortened_text_calls, before + 1);
+    }
 
     #[test]
     fn shapes_cover_what_they_should() {

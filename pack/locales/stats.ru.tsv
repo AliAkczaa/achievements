@@ -21,7 +21,7 @@ stats.category_owner_hint	Категория · Персонаж
 stats.challenges	Испытания завершены
 stats.cigarettes	Использованные сигареты
 stats.collectible_cards	Коллекционные карты
-stats.collectible_sets	Коллекционные наборы
+stats.collectible_sets	Собранные коллекционные наборы
 stats.collectibles	Найдены предметы коллекционирования
 stats.criminal_profile_level	Пороговый уровень криминального профиля
 stats.criminal_profile_score	Очки криминального профиля
@@ -41,7 +41,6 @@ stats.distance_water	Расстояние, пройденное по воде
 stats.drinks_consumed	Выпитые напитки
 stats.drone_routes	Маршруты дронов завершены
 stats.duration_format	{d}д {h}ч {m}м {s}с
-stats.earned_buckme	Buck Me
 stats.earned_pickups	Подобранные деньги
 stats.earned_robberies	Ограбления
 stats.earned_safe	Сейфы
@@ -65,13 +64,15 @@ stats.heat_areas	Очищены тепловые зоны
 stats.holdups	Ограбления завершены
 stats.hoop_location	Баскетбольное кольцо {n}
 stats.incapacitated_enemies	Враги выведены из строя
-stats.incapacitated_law	Сотрудники правоохранительных органов признаны недееспособными
+stats.incapacitated_law	Обезврежено полицейских
+stats.incapacitated_law_total	Обезврежено сотрудников правопорядка всего
 stats.kills_animals	Животные убиты
 stats.kills_armed	Вооруженные убийства
 stats.kills_civilians	Мирные жители убиты
 stats.kills_driveby	Убийства из-за проезжающего мимо автомобиля
 stats.kills_enemies	Враги убиты
-stats.kills_law	Сотрудники правоохранительных органов убиты
+stats.kills_law	Убито полицейских
+stats.kills_law_total	Убито сотрудников правопорядка всего
 stats.kills_runover	Люди переезжают
 stats.kills_total	Всего убийств
 stats.kills_vehicle_weapon	Убийства из транспортного средства
@@ -79,15 +80,15 @@ stats.knife_flights	Полеты ножей завершены
 stats.map_named_regions_visited	Посещённые именные регионы
 stats.map_regions_revealed	Открытые регионы карты
 stats.masks	Маски
-stats.meditations	Уникальные медитации завершены
+stats.meditations	Завершённые места для медитации
 stats.metal_detector	Металлоискатель
 stats.minigolf	Поля для мини-гольфа завершены
 stats.no	Нет
 stats.no_save	Читаемое сохранение не найдено
 stats.no_values	В этом разделе нет статистики
-stats.overpowers_focus	Использовано способностей концентрации
-stats.overpowers_health	Здоровье пересиливает
-stats.overpowers_stamina	Выносливость одолевает
+stats.overpowers_focus	Повышения концентрации
+stats.overpowers_health	Повышения здоровья
+stats.overpowers_stamina	Повышения выносливости
 stats.owner.general	Общее
 stats.owner.jason	Джейсон
 stats.owner.lucia	Лусия
@@ -145,15 +146,14 @@ stats.unit.distance	м
 stats.vaults_robbed	Хранилища ограблены
 stats.vaults_unique	Уникальные хранилища ограблены
 stats.vehicles_studied	Изученные транспортные средства
-stats.video_games	Запущены типы аркадных игр
-stats.wanted_evaded_any	Разыскиваемые уровни пройдены
+stats.wanted_evaded_any	Потерянные звёзды розыска
 stats.wanted_evaded_level	Побег при уровне розыска {n}
-stats.wanted_reached_any	Достигнут желаемый уровень
+stats.wanted_reached_any	Попадания в розыск
 stats.wanted_reached_level	Достигнут уровень розыска {n}
 stats.wanted_time_any	Желаемое время потрачено
 stats.wanted_time_level	Время на уровне розыска {n}
 stats.weapons_studied	Оружие изучено
-stats.workouts	Тренировки завершены
+stats.workouts	Выполненные упражнения в спортзале
 stats.yes	Да
 stats.source_game_save	сохранение игры
 stats.source_larp	сохранение LARP
@@ -175,12 +175,12 @@ stats.progress.story	Прогресс сюжета в сохранении
 stats.progress.map_regions	Открытые регионы карты
 stats.finance.bank_both	Общий банковский баланс персонажей
 stats.finance.cash_both	Общие наличные персонажей
-stats.finance.categories_may_overlap	Источники дохода могут пересекаться — не складывайте их.
+stats.finance.categories_may_overlap	Категории доходов и расходов могут пересекаться или быть неполными; не считайте их итогом.
 stats.section.progress	Прогресс игры
 stats.section.development	Развитие персонажа
 stats.section.criminal_profile	Криминальный профиль
-stats.section.abilities	Использование способностей
-stats.section.boosts	Использование усилений
+stats.section.abilities	Увеличения характеристик
+stats.section.boosts	Использованные усиления
 stats.section.income	Источники дохода
 stats.section.expenses	Расходы
 stats.section.combat	Бой
@@ -191,7 +191,7 @@ stats.section.travel_time	Время в пути
 stats.section.vehicles	Транспорт
 stats.section.sport	Спорт и мини-игры
 stats.section.stunts	Трюки и испытания
-stats.section.fishing	Рыбалка
+stats.section.fishing	Рыбалка и охота
 stats.section.lifestyle	Образ жизни
 stats.section.exploration	Исследование мира
 stats.section.collections	Коллекции
@@ -212,7 +212,7 @@ stats.earned_drug_sales	Продажа наркотиков
 stats.earned_collectible_sales	Продажа коллекций
 stats.earned_interest	Проценты по вкладам
 stats.earned_looting	Грабежи
-stats.savings_deposits	Взносы на накопительный счёт
+stats.savings_deposits	Взносы на семейный накопительный счёт BuckMe
 stats.investments_made	Вложения
 stats.earned_marked_bills	Сбыт меченых купюр
 stats.spent_tips	Чаевые
@@ -251,3 +251,129 @@ stats.profile.hardened	Закалённый
 stats.profile.violent	Жестокий
 stats.profile.psycho	Психопат
 stats.profile.irredeemable	Неисправимый
+stats.crimes_reported	Зарегистрированные преступления
+stats.deaths_combat	Смерти в бою
+stats.deaths_drowning	Смерти от утопления
+stats.deaths_explosions	Смерти от взрыва
+stats.deaths_falls	Смерти от падения
+stats.deaths_fire	Смерти от огня
+stats.deaths_traffic	Смерти в ДТП
+stats.favorite_alcoholic_drink	Любимый алкогольный напиток
+stats.favorite_bar	Любимый бар
+stats.favorite_clothing_shop	Любимый магазин одежды
+stats.favorite_drink	Любимый напиток
+stats.favorite_exercise	Любимое упражнение
+stats.favorite_food	Любимая еда
+stats.favorite_gunshop	Любимый оружейный магазин
+stats.favorite_hairshop	Любимый салон
+stats.favorite_modshop	Любимая автомастерская
+stats.favorite_takeaway	Любимое кафе навынос
+stats.favorite_tattooshop	Любимый тату-салон
+stats.gym_memberships	Купленные абонементы в спортзал
+stats.incapacitated_civilians	Выведено из строя гражданских
+stats.incapacitated_military	Выведено из строя военных
+stats.incapacitated_noose	Выведено из строя агентов NOOSE
+stats.kills_military	Убито военных
+stats.kills_noose	Убито агентов NOOSE
+stats.partner_gang_operations	Совместные операции против банд
+stats.partner_handholding	Время за руку
+stats.partner_play_time	Время совместной игры
+stats.partner_robberies	Совместные ограбления
+stats.recognition_appearance	Сброшено распознавание внешности
+stats.recognition_cleared	Возвращён статус неизвестного преступника
+stats.recognition_clothing	Сброшено распознавание одежды
+stats.recognition_partner	Сброшено распознавание напарника
+stats.recognition_vehicle	Сброшено распознавание транспорта
+stats.solo_meditations	Медитации в одиночестве
+stats.standout_vehicles	Найдено редких автомобилей
+stats.weapon_variants	Найдено уникальных вариантов оружия
+stats.wanted_escapes_cops	Побеги от полиции
+stats.wanted_failures_level	Провалы погони на уровне {n}
+stats.wanted_longest_duration	Самая долгая погоня
+stats.wanted_stars_gained	Всего получено звёзд розыска
+stats.favorite_robbery	Любимое место ограбления
+stats.cash_registers_robbed	Ограбленные кассы
+stats.cctv_destroyed	Уничтоженные камеры наблюдения
+stats.clean_robberies	Ограбления без тревоги
+stats.garages_owned	Имеющиеся гаражи
+stats.lockboxes_robbed	Ограбленные ячейки
+stats.lost_arrests	Деньги, потерянные при аресте
+stats.lost_buckme	Потерянные средства BuckMe
+stats.lost_deaths	Деньги, потерянные после смерти
+stats.lost_pocket_cash	Потерянные наличные
+stats.lost_stash_bag	Деньги, потерянные в сумке
+stats.public_transport_rides	Поездки на общественном транспорте
+stats.recovered_stash_bag	Деньги, возвращённые из сумки
+stats.rydeme_rides	Поездки RydeMe
+stats.lost_character_stash_bag	Деньги, потерянные в сумке персонажа
+stats.stolen_atvs	Угнанные квадроциклы
+stats.stolen_bicycles	Угнанные велосипеды
+stats.stolen_by_duplicate_key	Угнанные машины с дубликатом ключа
+stats.stolen_cars	Угнанные автомобили
+stats.stolen_cop_vehicles	Угнанные полицейские машины
+stats.stolen_helicopters	Угнанные вертолёты
+stats.stolen_motorcycles	Угнанные мотоциклы
+stats.stolen_planes	Угнанные самолёты
+stats.stolen_watercraft	Угнанные водные суда
+stats.taxi_rides	Поездки на такси
+stats.vehicles_destroyed_air	Уничтоженные воздушные суда
+stats.vehicles_destroyed_land	Уничтоженный наземный транспорт
+stats.vehicles_destroyed_water	Уничтоженные водные суда
+stats.vehicles_hotwired	Заведённые машины без ключа
+stats.vehicles_impounded	Эвакуированные автомобили
+stats.vehicles_owned_destroyed	Уничтоженные собственные машины
+stats.vehicles_recharged	Заряженные автомобили
+stats.vehicles_refueled	Заправленные автомобили
+stats.vehicles_registered	Зарегистрированные автомобили
+stats.vehicles_rented	Арендованные автомобили
+stats.vehicles_repaired_after_destroyed	Отремонтированные уничтоженные машины
+stats.vehicles_resprayed	Перекрашенные автомобили
+stats.section.losses	Потерянные деньги
+stats.section.recovered	Возвращённые деньги
+stats.wanted.time	Время
+stats.wanted.failures	Неудачи
+stats.section.losses	Потерянные деньги
+stats.section.recovered	Возвращённые деньги
+stats.wanted.time	Время
+stats.wanted.failures	Неудачные побеги
+stats.zombix_used	Принятый Zombix
+stats.adrenaline_used	Принятый адреналин
+stats.cigars	Выкуренные сигары
+stats.weed	Выкуренная трава
+stats.vapes	Использованные вейпы
+stats.armor_equipped	Надетая броня
+stats.alcohol_consumed	Выпитые алкогольные напитки
+stats.wanted_longest_six_star	Самое долгое время с 6 звёздами
+stats.wanted_evaded_k9	Избежано кинологических подразделений
+stats.wanted_evaded_land	Побеги на наземном транспорте
+stats.wanted_evaded_water	Побеги на водном транспорте
+stats.wanted_evaded_air	Побеги на воздушном транспорте
+stats.wanted_evaded_foot	Побеги пешком
+stats.time_heat_areas	Время в опасных зонах
+stats.animals_sold	Животные, проданные Брету
+stats.hunting_species_sold	Виды, проданные Брету
+stats.hunting_earnings	Доход от продажи животных
+stats.distance_parachute	Дистанция на парашюте
+stats.highest_fall_survived	Максимальная пережитая высота падения
+stats.deaths_while_wanted	Смерти во время погони
+stats.incapacitated_armed	Выведенные из строя оружием
+stats.section.shared	Совместное
+stats.section.kills	Убийства
+stats.section.incapacitations	Обезвреживания
+stats.section.recognition	Узнаваемость
+stats.section.deaths	Смерти
+stats.section.thefts	Угон транспорта
+stats.section.transport	Поездки
+stats.section.service	Гаражи и обслуживание
+stats.section.damage	Уничтоженный транспорт
+stats.section.consumables	Расходные предметы
+stats.section.places	Любимые места
+stats.finance.group_sales	Источники дохода · Продажи
+stats.finance.group_crime	Доходы от преступлений
+stats.finance.group_other	Прочие доходы
+stats.finance.group_vehicles	Расходы · Транспорт
+stats.finance.group_equipment	Расходы · Снаряжение
+stats.finance.group_appearance	Расходы · Внешность
+stats.finance.group_services	Расходы · Услуги
+stats.finance.group_shops	Расходы · Магазины
+stats.finance.group_misc	Расходы · Прочее

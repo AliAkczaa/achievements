@@ -21,7 +21,7 @@ stats.category_owner_hint	Category · Character
 stats.challenges	Challenges completed
 stats.cigarettes	Cigarettes used
 stats.collectible_cards	Collectible cards
-stats.collectible_sets	Collectible sets
+stats.collectible_sets	Collectible sets completed
 stats.collectibles	Collectibles found
 stats.criminal_profile_level	Criminal profile break level
 stats.criminal_profile_score	Criminal profile score
@@ -41,7 +41,6 @@ stats.distance_water	Distance traveled by water
 stats.drinks_consumed	Drinks consumed
 stats.drone_routes	Drone routes completed
 stats.duration_format	{d}d {h}h {m}m {s}s
-stats.earned_buckme	Buck Me
 stats.earned_pickups	Cash pickups
 stats.earned_robberies	Robberies
 stats.earned_safe	Safes
@@ -65,13 +64,15 @@ stats.heat_areas	Heat areas cleared
 stats.holdups	Holdups completed
 stats.hoop_location	Basketball hoop {n}
 stats.incapacitated_enemies	Enemies incapacitated
-stats.incapacitated_law	Law officers incapacitated
+stats.incapacitated_law	Cops incapacitated
+stats.incapacitated_law_total	All law enforcement incapacitated
 stats.kills_animals	Animals killed
 stats.kills_armed	Armed kills
 stats.kills_civilians	Civilians killed
 stats.kills_driveby	Drive-by kills
 stats.kills_enemies	Enemies killed
-stats.kills_law	Law officers killed
+stats.kills_law	Cops killed
+stats.kills_law_total	All law enforcement killed
 stats.kills_runover	People run over
 stats.kills_total	Total kills
 stats.kills_vehicle_weapon	Vehicle weapon kills
@@ -79,15 +80,15 @@ stats.knife_flights	Knife flights completed
 stats.map_named_regions_visited	Named regions visited
 stats.map_regions_revealed	Map regions revealed
 stats.masks	Masks
-stats.meditations	Unique meditations completed
+stats.meditations	Meditation spots completed
 stats.metal_detector	Metal detector
 stats.minigolf	Minigolf courses completed
 stats.no	No
 stats.no_save	No readable save found
 stats.no_values	No statistics in this section
-stats.overpowers_focus	Focus overpowers used
-stats.overpowers_health	Health overpowers
-stats.overpowers_stamina	Stamina overpowers
+stats.overpowers_focus	Focus increases
+stats.overpowers_health	Health increases
+stats.overpowers_stamina	Stamina increases
 stats.owner.general	General
 stats.owner.jason	Jason
 stats.owner.lucia	Lucia
@@ -145,15 +146,14 @@ stats.unit.distance	m
 stats.vaults_robbed	Vaults robbed
 stats.vaults_unique	Unique vaults robbed
 stats.vehicles_studied	Vehicles studied
-stats.video_games	Arcade game types started
-stats.wanted_evaded_any	Wanted levels escaped
+stats.wanted_evaded_any	Wanted Stars Lost
 stats.wanted_evaded_level	Wanted level {n} evaded
-stats.wanted_reached_any	Wanted levels reached
+stats.wanted_reached_any	Times Wanted
 stats.wanted_reached_level	Wanted level {n} reached
 stats.wanted_time_any	Time spent wanted
 stats.wanted_time_level	Time at wanted level {n}
 stats.weapons_studied	Weapons studied
-stats.workouts	Workouts completed
+stats.workouts	Gym exercises completed
 stats.yes	Yes
 stats.source_game_save	Game save
 stats.source_larp	LARP save
@@ -175,12 +175,12 @@ stats.progress.story	Story progress in this save
 stats.progress.map_regions	Map regions revealed
 stats.finance.bank_both	Combined character bank balances
 stats.finance.cash_both	Combined character cash
-stats.finance.categories_may_overlap	Income categories can overlap; do not add them together.
+stats.finance.categories_may_overlap	Income and expense breakdowns can overlap or omit items; do not treat them as totals.
 stats.section.progress	Gameplay Progress
 stats.section.development	Character Development
 stats.section.criminal_profile	Criminal Profile
-stats.section.abilities	Ability Uses
-stats.section.boosts	Boost Uses
+stats.section.abilities	Attribute Increases
+stats.section.boosts	Boosts Used
 stats.section.income	Income Sources
 stats.section.expenses	Expenses
 stats.section.combat	Combat
@@ -191,7 +191,7 @@ stats.section.travel_time	Travel Time
 stats.section.vehicles	Vehicles
 stats.section.sport	Sports & Minigames
 stats.section.stunts	Stunts & Challenges
-stats.section.fishing	Fishing
+stats.section.fishing	Fishing & hunting
 stats.section.lifestyle	Lifestyle
 stats.section.exploration	World Exploration
 stats.section.collections	Collections
@@ -212,7 +212,7 @@ stats.earned_drug_sales	Narcotics sold
 stats.earned_collectible_sales	Collectibles sold
 stats.earned_interest	Savings interest
 stats.earned_looting	Looting
-stats.savings_deposits	Deposits to savings account
+stats.savings_deposits	Deposits to family savings account (BuckMe)
 stats.investments_made	Investments made
 stats.earned_marked_bills	Marked bills fenced
 stats.spent_tips	Tips
@@ -251,3 +251,129 @@ stats.profile.hardened	Hardened
 stats.profile.violent	Violent
 stats.profile.psycho	Psycho
 stats.profile.irredeemable	Irredeemable
+stats.crimes_reported	Crimes reported
+stats.deaths_combat	Deaths by combat
+stats.deaths_drowning	Deaths by drowning
+stats.deaths_explosions	Deaths by explosion
+stats.deaths_falls	Deaths by falling
+stats.deaths_fire	Deaths by fire
+stats.deaths_traffic	Deaths by traffic
+stats.favorite_alcoholic_drink	Favorite alcoholic drink
+stats.favorite_bar	Most visited bar
+stats.favorite_clothing_shop	Favorite clothing store
+stats.favorite_drink	Favorite drink
+stats.favorite_exercise	Favorite exercise
+stats.favorite_food	Favorite food
+stats.favorite_gunshop	Favorite Ammu-Nation
+stats.favorite_hairshop	Favorite hair salon
+stats.favorite_modshop	Favorite vehicle workshop
+stats.favorite_takeaway	Favorite takeaway
+stats.favorite_tattooshop	Favorite tattoo parlor
+stats.gym_memberships	Gym memberships purchased
+stats.incapacitated_civilians	Civilians incapacitated
+stats.incapacitated_military	Military incapacitated
+stats.incapacitated_noose	NOOSE agents incapacitated
+stats.kills_military	Military killed
+stats.kills_noose	NOOSE agents killed
+stats.partner_gang_operations	Gang operations hit together
+stats.partner_handholding	Time holding hands
+stats.partner_play_time	Time played together
+stats.partner_robberies	Robberies together
+stats.recognition_appearance	Appearance recognition cleared
+stats.recognition_cleared	Unknown identity status restored
+stats.recognition_clothing	Clothing recognition cleared
+stats.recognition_partner	Partner recognition cleared
+stats.recognition_vehicle	Vehicle recognition cleared
+stats.solo_meditations	Solo meditations
+stats.standout_vehicles	Standout vehicles found
+stats.weapon_variants	Unique weapon variants found
+stats.wanted_escapes_cops	Escaped from cops
+stats.wanted_failures_level	Level failures
+stats.wanted_longest_duration	Longest wanted duration
+stats.wanted_stars_gained	Total wanted stars gained
+stats.favorite_robbery	Favorite robbery location
+stats.cash_registers_robbed	Cash registers robbed
+stats.cctv_destroyed	CCTV cameras destroyed
+stats.clean_robberies	Clean robberies
+stats.garages_owned	Garages owned
+stats.lockboxes_robbed	Lockboxes robbed
+stats.lost_arrests	Money lost when arrested
+stats.lost_buckme	BuckMe funds lost
+stats.lost_deaths	Money lost on death
+stats.lost_pocket_cash	Cash lost
+stats.lost_stash_bag	Stash bag money lost
+stats.public_transport_rides	Public transport rides
+stats.recovered_stash_bag	Stash bag money recovered
+stats.rydeme_rides	RydeMe rides
+stats.lost_character_stash_bag	Character stash bag money lost
+stats.stolen_atvs	ATVs stolen
+stats.stolen_bicycles	Bicycles stolen
+stats.stolen_by_duplicate_key	Vehicles stolen by duplicate key
+stats.stolen_cars	Cars stolen
+stats.stolen_cop_vehicles	Police vehicles stolen
+stats.stolen_helicopters	Helicopters stolen
+stats.stolen_motorcycles	Motorcycles stolen
+stats.stolen_planes	Planes stolen
+stats.stolen_watercraft	Watercraft stolen
+stats.taxi_rides	Taxi rides
+stats.vehicles_destroyed_air	Aircraft destroyed
+stats.vehicles_destroyed_land	Land vehicles destroyed
+stats.vehicles_destroyed_water	Watercraft destroyed
+stats.vehicles_hotwired	Vehicles hotwired
+stats.vehicles_impounded	Vehicles impounded
+stats.vehicles_owned_destroyed	Owned vehicles destroyed
+stats.vehicles_recharged	Vehicles recharged
+stats.vehicles_refueled	Vehicles refueled
+stats.vehicles_registered	Vehicles registered
+stats.vehicles_rented	Vehicles rented
+stats.vehicles_repaired_after_destroyed	Destroyed vehicles repaired
+stats.vehicles_resprayed	Vehicles resprayed
+stats.section.losses	Money lost
+stats.section.recovered	Money recovered
+stats.wanted.time	Time
+stats.wanted.failures	Failures
+stats.section.losses	Money lost
+stats.section.recovered	Money recovered
+stats.wanted.time	Time
+stats.wanted.failures	Failed pursuits
+stats.zombix_used	Zombix taken
+stats.adrenaline_used	Adrenaline taken
+stats.cigars	Cigars smoked
+stats.weed	Weed smoked
+stats.vapes	Vapes used
+stats.armor_equipped	Armor equipped
+stats.alcohol_consumed	Alcoholic drinks consumed
+stats.wanted_longest_six_star	Longest time with a 6-star wanted level
+stats.wanted_evaded_k9	K9 units evaded
+stats.wanted_evaded_land	Wanted escapes in land vehicles
+stats.wanted_evaded_water	Wanted escapes in watercraft
+stats.wanted_evaded_air	Wanted escapes in aircraft
+stats.wanted_evaded_foot	Wanted escapes on foot
+stats.time_heat_areas	Time spent in heat areas
+stats.animals_sold	Animals sold to Bret
+stats.hunting_species_sold	Species sold to Bret
+stats.hunting_earnings	Earnings from animals sold
+stats.distance_parachute	Distance by parachute
+stats.highest_fall_survived	Longest fall survived
+stats.deaths_while_wanted	Deaths while wanted
+stats.incapacitated_armed	Weapon incapacitations
+stats.section.shared	Shared
+stats.section.kills	Kills
+stats.section.incapacitations	Incapacitations
+stats.section.recognition	Recognition
+stats.section.deaths	Deaths
+stats.section.thefts	Vehicle theft
+stats.section.transport	Transport
+stats.section.service	Garages and service
+stats.section.damage	Destroyed vehicles
+stats.section.consumables	Consumables
+stats.section.places	Favorite places
+stats.finance.group_sales	Income Sources · Sales
+stats.finance.group_crime	Crime proceeds
+stats.finance.group_other	Other income
+stats.finance.group_vehicles	Expenses · Vehicles
+stats.finance.group_equipment	Expenses · Equipment
+stats.finance.group_appearance	Expenses · Appearance
+stats.finance.group_services	Expenses · Services
+stats.finance.group_shops	Expenses · Shops
+stats.finance.group_misc	Expenses · Miscellaneous

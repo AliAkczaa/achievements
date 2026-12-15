@@ -1,11 +1,12 @@
 //! What the player sees: the unlock toast and the achievements list, drawn onto a canvas.
 //! Everything here is plain drawing, so it renders the same in the game and in previews.
 mod criminal_profile;
+mod stat_groups;
 use crate::gfx::{Align, Canvas, Image, Paint, Rgba};
 use crate::i18n::{self, Lang, Words};
 use crate::pack::Pack;
 use crate::progress::Progress;
-use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 
 // The mod's own look: night violet panels, gold for what is earned.
@@ -2101,7 +2102,7 @@ pub fn global_statistics_only(
     snapshot: Option<&crate::game_stats::Snapshot>,
     category: crate::game_stats::Category,
 ) -> bool {
-    use crate::game_stats::{Category, Owner};
+    use crate::game_stats::Category;
     let Some(snapshot) = snapshot else {
         return false;
     };
@@ -2111,13 +2112,22 @@ pub fn global_statistics_only(
         if finance_total
             || (player_facing_stat(value.key) && statistic_belongs_to(value, category, value.owner))
         {
-            if value.owner != Owner::General {
+            if !general_scope_owner(value.owner) {
                 return false;
             }
             general = true;
         }
     }
     general
+}
+
+fn general_scope_owner(owner: crate::game_stats::Owner) -> bool {
+    matches!(
+        owner,
+        crate::game_stats::Owner::General
+            | crate::game_stats::Owner::WithPartner
+            | crate::game_stats::Owner::WithPartnerFreeroam
+    )
 }
 
 fn statistics_model_with_live(
@@ -2196,12 +2206,7 @@ fn statistics_model_with_live(
     if category == crate::game_stats::Category::Development
         && owner == crate::game_stats::Owner::General
     {
-        for key in [
-            "stats.strength_level",
-            "stats.cardio_level",
-            "stats.focus_level",
-            "stats.special_meter",
-        ] {
+        for key in LEVEL_KEYS {
             let find_character_value = |character| {
                 snapshot
                     .values
@@ -2252,16 +2257,19 @@ fn statistics_model_with_live(
         }
     }
 
-    for value in snapshot
-        .values
-        .iter()
-        .filter(|value| value.owner == owner && statistic_belongs_to(value, category, owner))
-    {
+    for value in snapshot.values.iter().filter(|value| {
+        (value.owner == owner
+            || (owner == crate::game_stats::Owner::General && general_scope_owner(value.owner)))
+            && statistic_belongs_to(value, category, owner)
+    }) {
         if !player_facing_stat(value.key)
             || (category == crate::game_stats::Category::Finances
                 && matches!(
                     value.key,
-                    "stats.total_funds" | "stats.bank_balance" | "stats.pocket_money"
+                    "stats.total_funds"
+                        | "stats.bank_balance"
+                        | "stats.pocket_money"
+                        | "stats.savings_deposits"
                 ))
         {
             continue;
@@ -2271,24 +2279,18 @@ fn statistics_model_with_live(
         }
         model.rows.push(statistics_row(lang, value, value.key));
     }
-    model
-        .rows
-        .sort_by_key(|row| stat_display_order(category, row.key));
-    if category == crate::game_stats::Category::Records {
-        let mut favorite_values = HashSet::new();
-        model.rows.retain(|row| {
-            !matches!(
-                row.key,
-                "stats.favorite_weapon"
-                    | "stats.favorite_vehicle"
-                    | "stats.favorite_land_vehicle"
-                    | "stats.favorite_watercraft"
-                    | "stats.favorite_aircraft"
-            ) || favorite_values.insert(row.value.clone())
-        });
-    }
-
     if category == crate::game_stats::Category::Overview {
+        model.rows.sort_by_key(|row| match row.key {
+            "stats.play_time" => 0,
+            "stats.total_earned" => 1,
+            "stats.distance_total" | "stats.distance_vehicles" => 2,
+            "stats.kills_total" => 3,
+            "stats.stolen_vehicles" => 4,
+            "stats.deaths" => 5,
+            "stats.bank_balance" => 6,
+            "stats.pocket_money" => 7,
+            _ => 10,
+        });
         if owner == crate::game_stats::Owner::General {
             if let Some(value) =
                 live_completion.filter(|value| value.is_finite() && (0.0..=100.5).contains(value))
@@ -2397,13 +2399,17 @@ fn statistics_model_with_live(
                 model.finance_summary.push(statistics_row(lang, value, key));
             }
         }
-        if model
+        let income_categories = model
             .rows
             .iter()
             .filter(|row| row.key.starts_with("stats.earned_"))
-            .count()
-            > 1
-        {
+            .count();
+        let expense_categories = model
+            .rows
+            .iter()
+            .filter(|row| row.key.starts_with("stats.spent_"))
+            .count();
+        if income_categories > 1 || expense_categories > 1 {
             model.finance_overlap_note =
                 Some(stat_text(lang, "stats.finance.categories_may_overlap").to_string());
         }
@@ -2485,6 +2491,29 @@ fn ratio_parts(exact: &str) -> Option<(u32, u32)> {
     (total > 0).then_some((current.min(total), total))
 }
 
+const ABILITY_KEYS: [&str; 3] = [
+    "stats.overpowers_health",
+    "stats.overpowers_stamina",
+    "stats.overpowers_focus",
+];
+const BOOST_KEYS: [&str; 3] = [
+    "stats.buffs_health",
+    "stats.buffs_stamina",
+    "stats.buffs_focus",
+];
+const LEVEL_KEYS: [&str; 4] = [
+    "stats.strength_level",
+    "stats.cardio_level",
+    "stats.focus_level",
+    "stats.special_meter",
+];
+const SHARED_KEYS: [&str; 4] = [
+    "stats.partner_play_time",
+    "stats.partner_handholding",
+    "stats.partner_robberies",
+    "stats.partner_gang_operations",
+];
+
 fn statistic_belongs_to(
     value: &crate::game_stats::Value,
     category: crate::game_stats::Category,
@@ -2498,12 +2527,18 @@ fn statistic_belongs_to(
             }
             "stats.distance_total" => owner == crate::game_stats::Owner::General,
             "stats.distance_vehicles" => owner != crate::game_stats::Owner::General,
+            "stats.bank_balance" | "stats.pocket_money" => {
+                owner != crate::game_stats::Owner::General
+            }
             "stats.stolen_vehicles" | "stats.deaths" => true,
             _ => false,
         },
         Category::Development => {
             if owner == crate::game_stats::Owner::General {
                 value.key == "stats.relationship"
+                    || SHARED_KEYS.contains(&value.key)
+                    || ABILITY_KEYS.contains(&value.key)
+                    || BOOST_KEYS.contains(&value.key)
             } else {
                 value.category == Category::Development
                     || matches!(
@@ -2516,8 +2551,11 @@ fn statistic_belongs_to(
             value.category == Category::Combat
                 || matches!(value.key, "stats.kills_total" | "stats.deaths")
         }
+        Category::Activities => {
+            value.category == Category::Activities && !SHARED_KEYS.contains(&value.key)
+        }
         Category::Travel => {
-            value.category == Category::Travel
+            (value.category == Category::Travel || value.key == "stats.distance_total")
                 && !(value.key == "stats.distance_total"
                     && owner != crate::game_stats::Owner::General)
         }
@@ -2550,59 +2588,9 @@ fn display_stat_value(exact: &str, unit: crate::game_stats::Unit, lang: Lang) ->
 }
 
 /// Keep save-object flags and per-level records out of the default player view. The underlying
-/// snapshot remains intact.
+/// snapshot remains intact for diagnostics and future grouped presentation.
 fn player_facing_stat(key: &str) -> bool {
     !matches!(key, "stats.hoop_location")
-}
-
-fn stat_display_order(category: crate::game_stats::Category, key: &str) -> u8 {
-    use crate::game_stats::Category;
-    let common = match key {
-        "stats.play_time"
-        | "stats.total_earned"
-        | "stats.bank_balance"
-        | "stats.kills_total"
-        | "stats.distance_total" => 0,
-        "stats.pocket_money"
-        | "stats.kills_enemies"
-        | "stats.distance_vehicles"
-        | "stats.collectibles" => 1,
-        _ => 10,
-    };
-    match category {
-        Category::Overview => match key {
-            "stats.play_time" => 0,
-            "stats.total_earned" => 1,
-            "stats.distance_total" | "stats.distance_vehicles" => 2,
-            "stats.kills_total" => 3,
-            "stats.stolen_vehicles" => 4,
-            "stats.deaths" => 5,
-            _ => 10,
-        },
-        Category::Development => common,
-        Category::Finances => match key {
-            "stats.bank_balance" => 0,
-            "stats.pocket_money" => 1,
-            "stats.total_earned" => 2,
-            _ => 10,
-        },
-        Category::Combat => match key {
-            "stats.kills_total" => 0,
-            "stats.kills_enemies" => 1,
-            _ => 10,
-        },
-        Category::Travel => match key {
-            "stats.distance_total" => 0,
-            "stats.distance_vehicles" => 1,
-            _ => 10,
-        },
-        Category::Activities => common,
-        Category::Collections => match key {
-            "stats.collectibles" => 0,
-            _ => 10,
-        },
-        Category::Records => 0,
-    }
 }
 
 pub fn statistics_scroll_max(
@@ -2626,275 +2614,54 @@ pub fn statistics_scroll_max(
             .filter(|row| row_matches(row, keys))
             .count()
     };
-    let grid = |n: usize| {
-        if n == 0 {
-            0.0
-        } else {
-            22.0 + n.div_ceil(2) as f32 * 33.0 + 3.0
-        }
-    };
-    let list = |n: usize| {
-        if n == 0 {
-            0.0
-        } else {
-            22.0 + n as f32 * 30.0 + 4.0
-        }
-    };
-    let finance_list = |n: usize| {
-        if n == 0 {
-            0.0
-        } else {
-            27.0 + n as f32 * 30.0 + 4.0
-        }
-    };
-    let mut extent = match category {
+    let extent = match category {
         crate::game_stats::Category::Overview => {
-            let mut height = model.rows.len().div_ceil(2) as f32 * 96.0 + 4.0;
+            let mut height = model.rows.len().div_ceil(2) as f32 * 119.0 + 4.0;
             if owner == crate::game_stats::Owner::General && !model.overview_progress.is_empty() {
-                height += 23.0 + model.overview_progress.len() as f32 * 36.0;
+                height += 30.0 + model.overview_progress.len() as f32 * 53.0;
             }
             height
         }
-        crate::game_stats::Category::Development if owner == crate::game_stats::Owner::General => {
-            let relationship =
-                usize::from(row_for(&model.rows, "stats.relationship").is_some()) * 94;
-            relationship as f32 + 30.0 + model.development_comparison.len() as f32 * 50.0
-        }
         crate::game_stats::Category::Development => {
-            let dev = count(&[
-                "stats.strength_level",
-                "stats.cardio_level",
-                "stats.focus_level",
-                "stats.special_meter",
-            ]);
-            let abilities = count(&[
-                "stats.overpowers_health",
-                "stats.overpowers_stamina",
-                "stats.overpowers_focus",
-            ]);
-            let boosts = count(&[
-                "stats.buffs_health",
-                "stats.buffs_stamina",
-                "stats.buffs_focus",
-            ]);
-            let ability_cols = if abilities + boosts == 0 {
-                0.0
+            let ability_rows = count(&ABILITY_KEYS).max(count(&BOOST_KEYS));
+            let counters = if ability_rows == 0 {
+                0.
             } else {
-                24.0 + abilities.max(boosts) as f32 * 30.0 + 8.0
+                32. + ability_rows as f32 * 30.
             };
-            (if dev == 0 {
-                0.0
-            } else {
-                29.0 + dev as f32 * 48.0
-            }) + (if model.profile.present() {
-                criminal_profile::HEIGHT
-            } else {
-                0.0
-            }) + ability_cols
-        }
-        crate::game_stats::Category::Finances => {
-            let income = model
-                .rows
-                .iter()
-                .filter(|row| row.key.starts_with("stats.earned_"))
-                .count();
-            let expenses = model
-                .rows
-                .iter()
-                .filter(|row| row.key.starts_with("stats.spent_"))
-                .count();
-            model.finance_summary.len().div_ceil(2) as f32 * 68.0
-                + if model.finance_overlap_note.is_some() {
-                    23.0
+            if owner == crate::game_stats::Owner::General {
+                let relationship = if row_for(&model.rows, "stats.relationship").is_some() {
+                    94.
                 } else {
-                    0.0
-                }
-                + finance_list(income).max(finance_list(expenses))
-        }
-        crate::game_stats::Category::Combat => {
-            let combat = count(&[
-                "stats.kills_total",
-                "stats.deaths",
-                "stats.shots_fired",
-                "stats.headshots",
-                "stats.kills_enemies",
-                "stats.kills_law",
-                "stats.kills_civilians",
-                "stats.kills_animals",
-                "stats.incapacitated_law",
-                "stats.incapacitated_enemies",
-                "stats.stealth_takedowns",
-                "stats.kills_armed",
-                "stats.kills_driveby",
-                "stats.kills_runover",
-                "stats.kills_vehicle_weapon",
-                "stats.time_stealth",
-                "stats.time_cover",
-            ]);
-            let crime = count(&[
-                "stats.holdups",
-                "stats.vaults_robbed",
-                "stats.safe_robberies",
-                "stats.vaults_unique",
-                "stats.heat_areas",
-                "stats.arrests",
-            ]);
-            let police = count(&[
-                "stats.wanted_reached_any",
-                "stats.wanted_evaded_any",
-                "stats.wanted_time_any",
-            ]);
-            let table = model.rows.iter().any(|row| {
-                matches!(
-                    row.key,
-                    "stats.wanted_reached_level"
-                        | "stats.wanted_evaded_level"
-                        | "stats.wanted_time_level"
-                )
-            });
-            grid(combat)
-                + 3.0
-                + grid(crime)
-                + 3.0
-                + grid(police)
-                + if table {
-                    20.0 + 27.0 + 6.0 * 28.0 + 2.0
+                    0.
+                };
+                let shared = count(&SHARED_KEYS);
+                let comparison = if model.development_comparison.is_empty() {
+                    0.
                 } else {
-                    0.0
-                }
-        }
-        crate::game_stats::Category::Travel => {
-            let distances = count(&[
-                "stats.distance_total",
-                "stats.distance_vehicles",
-                "stats.distance_foot",
-                "stats.distance_walking",
-                "stats.distance_running",
-                "stats.distance_land",
-                "stats.distance_air",
-                "stats.distance_water",
-                "stats.distance_swimming",
-                "stats.distance_underwater",
-            ]);
-            let times = count(&[
-                "stats.time_on_foot",
-                "stats.time_in_vehicles",
-                "stats.time_walking",
-                "stats.time_jogging",
-                "stats.time_running",
-                "stats.time_sprinting",
-                "stats.time_swimming",
-                "stats.time_underwater",
-                "stats.time_aircraft",
-                "stats.time_watercraft",
-                "stats.time_parachute",
-            ]);
-            let vehicles = count(&[
-                "stats.stolen_vehicles",
-                "stats.stolen_by_slimjim",
-                "stats.stolen_by_window",
-            ]);
-            19.0 + grid(distances) + grid(times) + grid(vehicles)
-        }
-        crate::game_stats::Category::Activities => {
-            let sport = count(&[
-                "stats.workouts",
-                "stats.races_won",
-                "stats.race_medals",
-                "stats.shooting_medals",
-                "stats.pool_opponents",
-                "stats.minigolf",
-                "stats.video_games",
-            ]);
-            let stunts = count(&[
-                "stats.challenges",
-                "stats.stunts",
-                "stats.stunt_jumps",
-                "stats.under_bridges",
-                "stats.knife_flights",
-                "stats.base_jumps",
-                "stats.drone_routes",
-            ]);
-            let fishing = count(&["stats.fish_caught", "stats.fish_species", "stats.fish_lost"]);
-            let lifestyle = count(&[
-                "stats.meditations",
-                "stats.cigarettes",
-                "stats.drinks_consumed",
-                "stats.food_consumed",
-                "stats.dancing",
-            ]);
-            (list(sport)
-                + if fishing > 0 {
-                    3.0 + list(fishing)
-                } else {
-                    0.0
-                })
-            .max(
-                list(stunts)
-                    + if lifestyle > 0 {
-                        3.0 + list(lifestyle)
+                    30. + model.development_comparison.len() as f32 * 50.
+                };
+                relationship
+                    + comparison
+                    + counters
+                    + if shared == 0 {
+                        0.
                     } else {
-                        0.0
-                    },
-            )
-        }
-        crate::game_stats::Category::Collections => {
-            let maps = count(&[
-                "stats.map_regions_revealed",
-                "stats.map_named_regions_visited",
-            ]);
-            let exploration = count(&[
-                "stats.discoverables",
-                "stats.animals_photographed",
-                "stats.vehicles_studied",
-                "stats.weapons_studied",
-                "stats.animals_studied",
-            ]);
-            let collections = count(&[
-                "stats.collectibles",
-                "stats.collectible_cards",
-                "stats.collectible_sets",
-                "stats.hoops_found",
-            ]);
-            let equipment = count(&[
-                "stats.binoculars",
-                "stats.flashlight",
-                "stats.headphones",
-                "stats.masks",
-                "stats.metal_detector",
-            ]);
-            (if maps == 0 { 0.0 } else { 78.0 })
-                + list(exploration).max(list(collections))
-                + if equipment > 0 {
-                    23.0 + equipment as f32 * 34.0
-                } else {
-                    0.0
-                }
-        }
-        crate::game_stats::Category::Records => {
-            let favorites = count(&[
-                "stats.favorite_weapon",
-                "stats.favorite_vehicle",
-                "stats.favorite_land_vehicle",
-                "stats.favorite_watercraft",
-                "stats.favorite_aircraft",
-            ]);
-            let personal = count(&["stats.fish_largest_species"]);
-            (if favorites == 0 {
-                0.0
+                        30. + shared.div_ceil(2) as f32 * 34.
+                    }
             } else {
-                24.0 + favorites.div_ceil(2) as f32 * 66.0 + 3.0
-            }) + grid(personal)
+                let dev = count(&LEVEL_KEYS);
+                (if dev == 0 { 0. } else { 29. + dev as f32 * 48. })
+                    + (if model.profile.present() {
+                        criminal_profile::HEIGHT
+                    } else {
+                        0.
+                    })
+                    + counters
+            }
         }
+        _ => stat_groups::extent(&model, category),
     };
-    if model.rows.is_empty()
-        && !model.profile.present()
-        && model.development_comparison.is_empty()
-        && model.overview_progress.is_empty()
-        && model.finance_summary.is_empty()
-    {
-        extent = 40.0;
-    }
     let step = STAT_SCROLL_STEP * scale.max(0.01);
     ((extent * scale - content_h).max(0.0) / step).ceil() as usize
 }
@@ -2967,23 +2734,31 @@ fn statistics_page(
                 GOLD,
             );
         }
-        c.text(
-            stat_text(lang, candidate.key()),
-            x + 14.0 * s,
-            ny,
-            nav_w - 28.0 * s,
-            nav_row_h - 3.0 * s,
-            fitted_font_size(
-                stat_text(lang, candidate.key()),
-                nav_w - 30.0 * s,
-                12.5 * s,
-                8.0 * s,
+        let label = stat_text(lang, candidate.key());
+        let width = nav_w - 30. * s;
+        let height = nav_row_h - 3. * s;
+        let mut line = |text: &str, dy: f32, h: f32| {
+            c.text(
+                text,
+                x + 14. * s,
+                ny + dy,
+                width,
+                h,
+                fitted_font_size(text, width, 12.5 * s, 8. * s, 600),
                 600,
-            ),
-            600,
-            if selected { GOLD } else { GREY },
-            Align::Left,
-        );
+                if selected { GOLD } else { GREY },
+                Align::Left,
+            );
+        };
+        if crate::text::width(label, 11.5 * s, 600) > width && height >= 34. * s {
+            let (first, second) = wrap_two_lines(label, 12.5 * s, 600, width);
+            if let Some(second) = second {
+                line(&first, height / 2. - 17. * s, 17. * s);
+                line(&second, height / 2., 17. * s);
+                continue;
+            }
+        }
+        line(label, 0., height);
     }
 
     let owner_y = y + 3.0 * s;
@@ -3119,7 +2894,7 @@ fn section_title(c: &mut Canvas, lang: Lang, key: &str, x: f32, y: f32, w: f32, 
         y,
         w - 4.0 * s,
         19.0 * s,
-        13.5 * s,
+        fitted_font_size(stat_text(lang, key), w - 6. * s, 14. * s, 9. * s, 700),
         700,
         GOLD,
         Align::Left,
@@ -3128,7 +2903,9 @@ fn section_title(c: &mut Canvas, lang: Lang, key: &str, x: f32, y: f32, w: f32, 
 
 fn compact_stat_row(c: &mut Canvas, row: &StatisticsRowView, x: f32, y: f32, w: f32, s: f32) {
     c.rrect(x, y + 1.0 * s, w, 27.0 * s, 6.0 * s, CARD_TOP.a(0.72));
-    let label_w = w * 0.67;
+    let value_w =
+        (crate::text::width(&row.value, 13. * s, 650) + 12. * s).clamp(w * 0.15, w * 0.52);
+    let label_w = w - value_w;
     c.text(
         &row.label,
         x + 9.0 * s,
@@ -3151,100 +2928,6 @@ fn compact_stat_row(c: &mut Canvas, row: &StatisticsRowView, x: f32, y: f32, w: 
         GOLD,
         Align::Right,
     );
-}
-
-fn draw_grid_group(
-    c: &mut Canvas,
-    lang: Lang,
-    rows: &[StatisticsRowView],
-    title: &str,
-    keys: &[&str],
-    x: f32,
-    y: f32,
-    w: f32,
-    gap: f32,
-    s: f32,
-) -> f32 {
-    let count = rows.iter().filter(|row| row_matches(row, keys)).count();
-    if count == 0 {
-        return y;
-    }
-    section_title(c, lang, title, x, y, w, s);
-    let mut cursor_y = y + 22.0 * s;
-    let col_w = (w - gap) / 2.0;
-    let mut column = 0;
-    for (index, row) in rows.iter().filter(|row| row_matches(row, keys)).enumerate() {
-        let cx = x + column as f32 * (col_w + gap);
-        let width = if column == 0 && index + 1 == count {
-            w
-        } else {
-            col_w
-        };
-        compact_stat_row(c, row, cx, cursor_y, width, s);
-        column += 1;
-        if column == 2 {
-            column = 0;
-            cursor_y += 33.0 * s;
-        }
-    }
-    if column != 0 {
-        cursor_y += 33.0 * s;
-    }
-    cursor_y + 3.0 * s
-}
-
-fn draw_single_group(
-    c: &mut Canvas,
-    lang: Lang,
-    rows: &[StatisticsRowView],
-    title: &str,
-    keys: &[&str],
-    x: f32,
-    y: f32,
-    w: f32,
-    s: f32,
-) -> f32 {
-    if !rows.iter().any(|row| row_matches(row, keys)) {
-        return y;
-    }
-    section_title(c, lang, title, x, y, w, s);
-    let mut cursor_y = y + 22.0 * s;
-    for row in rows.iter().filter(|row| row_matches(row, keys)) {
-        compact_stat_row(c, row, x, cursor_y, w, s);
-        cursor_y += 30.0 * s;
-    }
-    cursor_y + 4.0 * s
-}
-
-fn draw_finance_column(
-    c: &mut Canvas,
-    lang: Lang,
-    rows: &[StatisticsRowView],
-    title: &str,
-    prefix: &str,
-    x: f32,
-    title_y: f32,
-    row_scroll: f32,
-    w: f32,
-    s: f32,
-) -> f32 {
-    let count = rows
-        .iter()
-        .filter(|row| row.key.starts_with(prefix))
-        .count();
-    if count == 0 {
-        return 0.0;
-    }
-    section_title(c, lang, title, x, title_y, w, s);
-    let mut cursor_y = title_y + 27.0 * s - row_scroll;
-    for row in rows.iter().filter(|row| row.key.starts_with(prefix)) {
-        // Keep the sticky heading clear of partial rows in the independently clamped columns.
-        if cursor_y >= title_y + 22.0 * s {
-            compact_stat_row(c, row, x, cursor_y, w, s);
-        }
-        cursor_y += 30.0 * s;
-    }
-    27.0 * s + count as f32 * 30.0 * s + 4.0 * s
 }
 
 fn draw_feature_card(
@@ -3451,7 +3134,7 @@ fn draw_development_comparison(
                 y + 28.0 * s,
                 w - 26.0 * s,
                 16.0 * s,
-                fitted_font_size(detail, w - 30.0 * s, 9.5 * s, 7.0 * s, 500),
+                fitted_font_size(detail, w - 30.0 * s, 12.5 * s, 8.0 * s, 500),
                 500,
                 DIM,
                 Align::Left,
@@ -3467,6 +3150,9 @@ fn draw_development_comparison(
             None,
         );
         y += 94.0 * s;
+    }
+    if model.development_comparison.is_empty() {
+        return y;
     }
     let panel_w = (w - gap) / 2.0;
     for (column, (owner_key, value_index)) in
@@ -3516,7 +3202,7 @@ fn draw_development_comparison(
                 row_y,
                 panel_w * 0.62,
                 17.0 * s,
-                fitted_font_size(&row.label, panel_w * 0.62, 10.0 * s, 7.6 * s, 500),
+                fitted_font_size(&row.label, panel_w * 0.62, 12.5 * s, 7.6 * s, 500),
                 500,
                 GREY,
                 Align::Left,
@@ -3559,28 +3245,30 @@ fn draw_finance_summary(
     w: f32,
     gap: f32,
     s: f32,
-) -> f32 {
-    let col_w = (w - gap) / 2.0;
+    viewport: &std::ops::Range<f32>,
+) {
+    let cols = 3;
     for (index, row) in rows.iter().enumerate() {
-        let column = index % 2;
-        let row_index = index / 2;
-        let col_w = if column == 0 && index + 1 == rows.len() {
-            w
-        } else {
-            col_w
-        };
+        let column = index % cols;
+        let row_index = index / cols;
+        let top = y + row_index as f32 * 67. * s;
+        // The rounded top padding can cross the viewport before either text line does.
+        if top + 5. * s < viewport.start || top + 59. * s > viewport.end {
+            continue;
+        }
+        let columns = (rows.len() - row_index * cols).min(cols);
+        let col_w = (w - gap * (columns - 1) as f32) / columns as f32;
         draw_feature_card(
             c,
             &row.label,
             &row.value,
             x + column as f32 * (col_w + gap),
-            y + row_index as f32 * 68.0 * s,
+            top,
             col_w,
-            60.0 * s,
+            59.0 * s,
             s,
         );
     }
-    y + rows.len().div_ceil(2) as f32 * 68.0 * s
 }
 
 fn wanted_row_value<'a>(rows: &'a [StatisticsRowView], key: &str, level: u16) -> Option<&'a str> {
@@ -3597,13 +3285,17 @@ fn draw_wanted_table(
     y: f32,
     w: f32,
     s: f32,
-) -> f32 {
-    let col_widths = [0.14, 0.27, 0.22, 0.37];
+    viewport: &std::ops::Range<f32>,
+) {
+    if y + 52. * s > viewport.end {
+        return;
+    }
+    let col_widths = [0.14, 0.29, 0.29, 0.28];
     let headers = [
         "stats.wanted.level",
-        "stats.wanted.times",
         "stats.wanted.escapes",
-        "stats.wanted.time_cumulative",
+        "stats.wanted.failures",
+        "stats.wanted.time",
     ];
     let mut cx = x;
     for (index, key) in headers.into_iter().enumerate() {
@@ -3614,7 +3306,7 @@ fn draw_wanted_table(
             y,
             cw - 6.0 * s,
             25.0 * s,
-            fitted_font_size(stat_text(lang, key), cw - 8.0 * s, 9.0 * s, 6.8 * s, 600),
+            fitted_font_size(stat_text(lang, key), cw - 8.0 * s, 12.5 * s, 8.0 * s, 600),
             600,
             GREY,
             if index == 0 {
@@ -3627,21 +3319,19 @@ fn draw_wanted_table(
     }
     let mut cy = y + 27.0 * s;
     for level in 1..=6u16 {
+        if cy + 25. * s > viewport.end {
+            break;
+        }
         c.rrect(x, cy, w, 25.0 * s, 5.0 * s, Rgba(0.10, 0.095, 0.12, 0.5));
+        let stars = format!("{level} ★");
         let values = [
-            format!("{level} ★"),
-            wanted_row_value(rows, "stats.wanted_reached_level", level)
-                .unwrap_or("—")
-                .to_string(),
-            wanted_row_value(rows, "stats.wanted_evaded_level", level)
-                .unwrap_or("—")
-                .to_string(),
-            wanted_row_value(rows, "stats.wanted_time_level", level)
-                .unwrap_or("—")
-                .to_string(),
+            &stars,
+            wanted_row_value(rows, "stats.wanted_evaded_level", level).unwrap_or("—"),
+            wanted_row_value(rows, "stats.wanted_failures_level", level).unwrap_or("—"),
+            wanted_row_value(rows, "stats.wanted_time_level", level).unwrap_or("—"),
         ];
         let mut cx = x;
-        for (index, value) in values.iter().enumerate() {
+        for (index, value) in values.into_iter().enumerate() {
             let cw = w * col_widths[index];
             c.text(
                 value,
@@ -3649,7 +3339,7 @@ fn draw_wanted_table(
                 cy,
                 cw - 6.0 * s,
                 25.0 * s,
-                fitted_font_size(value, cw - 8.0 * s, 9.5 * s, 7.0 * s, 500),
+                fitted_font_size(value, cw - 8.0 * s, 12.5 * s, 8.0 * s, 500),
                 500,
                 if value == "—" { DIM } else { GOLD },
                 if index == 0 {
@@ -3662,7 +3352,6 @@ fn draw_wanted_table(
         }
         cy += 28.0 * s;
     }
-    cy + 2.0 * s
 }
 
 fn draw_equipment_row(
@@ -3675,32 +3364,35 @@ fn draw_equipment_row(
     s: f32,
 ) {
     let acquired = row.value == stat_text(lang, "stats.yes");
-    c.rrect(x, y, w, 30.0 * s, 7.0 * s, CARD_TOP.a(0.72));
+    let status = stat_text(
+        lang,
+        if acquired {
+            "stats.equipment.acquired"
+        } else {
+            "stats.equipment.not_acquired"
+        },
+    );
+    c.rrect(x, y, w, 30. * s, 7. * s, CARD_TOP.a(0.72));
+    let label_w = w * 0.60 - 16. * s;
     c.text(
         &row.label,
-        x + 10.0 * s,
+        x + 10. * s,
         y,
-        w * 0.72,
-        30.0 * s,
-        fitted_font_size(&row.label, w * 0.7, 12.5 * s, 9.0 * s, 500),
+        label_w,
+        30. * s,
+        fitted_font_size(&row.label, label_w, 12.5 * s, 8. * s, 500),
         500,
         GREY,
         Align::Left,
     );
+    let status_w = w * 0.40 - 30. * s;
     c.text(
-        stat_text(
-            lang,
-            if acquired {
-                "stats.equipment.acquired"
-            } else {
-                "stats.equipment.not_acquired"
-            },
-        ),
-        x + w * 0.72,
+        status,
+        x + w * 0.60,
         y,
-        w * 0.28 - 30.0 * s,
-        30.0 * s,
-        12.0 * s,
+        status_w,
+        30. * s,
+        fitted_font_size(status, status_w - 2. * s, 12. * s, 8. * s, 600),
         600,
         if acquired { COMPLETE_GREEN } else { DIM },
         Align::Right,
@@ -3783,8 +3475,8 @@ fn statistics_content_page(
             let count = model.rows.len();
             let cols = 2;
             let card_w = (w - gap) / 2.0;
-            let pitch = 96.0 * s;
-            let card_h = 86.0 * s;
+            let pitch = 119.0 * s;
+            let card_h = 107.0 * s;
             let max_rows = count.div_ceil(cols);
             let cursor_y = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
             c.clip_rect(x, y, w, h);
@@ -3807,25 +3499,37 @@ fn statistics_content_page(
                     11.0 * s,
                     Paint::Linear(CARD_TOP, CARD_BOTTOM, cx, cy, cx + card_w, cy + card_h),
                 );
-                c.rrect_line(cx, cy, card_w, card_h, 11.0 * s, 0.85 * s, LINE.a(0.06));
+                c.rrect_line(
+                    cx,
+                    cy,
+                    card_w,
+                    card_h,
+                    11.0 * s,
+                    0.85 * s,
+                    if line == 0 {
+                        GOLD.a(0.35)
+                    } else {
+                        LINE.a(0.08)
+                    },
+                );
                 c.text(
                     &row.label,
-                    cx + 13.0 * s,
-                    cy + 8.0 * s,
-                    card_w - 26.0 * s,
+                    cx + 18.0 * s,
+                    cy + 16.0 * s,
+                    card_w - 36.0 * s,
                     20.0 * s,
-                    fitted_font_size(&row.label, card_w - 28.0 * s, 12.5 * s, 8.0 * s, 500),
+                    fitted_font_size(&row.label, card_w - 38.0 * s, 14.0 * s, 8.0 * s, 500),
                     500,
                     GREY,
                     Align::Left,
                 );
                 c.text(
                     &row.value,
-                    cx + 13.0 * s,
-                    cy + 37.0 * s,
-                    card_w - 26.0 * s,
-                    31.0 * s,
-                    fitted_font_size(&row.value, card_w - 28.0 * s, 22.0 * s, 12.5 * s, 700),
+                    cx + 18.0 * s,
+                    cy + 48.0 * s,
+                    card_w - 36.0 * s,
+                    37.0 * s,
+                    fitted_font_size(&row.value, card_w - 38.0 * s, 25.0 * s, 12.5 * s, 700),
                     700,
                     if model.stale { GOLD_DEEP } else { GOLD },
                     Align::Left,
@@ -3834,10 +3538,11 @@ fn statistics_content_page(
             let mut cursor_y = cursor_y + max_rows as f32 * pitch + 4.0 * s;
             if owner == crate::game_stats::Owner::General && !model.overview_progress.is_empty() {
                 section_title(c, lang, "stats.section.progress", x, cursor_y, w, s);
-                cursor_y += 23.0 * s;
+                cursor_y += 30.0 * s;
                 for row in &model.overview_progress {
-                    draw_progress_row(c, row, x + 3.0 * s, cursor_y, w - 6.0 * s, s);
-                    cursor_y += 36.0 * s;
+                    c.rrect(x, cursor_y, w, 47. * s, 8. * s, CARD_TOP.a(0.72));
+                    draw_progress_row(c, row, x + 12.0 * s, cursor_y + 8. * s, w - 24.0 * s, s);
+                    cursor_y += 53.0 * s;
                 }
             }
             c.clear_clip();
@@ -3848,26 +3553,36 @@ fn statistics_content_page(
             c.clip_rect(x, y, w, h);
             if owner == crate::game_stats::Owner::General {
                 cursor_y = draw_development_comparison(c, lang, model, x, cursor_y, w, gap, s);
-            } else {
-                let development_keys = [
-                    "stats.strength_level",
-                    "stats.cardio_level",
-                    "stats.focus_level",
-                    "stats.special_meter",
-                ];
-                let count = model
-                    .rows
+                let shared_rows = SHARED_KEYS
                     .iter()
-                    .filter(|row| row_matches(row, &development_keys))
-                    .count();
-                if count > 0 {
+                    .filter_map(|key| row_for(&model.rows, key));
+                let shared_count = shared_rows.clone().count();
+                if shared_count > 0 {
+                    cursor_y += 7.0 * s;
+                    section_title(c, lang, "stats.section.shared", x, cursor_y, w, s);
+                    cursor_y += 23.0 * s;
+                    for (index, row) in shared_rows.enumerate() {
+                        let col = index % 2;
+                        let line = index / 2;
+                        compact_stat_row(
+                            c,
+                            row,
+                            x + col as f32 * (half_w + gap),
+                            cursor_y + line as f32 * 34.0 * s,
+                            half_w,
+                            s,
+                        );
+                    }
+                    cursor_y += shared_count.div_ceil(2) as f32 * 34.0 * s;
+                }
+            } else {
+                let levels = LEVEL_KEYS
+                    .iter()
+                    .filter_map(|key| row_for(&model.rows, key));
+                if levels.clone().next().is_some() {
                     section_title(c, lang, "stats.section.development", x, cursor_y, w, s);
-                    cursor_y += 24.0 * s;
-                    for row in model
-                        .rows
-                        .iter()
-                        .filter(|row| row_matches(row, &development_keys))
-                    {
+                    cursor_y += 24. * s;
+                    for row in levels {
                         draw_level_row(c, row, x + 4.0 * s, cursor_y, w - 8.0 * s, s);
                         cursor_y += 48.0 * s;
                     }
@@ -3877,583 +3592,43 @@ fn statistics_content_page(
                     model.profile.draw(c, lang, x, cursor_y, w, s);
                     cursor_y += criminal_profile::HEIGHT * s;
                 }
-                let ability_keys = [
-                    "stats.overpowers_health",
-                    "stats.overpowers_stamina",
-                    "stats.overpowers_focus",
-                ];
-                let boost_keys = [
-                    "stats.buffs_health",
-                    "stats.buffs_stamina",
-                    "stats.buffs_focus",
-                ];
-                let ability_count = model
-                    .rows
-                    .iter()
-                    .filter(|row| row_matches(row, &ability_keys))
-                    .count();
-                let boost_count = model
-                    .rows
-                    .iter()
-                    .filter(|row| row_matches(row, &boost_keys))
-                    .count();
-                let row_h = 30.0 * s;
-                let panel_h = 24.0 * s + row_h * ability_count.max(boost_count) as f32 + 8.0 * s;
-                for (column, (title, keys)) in [
-                    ("stats.section.abilities", &ability_keys[..]),
-                    ("stats.section.boosts", &boost_keys[..]),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    if (column == 0 && ability_count == 0) || (column == 1 && boost_count == 0) {
-                        continue;
-                    }
-                    let px = x + column as f32 * (half_w + gap);
-                    section_title(c, lang, title, px, cursor_y, half_w, s);
-                    let mut py = cursor_y + 22.0 * s;
-                    for row in model.rows.iter().filter(|row| row_matches(row, keys)) {
-                        compact_stat_row(c, row, px, py, half_w, s);
-                        py += row_h;
-                    }
+            }
+            let mut max_count = 0;
+            for (column, (title, keys)) in [
+                ("stats.section.abilities", ABILITY_KEYS),
+                ("stats.section.boosts", BOOST_KEYS),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let rows = keys.iter().filter_map(|key| row_for(&model.rows, key));
+                let count = rows.clone().count();
+                if count == 0 {
+                    continue;
                 }
-                cursor_y += panel_h;
-            }
-            c.clear_clip();
-            virtual_bottom = cursor_y;
-        }
-        crate::game_stats::Category::Finances => {
-            let scroll_px = scroll_row as f32 * STAT_SCROLL_STEP * s;
-            let summary_h = model.finance_summary.len().div_ceil(2) as f32 * 68.0 * s;
-            let note_h = if model.finance_overlap_note.is_some() {
-                23.0 * s
-            } else {
-                0.0
-            };
-            let columns_y = y + summary_h + note_h;
-            let heading_y = (columns_y - scroll_px).max(y);
-            let row_scroll = (scroll_px - summary_h - note_h).max(0.0);
-            c.clip_rect(x, y, w, h);
-            draw_finance_summary(c, &model.finance_summary, x, y - scroll_px, w, gap, s);
-            if let Some(note) = model.finance_overlap_note.as_deref() {
-                c.text(
-                    note,
-                    x + 2.0 * s,
-                    y + summary_h - scroll_px,
-                    w - 4.0 * s,
-                    20.0 * s,
-                    fitted_font_size(note, w - 8.0 * s, 11.5 * s, 7.0 * s, 400),
-                    400,
-                    DIM,
-                    Align::Left,
-                );
-            }
-            let income_count = model
-                .rows
-                .iter()
-                .filter(|row| row.key.starts_with("stats.earned_"))
-                .count();
-            let expense_count = model
-                .rows
-                .iter()
-                .filter(|row| row.key.starts_with("stats.spent_"))
-                .count();
-            let body_height = (h - 27.0 * s).max(0.0);
-            let income_scroll =
-                row_scroll.min((income_count as f32 * 30.0 * s + 4.0 * s - body_height).max(0.0));
-            let expense_scroll =
-                row_scroll.min((expense_count as f32 * 30.0 * s + 4.0 * s - body_height).max(0.0));
-            let half_w = if income_count == 0 || expense_count == 0 {
-                w
-            } else {
-                half_w
-            };
-            let income_height = draw_finance_column(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.income",
-                "stats.earned_",
-                x,
-                heading_y,
-                income_scroll,
-                half_w,
-                s,
-            );
-            let expense_height = draw_finance_column(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.expenses",
-                "stats.spent_",
-                x + w - half_w,
-                heading_y,
-                expense_scroll,
-                half_w,
-                s,
-            );
-            let columns_height = income_height.max(expense_height);
-            c.clear_clip();
-            virtual_bottom = columns_y + columns_height;
-        }
-        crate::game_stats::Category::Combat => {
-            let mut cursor_y = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
-            c.clip_rect(x, y, w, h);
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.combat",
-                &[
-                    "stats.kills_total",
-                    "stats.deaths",
-                    "stats.shots_fired",
-                    "stats.headshots",
-                    "stats.kills_enemies",
-                    "stats.kills_law",
-                    "stats.kills_civilians",
-                    "stats.kills_animals",
-                    "stats.incapacitated_law",
-                    "stats.incapacitated_enemies",
-                    "stats.stealth_takedowns",
-                    "stats.kills_armed",
-                    "stats.kills_driveby",
-                    "stats.kills_runover",
-                    "stats.kills_vehicle_weapon",
-                    "stats.time_stealth",
-                    "stats.time_cover",
-                ],
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
-            cursor_y += 3.0 * s;
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.crime",
-                &[
-                    "stats.holdups",
-                    "stats.vaults_robbed",
-                    "stats.safe_robberies",
-                    "stats.vaults_unique",
-                    "stats.heat_areas",
-                    "stats.arrests",
-                ],
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
-            cursor_y += 3.0 * s;
-            let police_keys = [
-                "stats.wanted_reached_any",
-                "stats.wanted_evaded_any",
-                "stats.wanted_time_any",
-            ];
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.police",
-                &police_keys,
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
-            let wanted_rows = model.rows.iter().any(|row| {
-                matches!(
-                    row.key,
-                    "stats.wanted_reached_level"
-                        | "stats.wanted_evaded_level"
-                        | "stats.wanted_time_level"
-                )
-            });
-            if wanted_rows {
-                c.text(
-                    stat_text(lang, "stats.wanted.time_note"),
-                    x + 2.0 * s,
-                    cursor_y,
-                    w - 4.0 * s,
-                    18.0 * s,
-                    fitted_font_size(
-                        stat_text(lang, "stats.wanted.time_note"),
-                        w - 8.0 * s,
-                        8.5 * s,
-                        7.0 * s,
-                        400,
-                    ),
-                    400,
-                    DIM,
-                    Align::Left,
-                );
-                cursor_y += 20.0 * s;
-                cursor_y = draw_wanted_table(c, lang, &model.rows, x, cursor_y, w, s);
-            }
-            c.clear_clip();
-            virtual_bottom = cursor_y;
-        }
-        crate::game_stats::Category::Travel => {
-            let mut cursor_y = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
-            c.clip_rect(x, y, w, h);
-            let overlap_note = stat_text(lang, "stats.travel.overlap_note");
-            c.text(
-                overlap_note,
-                x + 2.0 * s,
-                cursor_y,
-                w - 4.0 * s,
-                17.0 * s,
-                fitted_font_size(overlap_note, w - 8.0 * s, 11.5 * s, 7.0 * s, 400),
-                400,
-                DIM,
-                Align::Left,
-            );
-            cursor_y += 19.0 * s;
-            let distances = [
-                "stats.distance_total",
-                "stats.distance_vehicles",
-                "stats.distance_foot",
-                "stats.distance_walking",
-                "stats.distance_running",
-                "stats.distance_land",
-                "stats.distance_air",
-                "stats.distance_water",
-                "stats.distance_swimming",
-                "stats.distance_underwater",
-            ];
-            let times = [
-                "stats.time_on_foot",
-                "stats.time_in_vehicles",
-                "stats.time_walking",
-                "stats.time_jogging",
-                "stats.time_running",
-                "stats.time_sprinting",
-                "stats.time_swimming",
-                "stats.time_underwater",
-                "stats.time_aircraft",
-                "stats.time_watercraft",
-                "stats.time_parachute",
-            ];
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.distance",
-                &distances,
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.travel_time",
-                &times,
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.vehicles",
-                &[
-                    "stats.stolen_vehicles",
-                    "stats.stolen_by_slimjim",
-                    "stats.stolen_by_window",
-                ],
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
-            c.clear_clip();
-            virtual_bottom = cursor_y;
-        }
-        crate::game_stats::Category::Activities => {
-            let mut cursor_y = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
-            c.clip_rect(x, y, w, h);
-            let left_x = x;
-            let right_x = x + half_w + gap;
-            let sport = [
-                "stats.workouts",
-                "stats.races_won",
-                "stats.race_medals",
-                "stats.shooting_medals",
-                "stats.pool_opponents",
-                "stats.minigolf",
-                "stats.video_games",
-            ];
-            let stunts = [
-                "stats.challenges",
-                "stats.stunts",
-                "stats.stunt_jumps",
-                "stats.under_bridges",
-                "stats.knife_flights",
-                "stats.base_jumps",
-                "stats.drone_routes",
-            ];
-            let fishing = ["stats.fish_caught", "stats.fish_species", "stats.fish_lost"];
-            let lifestyle = [
-                "stats.meditations",
-                "stats.cigarettes",
-                "stats.drinks_consumed",
-                "stats.food_consumed",
-                "stats.dancing",
-            ];
-            let left_y = draw_single_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.sport",
-                &sport,
-                left_x,
-                cursor_y,
-                half_w,
-                s,
-            );
-            let right_y = draw_single_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.stunts",
-                &stunts,
-                right_x,
-                cursor_y,
-                half_w,
-                s,
-            );
-            let left_y = draw_single_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.fishing",
-                &fishing,
-                left_x,
-                left_y + 3.0 * s,
-                half_w,
-                s,
-            );
-            let right_y = draw_single_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.lifestyle",
-                &lifestyle,
-                right_x,
-                right_y + 3.0 * s,
-                half_w,
-                s,
-            );
-            cursor_y = left_y.max(right_y);
-            c.clear_clip();
-            virtual_bottom = cursor_y;
-        }
-        crate::game_stats::Category::Collections => {
-            let mut cursor_y = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
-            c.clip_rect(x, y, w, h);
-            let map_rows = [
-                "stats.map_regions_revealed",
-                "stats.map_named_regions_visited",
-            ];
-            let mut column = 0;
-            for key in map_rows {
-                if let Some(row) = row_for(&model.rows, key) {
-                    let cx = x + column as f32 * (half_w + gap);
-                    c.rrect(
-                        cx,
-                        cursor_y,
-                        half_w,
-                        66.0 * s,
-                        10.0 * s,
-                        Paint::Linear(
-                            CARD_DONE_TOP,
-                            CARD_BOTTOM,
-                            cx,
-                            cursor_y,
-                            cx + half_w,
-                            cursor_y + 66.0 * s,
-                        ),
-                    );
-                    c.rrect_line(
-                        cx,
-                        cursor_y,
-                        half_w,
-                        66.0 * s,
-                        10.0 * s,
-                        0.9 * s,
-                        GOLD.a(0.28),
-                    );
-                    c.text(
-                        &row.label,
-                        cx + 11.0 * s,
-                        cursor_y + 6.0 * s,
-                        half_w - 22.0 * s,
-                        18.0 * s,
-                        fitted_font_size(&row.label, half_w - 24.0 * s, 10.0 * s, 7.6 * s, 500),
-                        500,
-                        GREY,
-                        Align::Left,
-                    );
-                    c.text(
-                        &row.value,
-                        cx + 11.0 * s,
-                        cursor_y + 26.0 * s,
-                        half_w - 22.0 * s,
-                        18.0 * s,
-                        11.0 * s,
-                        650,
-                        GOLD,
-                        Align::Right,
-                    );
-                    draw_level_bar(
-                        c,
-                        cx + 11.0 * s,
-                        cursor_y + 51.0 * s,
-                        half_w - 22.0 * s,
-                        row.bar.unwrap_or(0.0),
-                        s,
-                        None,
-                    );
-                    column += 1;
+                max_count = max_count.max(count);
+                let px = x + column as f32 * (half_w + gap);
+                section_title(c, lang, title, px, cursor_y, half_w, s);
+                for (i, row) in rows.enumerate() {
+                    compact_stat_row(c, row, px, cursor_y + (22. + i as f32 * 30.) * s, half_w, s);
                 }
             }
-            if column > 0 {
-                cursor_y += 78.0 * s;
-            }
-            let exploration = [
-                "stats.discoverables",
-                "stats.animals_photographed",
-                "stats.vehicles_studied",
-                "stats.weapons_studied",
-                "stats.animals_studied",
-            ];
-            let collections = [
-                "stats.collectibles",
-                "stats.collectible_cards",
-                "stats.collectible_sets",
-                "stats.hoops_found",
-            ];
-            let has_left = model.rows.iter().any(|row| row_matches(row, &exploration));
-            let has_right = model.rows.iter().any(|row| row_matches(row, &collections));
-            let group_w = if has_left && has_right { half_w } else { w };
-            let left_y = draw_single_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.exploration",
-                &exploration,
-                x,
-                cursor_y,
-                group_w,
-                s,
-            );
-            let right_y = draw_single_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.collections",
-                &collections,
-                x + w - group_w,
-                cursor_y,
-                group_w,
-                s,
-            );
-            cursor_y = left_y.max(right_y) + 3.0 * s;
-            let equipment = [
-                "stats.binoculars",
-                "stats.flashlight",
-                "stats.headphones",
-                "stats.masks",
-                "stats.metal_detector",
-            ];
-            let equipment_count = model
-                .rows
-                .iter()
-                .filter(|row| row_matches(row, &equipment))
-                .count();
-            if equipment_count > 0 {
-                section_title(c, lang, "stats.section.equipment", x, cursor_y, w, s);
-                cursor_y += 23.0 * s;
-                for row in model.rows.iter().filter(|row| row_matches(row, &equipment)) {
-                    draw_equipment_row(c, lang, row, x, cursor_y, w, s);
-                    cursor_y += 34.0 * s;
-                }
+            if max_count > 0 {
+                cursor_y += (32. + max_count as f32 * 30.) * s;
             }
             c.clear_clip();
             virtual_bottom = cursor_y;
         }
-        crate::game_stats::Category::Records => {
-            let mut cursor_y = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
+        _ => {
+            let top = y - scroll_row as f32 * STAT_SCROLL_STEP * s;
             c.clip_rect(x, y, w, h);
-            let favorites = [
-                "stats.favorite_weapon",
-                "stats.favorite_vehicle",
-                "stats.favorite_land_vehicle",
-                "stats.favorite_watercraft",
-                "stats.favorite_aircraft",
-            ];
-            let favorite_count = model
-                .rows
-                .iter()
-                .filter(|row| row_matches(row, &favorites))
-                .count();
-            if favorite_count > 0 {
-                section_title(c, lang, "stats.section.favorites", x, cursor_y, w, s);
-                cursor_y += 24.0 * s;
-                for (index, row) in model
-                    .rows
-                    .iter()
-                    .filter(|row| row_matches(row, &favorites))
-                    .enumerate()
-                {
-                    let col = index % 2;
-                    let line = index / 2;
-                    let cx = x + col as f32 * (half_w + gap);
-                    let cy = cursor_y + line as f32 * 66.0 * s;
-                    let width = if col == 0 && index + 1 == favorite_count {
-                        w
-                    } else {
-                        half_w
-                    };
-                    draw_feature_card(c, &row.label, &row.value, cx, cy, width, 58.0 * s, s);
-                }
-                cursor_y += favorite_count.div_ceil(2) as f32 * 66.0 * s + 3.0 * s;
-            }
-            cursor_y = draw_grid_group(
-                c,
-                lang,
-                &model.rows,
-                "stats.section.personal_records",
-                &["stats.fish_largest_species"],
-                x,
-                cursor_y,
-                w,
-                gap,
-                s,
-            );
+            virtual_bottom = top
+                + stat_groups::layout(model, category, Some(c), lang, x, top, w, gap, s, y..y + h)
+                    * s;
             c.clear_clip();
-            virtual_bottom = cursor_y;
         }
     }
-    let scroll_offset = if category == crate::game_stats::Category::Finances {
-        0.0
-    } else {
-        scroll_row as f32 * STAT_SCROLL_STEP * s
-    };
+    let scroll_offset = scroll_row as f32 * STAT_SCROLL_STEP * s;
     let content_h = (virtual_bottom + scroll_offset - y).max(0.0);
     let max_scroll = ((content_h - h).max(0.0) / (STAT_SCROLL_STEP * s)).ceil() as usize;
     // The input handler clamps the next scroll movement to this layout's maximum.
@@ -5447,11 +4622,11 @@ fn list_impl<'a>(
             if !statistics.is_some_and(|model| model.global_only) {
                 hints.push((
                     if !st.pad {
-                        "Space"
+                        "Home / End / Space"
                     } else if st.pad_ps {
-                        "Triangle"
+                        "Square / Triangle"
                     } else {
-                        "Y"
+                        "X / Y"
                     },
                     stat_text(lang, "stats.nav.character"),
                 ));
@@ -6843,7 +6018,7 @@ mod tests {
         }
         assert!(crate::project::MIT_LICENSE.contains("Permission is hereby granted"));
         assert!(crate::project::THIRD_PARTY_NOTICES.contains("serde_json 1.0.157"));
-        assert_eq!(crate::project::VERSION, "v3.0.0");
+        assert_eq!(crate::project::VERSION, "v3.1.0");
         assert_eq!(crate::project::UPSTREAM_VERSION, "2.1.0");
         assert_eq!(
             crate::project::PROJECT_GITHUB_URL,
@@ -7523,7 +6698,6 @@ fn finance_classification_and_overlap_warning_apply_to_each_owner() {
     for owner in owners {
         for (key, exact) in [
             ("stats.total_earned", "500000"),
-            ("stats.earned_buckme", "200000"),
             ("stats.earned_tasks", "140000"),
             ("stats.savings_deposits", "98000"),
             ("stats.earned_marked_bills", "41050"),
@@ -7752,6 +6926,73 @@ fn general_development_compares_character_values_without_aggregating_them() {
 }
 
 #[test]
+fn shared_partner_activity_is_projected_into_general_development() {
+    use crate::game_stats::{Category, Owner, Snapshot, Unit, Value};
+    let values = [
+        (
+            "stats.partner_play_time",
+            Owner::WithPartnerFreeroam,
+            "46803459",
+            Unit::Milliseconds,
+        ),
+        (
+            "stats.partner_handholding",
+            Owner::General,
+            "640557",
+            Unit::Milliseconds,
+        ),
+        (
+            "stats.partner_robberies",
+            Owner::WithPartner,
+            "13",
+            Unit::Count,
+        ),
+        (
+            "stats.partner_gang_operations",
+            Owner::WithPartner,
+            "7",
+            Unit::Count,
+        ),
+    ]
+    .map(|(key, owner, exact, unit)| Value {
+        key,
+        category: Category::Activities,
+        owner,
+        value_type: "int64",
+        exact: exact.into(),
+        unit,
+        item_index: None,
+    });
+    let snapshot = Snapshot {
+        slot: "SARC0001".into(),
+        title: "Reference".into(),
+        source: "LARP".into(),
+        saved_at_unix: 1,
+        story_progress_percent: 0.0,
+        overall_completion_percent: None,
+        stale: false,
+        generation: 1,
+        active_slot_confirmed: false,
+        values: values.into(),
+        completion_counters: Vec::new(),
+    };
+    let model = statistics_model(
+        Lang::En,
+        Some(&snapshot),
+        Owner::General,
+        Category::Development,
+    );
+    for key in [
+        "stats.partner_play_time",
+        "stats.partner_handholding",
+        "stats.partner_robberies",
+        "stats.partner_gang_operations",
+    ] {
+        assert!(model.rows.iter().any(|row| row.key == key));
+    }
+}
+
+#[test]
 fn overview_keeps_general_distance_distinct_from_character_vehicle_distance() {
     use crate::game_stats::{Category, Owner, Snapshot, Unit, Value};
     let value = |key, category, owner, exact: &str, unit| Value {
@@ -7901,6 +7142,23 @@ fn statistics_projection_is_valid_for_all_language_category_owner_combinations()
             item_index: None,
         });
     }
+    for level in 1..=6 {
+        for (key, unit) in [
+            ("stats.wanted_evaded_level", Unit::Count),
+            ("stats.wanted_failures_level", Unit::Count),
+            ("stats.wanted_time_level", Unit::Milliseconds),
+        ] {
+            values.push(Value {
+                key,
+                category: Category::Combat,
+                owner: Owner::General,
+                value_type: "preview",
+                exact: "123".into(),
+                unit,
+                item_index: Some(level),
+            });
+        }
+    }
     let snapshot = Snapshot {
         slot: "demo".into(),
         title: "Preview".into(),
@@ -7914,41 +7172,45 @@ fn statistics_projection_is_valid_for_all_language_category_owner_combinations()
         values,
         completion_counters: Vec::new(),
     };
-    for scale in [1.0, 1.333] {
-        let max = statistics_scroll_max(
-            Some(&snapshot),
-            Owner::General,
-            Category::Finances,
-            728.0 * scale,
-            scale,
-        );
-        assert!(max > 0);
-        let mut canvas = Canvas::new((1090.0 * scale) as usize, (728.0 * scale) as usize);
-        let model = statistics_model(
-            Lang::Pl,
-            Some(&snapshot),
-            Owner::General,
-            Category::Finances,
-        );
-        let layout = statistics_page(
-            &mut canvas,
-            Lang::Pl,
-            &model,
-            Owner::General,
-            Category::Finances,
-            max,
-            0.0,
-            0.0,
-            1090.0 * scale,
-            728.0 * scale,
-            scale,
-        );
-        assert_eq!(max, layout.max_scroll);
+    // Exercise every last page at production height and a constrained viewport.
+    for (scale, height) in [(1.0, 728.), (1.333, 728.), (1.777, 420.)] {
+        let h = height * scale;
+        let w = 1090. * scale;
+        let mut canvas = Canvas::new(w as usize, h as usize);
+        for category in Category::ALL {
+            for owner in Owner::ALL {
+                let max = statistics_scroll_max(Some(&snapshot), owner, category, h, scale);
+                if owner == Owner::General
+                    && matches!(
+                        category,
+                        Category::Combat | Category::Finances | Category::Travel
+                    )
+                {
+                    assert!(max > 0);
+                }
+                let model = statistics_model(Lang::Pl, Some(&snapshot), owner, category);
+                let layout = statistics_page(
+                    &mut canvas,
+                    Lang::Pl,
+                    &model,
+                    owner,
+                    category,
+                    max,
+                    0.,
+                    0.,
+                    w,
+                    h,
+                    scale,
+                );
+                assert_eq!(max, layout.max_scroll, "{category:?} {owner:?} {scale}");
+            }
+        }
     }
     for lang in i18n::ALL {
         for category in Category::ALL {
             for owner in Owner::ALL {
                 let model = statistics_model(lang, Some(&snapshot), owner, category);
+                stat_groups::check_groups(lang, category, &model.rows);
                 assert!(!model.category.is_empty(), "{}:{category:?}", lang.tag());
                 assert!(!model.source.is_empty(), "{}:{category:?}", lang.tag());
                 assert!(model

@@ -21,7 +21,7 @@ stats.category_owner_hint	Kategori · Karakter
 stats.challenges	Tamamlanan zorluklar
 stats.cigarettes	Kullanılan sigaralar
 stats.collectible_cards	Koleksiyonluk kartlar
-stats.collectible_sets	Koleksiyonluk setler
+stats.collectible_sets	Tamamlanan koleksiyon setleri
 stats.collectibles	Koleksiyon parçaları bulundu
 stats.criminal_profile_level	Suç profili eşik seviyesi
 stats.criminal_profile_score	Suç profili puanı
@@ -41,7 +41,6 @@ stats.distance_water	Suyun kat ettiği mesafe
 stats.drinks_consumed	Tüketilen içecekler
 stats.drone_routes	Drone rotaları tamamlandı
 stats.duration_format	{d}g {h}sa {m}dk {s}sn
-stats.earned_buckme	Buck Me
 stats.earned_pickups	Toplanan nakit
 stats.earned_robberies	Soygunlar
 stats.earned_safe	Kasalar
@@ -65,13 +64,15 @@ stats.heat_areas	Isı alanları temizlendi
 stats.holdups	Engellemeler tamamlandı
 stats.hoop_location	Basketbol potası {n}
 stats.incapacitated_enemies	Düşmanlar aciz durumda
-stats.incapacitated_law	Hukuk memurları iş göremez
+stats.incapacitated_law	Etkisiz hâle getirilen polisler
+stats.incapacitated_law_total	Etkisiz hâle getirilen tüm kolluk görevlileri
 stats.kills_animals	Öldürülen hayvanlar
 stats.kills_armed	Silahlı cinayetler
 stats.kills_civilians	Siviller öldürüldü
 stats.kills_driveby	Arabayla ölümler
 stats.kills_enemies	Düşmanlar öldürüldü
-stats.kills_law	Hukuk görevlileri öldürüldü
+stats.kills_law	Öldürülen polisler
+stats.kills_law_total	Öldürülen tüm kolluk görevlileri
 stats.kills_runover	İnsanlar koşuyor
 stats.kills_total	Toplam öldürme
 stats.kills_vehicle_weapon	Araç silahı öldürür
@@ -79,15 +80,15 @@ stats.knife_flights	Bıçak uçuşları tamamlandı
 stats.map_named_regions_visited	Ziyaret edilen adlı bölgeler
 stats.map_regions_revealed	Keşfedilen harita bölgeleri
 stats.masks	Maskeler
-stats.meditations	Benzersiz meditasyonlar tamamlandı
+stats.meditations	Tamamlanan meditasyon noktaları
 stats.metal_detector	Metal dedektörü
 stats.minigolf	Minigolf sahaları tamamlandı
 stats.no	Hayır
 stats.no_save	Okunabilir kayıt bulunamadı
 stats.no_values	Bu bölümde istatistik yok
-stats.overpowers_focus	Kullanılan odak yetenekleri
-stats.overpowers_health	Sağlığın üstesinden gelir
-stats.overpowers_stamina	Dayanıklılık çok güçlüdür
+stats.overpowers_focus	Odak artışları
+stats.overpowers_health	Sağlık artışları
+stats.overpowers_stamina	Dayanıklılık artışları
 stats.owner.general	Genel
 stats.owner.jason	Jason
 stats.owner.lucia	Lucia
@@ -145,15 +146,14 @@ stats.unit.distance	m
 stats.vaults_robbed	Soyulan banka kasaları
 stats.vaults_unique	Benzersiz kasalar soyuldu
 stats.vehicles_studied	İncelenen araçlar
-stats.video_games	Arcade oyun türleri başladı
-stats.wanted_evaded_any	Aranan seviyeler kaçtı
+stats.wanted_evaded_any	Kaybedilen aranma yıldızları
 stats.wanted_evaded_level	Aranma seviyesi {n} atlatıldı
-stats.wanted_reached_any	İstenilen seviyeye ulaşıldı
+stats.wanted_reached_any	Aranma sayısı
 stats.wanted_reached_level	Aranma seviyesi {n} ulaşıldı
 stats.wanted_time_any	İstenilen süre harcandı
 stats.wanted_time_level	Aranma seviyesi {n} süresi
 stats.weapons_studied	İncelenen silahlar
-stats.workouts	Tamamlanan antrenmanlar
+stats.workouts	Tamamlanan spor salonu egzersizleri
 stats.yes	Evet
 stats.source_game_save	oyun kaydı
 stats.source_larp	LARP kaydı
@@ -175,12 +175,12 @@ stats.progress.story	Bu kayıttaki hikâye ilerlemesi
 stats.progress.map_regions	Keşfedilen harita bölgeleri
 stats.finance.bank_both	Karakterlerin toplam banka bakiyesi
 stats.finance.cash_both	Karakterlerin toplam nakdi
-stats.finance.categories_may_overlap	Gelir kategorileri çakışabilir; değerleri toplamayın.
+stats.finance.categories_may_overlap	Gelir ve gider kategorileri çakışabilir veya eksik olabilir; bunları toplam olarak değerlendirmeyin.
 stats.section.progress	Oyun İlerlemesi
 stats.section.development	Karakter Gelişimi
 stats.section.criminal_profile	Suç Profili
-stats.section.abilities	Yetenek Kullanımları
-stats.section.boosts	Güçlendirme Kullanımları
+stats.section.abilities	Özellik Artışları
+stats.section.boosts	Kullanılan Güçlendirmeler
 stats.section.income	Gelir Kaynakları
 stats.section.expenses	Harcamalar
 stats.section.combat	Çatışma
@@ -191,7 +191,7 @@ stats.section.travel_time	Seyahat Süresi
 stats.section.vehicles	Araçlar
 stats.section.sport	Spor ve Mini Oyunlar
 stats.section.stunts	Gösteriler ve Mücadeleler
-stats.section.fishing	Balıkçılık
+stats.section.fishing	Balıkçılık ve avcılık
 stats.section.lifestyle	Yaşam Tarzı
 stats.section.exploration	Dünya Keşfi
 stats.section.collections	Koleksiyonlar
@@ -212,7 +212,7 @@ stats.earned_drug_sales	Uyuşturucu satışları
 stats.earned_collectible_sales	Koleksiyon satışları
 stats.earned_interest	Birikim faizi
 stats.earned_looting	Yağmalama
-stats.savings_deposits	Birikim hesabına yatırılanlar
+stats.savings_deposits	BuckMe aile birikim hesabına yatırılanlar
 stats.investments_made	Yapılan yatırımlar
 stats.earned_marked_bills	İşaretli banknotların elden çıkarılması
 stats.spent_tips	Bahşişler
@@ -251,3 +251,129 @@ stats.profile.hardened	Sertleşmiş
 stats.profile.violent	Şiddet yanlısı
 stats.profile.psycho	Psikopat
 stats.profile.irredeemable	Islah olmaz
+stats.crimes_reported	Bildirilen suçlar
+stats.deaths_combat	Çatışmada ölümler
+stats.deaths_drowning	Boğulma sonucu ölümler
+stats.deaths_explosions	Patlama sonucu ölümler
+stats.deaths_falls	Düşme sonucu ölümler
+stats.deaths_fire	Yangın sonucu ölümler
+stats.deaths_traffic	Trafik kaynaklı ölümler
+stats.favorite_alcoholic_drink	Favori alkollü içecek
+stats.favorite_bar	En çok ziyaret edilen bar
+stats.favorite_clothing_shop	Favori giyim mağazası
+stats.favorite_drink	Favori içecek
+stats.favorite_exercise	Favori egzersiz
+stats.favorite_food	Favori yiyecek
+stats.favorite_gunshop	Favori silah mağazası
+stats.favorite_hairshop	Favori kuaför
+stats.favorite_modshop	Favori araç atölyesi
+stats.favorite_takeaway	Favori paket servis
+stats.favorite_tattooshop	Favori dövmeci
+stats.gym_memberships	Satın alınan spor salonu üyelikleri
+stats.incapacitated_civilians	Etkisiz hale getirilen siviller
+stats.incapacitated_military	Etkisiz hale getirilen askerler
+stats.incapacitated_noose	Etkisiz hale getirilen NOOSE ajanları
+stats.kills_military	Öldürülen askerler
+stats.kills_noose	Öldürülen NOOSE ajanları
+stats.partner_gang_operations	Birlikte basılan çete operasyonları
+stats.partner_handholding	El ele tutuşma süresi
+stats.partner_play_time	Birlikte oynama süresi
+stats.partner_robberies	Birlikte yapılan soygunlar
+stats.recognition_appearance	Görünüş tanınması temizlendi
+stats.recognition_cleared	Bilinmeyen kimlik durumu geri yüklendi
+stats.recognition_clothing	Kıyafet tanınması temizlendi
+stats.recognition_partner	Partner tanınması temizlendi
+stats.recognition_vehicle	Araç tanınması temizlendi
+stats.solo_meditations	Tek başına meditasyonlar
+stats.standout_vehicles	Bulunan dikkat çekici araçlar
+stats.weapon_variants	Bulunan benzersiz silah varyantları
+stats.wanted_escapes_cops	Polisten kaçış
+stats.wanted_failures_level	{n}. seviye başarısızlıkları
+stats.wanted_longest_duration	En uzun aranma süresi
+stats.wanted_stars_gained	Kazanılan toplam aranma yıldızı
+stats.favorite_robbery	Favori soygun yeri
+stats.cash_registers_robbed	Soyulan yazar kasalar
+stats.cctv_destroyed	İmha edilen güvenlik kameraları
+stats.clean_robberies	Sessiz soygunlar
+stats.garages_owned	Sahip olunan garajlar
+stats.lockboxes_robbed	Soyulan emanet kasaları
+stats.lost_arrests	Tutuklanınca kaybedilen para
+stats.lost_buckme	Kaybedilen BuckMe bakiyesi
+stats.lost_deaths	Ölünce kaybedilen para
+stats.lost_pocket_cash	Kaybedilen nakit
+stats.lost_stash_bag	Çantada kaybedilen para
+stats.public_transport_rides	Toplu taşıma yolculukları
+stats.recovered_stash_bag	Çantadan geri alınan para
+stats.rydeme_rides	RydeMe yolculukları
+stats.lost_character_stash_bag	Karakter çantasında kaybedilen para
+stats.stolen_atvs	Çalınan ATV'ler
+stats.stolen_bicycles	Çalınan bisikletler
+stats.stolen_by_duplicate_key	Kopya anahtarla çalınan araçlar
+stats.stolen_cars	Çalınan arabalar
+stats.stolen_cop_vehicles	Çalınan polis araçları
+stats.stolen_helicopters	Çalınan helikopterler
+stats.stolen_motorcycles	Çalınan motosikletler
+stats.stolen_planes	Çalınan uçaklar
+stats.stolen_watercraft	Çalınan deniz araçları
+stats.taxi_rides	Taksi yolculukları
+stats.vehicles_destroyed_air	İmha edilen hava araçları
+stats.vehicles_destroyed_land	İmha edilen kara araçları
+stats.vehicles_destroyed_water	İmha edilen deniz araçları
+stats.vehicles_hotwired	Düz kontak yapılan araçlar
+stats.vehicles_impounded	Bağlanan araçlar
+stats.vehicles_owned_destroyed	Sahip olunan imha edilmiş araçlar
+stats.vehicles_recharged	Şarj edilen araçlar
+stats.vehicles_refueled	Yakıt alınan araçlar
+stats.vehicles_registered	Tescil edilen araçlar
+stats.vehicles_rented	Kiralık araçlar
+stats.vehicles_repaired_after_destroyed	Onarılan imha edilmiş araçlar
+stats.vehicles_resprayed	Yeniden boyanan araçlar
+stats.section.losses	Kaybedilen para
+stats.section.recovered	Geri alınan para
+stats.wanted.time	Süre
+stats.wanted.failures	Başarısızlıklar
+stats.section.losses	Kaybedilen para
+stats.section.recovered	Geri alınan para
+stats.wanted.time	Süre
+stats.wanted.failures	Başarısız kaçışlar
+stats.zombix_used	Kullanılan Zombix
+stats.adrenaline_used	Alınan adrenalin
+stats.cigars	İçilen purolar
+stats.weed	İçilen ot
+stats.vapes	Kullanılan elektronik sigaralar
+stats.armor_equipped	Giyilen zırhlar
+stats.alcohol_consumed	İçilen alkollü içecekler
+stats.wanted_longest_six_star	6 yıldızlı en uzun aranma süresi
+stats.wanted_evaded_k9	Atlatılan K9 birimleri
+stats.wanted_evaded_land	Kara araçlarıyla kaçışlar
+stats.wanted_evaded_water	Deniz araçlarıyla kaçışlar
+stats.wanted_evaded_air	Hava araçlarıyla kaçışlar
+stats.wanted_evaded_foot	Yaya kaçışlar
+stats.time_heat_areas	Tehlike bölgelerinde geçirilen süre
+stats.animals_sold	Bret’e satılan hayvanlar
+stats.hunting_species_sold	Bret’e satılan türler
+stats.hunting_earnings	Hayvan satışından kazanç
+stats.distance_parachute	Paraşütle alınan mesafe
+stats.highest_fall_survived	Atlatılan en yüksek düşüş
+stats.deaths_while_wanted	Aranırken ölümler
+stats.incapacitated_armed	Silahla etkisiz hâle getirmeler
+stats.section.shared	Birlikte
+stats.section.kills	Öldürmeler
+stats.section.incapacitations	Etkisiz hâle getirmeler
+stats.section.recognition	Tanınma
+stats.section.deaths	Ölümler
+stats.section.thefts	Araç hırsızlığı
+stats.section.transport	Ulaşım
+stats.section.service	Garajlar ve bakım
+stats.section.damage	İmha edilen araçlar
+stats.section.consumables	Tüketim malzemeleri
+stats.section.places	Favori yerler
+stats.finance.group_sales	Gelir Kaynakları · Satışlar
+stats.finance.group_crime	Suç gelirleri
+stats.finance.group_other	Diğer gelirler
+stats.finance.group_vehicles	Harcamalar · Araçlar
+stats.finance.group_equipment	Harcamalar · Ekipman
+stats.finance.group_appearance	Harcamalar · Görünüm
+stats.finance.group_services	Harcamalar · Hizmetler
+stats.finance.group_shops	Harcamalar · Mağazalar
+stats.finance.group_misc	Harcamalar · Diğer

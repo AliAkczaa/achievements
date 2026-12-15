@@ -21,7 +21,7 @@ stats.category_owner_hint	Категорія · Персонаж
 stats.challenges	Завдання виконано
 stats.cigarettes	Сигарети вживані
 stats.collectible_cards	Колекційні картки
-stats.collectible_sets	Колекційні набори
+stats.collectible_sets	Зібрані колекційні набори
 stats.collectibles	Колекціонування знайдено
 stats.criminal_profile_level	Пороговий рівень кримінального профілю
 stats.criminal_profile_score	Бали кримінального профілю
@@ -41,7 +41,6 @@ stats.distance_water	Відстань, пройдена водою
 stats.drinks_consumed	Спожиті напої
 stats.drone_routes	Безпілотні маршрути завершено
 stats.duration_format	{d}д {h}г {m}хв {s}с
-stats.earned_buckme	Buck Me
 stats.earned_pickups	Зібрані гроші
 stats.earned_robberies	Пограбування
 stats.earned_safe	Сейфи
@@ -65,13 +64,15 @@ stats.heat_areas	Зони тепла очищені
 stats.holdups	Блокування завершено
 stats.hoop_location	Баскетбольне кільце {n}
 stats.incapacitated_enemies	Вороги недієздатні
-stats.incapacitated_law	Правоохоронці визнані недієздатними
+stats.incapacitated_law	Знешкоджено поліцейських
+stats.incapacitated_law_total	Знешкоджено правоохоронців загалом
 stats.kills_animals	Тварини вбиті
 stats.kills_armed	Збройні вбивства
 stats.kills_civilians	Загинули мирні жителі
 stats.kills_driveby	Проїзд вбиває
 stats.kills_enemies	Вороги вбиті
-stats.kills_law	Загинули правоохоронці
+stats.kills_law	Убито поліцейських
+stats.kills_law_total	Убито правоохоронців загалом
 stats.kills_runover	Люди перебігають
 stats.kills_total	Всього вбивств
 stats.kills_vehicle_weapon	Вбивства з автомобільної зброї
@@ -79,15 +80,15 @@ stats.knife_flights	Польоти ножів виконані
 stats.map_named_regions_visited	Відвідані іменовані регіони
 stats.map_regions_revealed	Відкриті регіони мапи
 stats.masks	Маски
-stats.meditations	Унікальні медитації завершені
+stats.meditations	Завершені місця для медитації
 stats.metal_detector	Металошукач
 stats.minigolf	Поля для міні-гольфу завершено
 stats.no	Ні
 stats.no_save	Читабельне збереження не знайдено
 stats.no_values	У цьому розділі немає статистики
-stats.overpowers_focus	Використано здібностей фокусу
-stats.overpowers_health	Здоров'я перемагає
-stats.overpowers_stamina	Витривалість перемагає
+stats.overpowers_focus	Підвищення концентрації
+stats.overpowers_health	Підвищення здоров’я
+stats.overpowers_stamina	Підвищення витривалості
 stats.owner.general	Загальне
 stats.owner.jason	Джейсон
 stats.owner.lucia	Лусія
@@ -145,15 +146,14 @@ stats.unit.distance	м
 stats.vaults_robbed	Пограбовані сховища
 stats.vaults_unique	Пограбовано унікальні сховища
 stats.vehicles_studied	Вивчені транспортні засоби
-stats.video_games	Розпочато аркадні ігри
-stats.wanted_evaded_any	Втеча бажаних рівнів
+stats.wanted_evaded_any	Втрачені зірки розшуку
 stats.wanted_evaded_level	Втеча за рівня розшуку {n}
-stats.wanted_reached_any	Бажаних рівнів досягнуто
+stats.wanted_reached_any	Оголошення в розшук
 stats.wanted_reached_level	Досягнуто рівень розшуку {n}
 stats.wanted_time_any	Витрачений час бажаний
 stats.wanted_time_level	Час на рівні розшуку {n}
 stats.weapons_studied	Зброю вивчали
-stats.workouts	Тренування завершено
+stats.workouts	Виконані вправи в спортзалі
 stats.yes	Так
 stats.source_game_save	збереження гри
 stats.source_larp	збереження LARP
@@ -175,12 +175,12 @@ stats.progress.story	Прогрес сюжету в збереженні
 stats.progress.map_regions	Відкриті регіони мапи
 stats.finance.bank_both	Сумарний баланс персонажів у банку
 stats.finance.cash_both	Сумарні готівкові кошти персонажів
-stats.finance.categories_may_overlap	Категорії доходів можуть перетинатися — не додавайте їх.
+stats.finance.categories_may_overlap	Категорії доходів і витрат можуть перетинатися або бути неповними; не вважайте їх підсумком.
 stats.section.progress	Прогрес гри
 stats.section.development	Розвиток персонажа
 stats.section.criminal_profile	Кримінальний профіль
-stats.section.abilities	Використання здібностей
-stats.section.boosts	Використання підсилень
+stats.section.abilities	Збільшення характеристик
+stats.section.boosts	Використані підсилення
 stats.section.income	Джерела доходу
 stats.section.expenses	Витрати
 stats.section.combat	Бій
@@ -191,7 +191,7 @@ stats.section.travel_time	Час у дорозі
 stats.section.vehicles	Транспорт
 stats.section.sport	Спорт і мініігри
 stats.section.stunts	Трюки та випробування
-stats.section.fishing	Риболовля
+stats.section.fishing	Риболовля та полювання
 stats.section.lifestyle	Стиль життя
 stats.section.exploration	Дослідження світу
 stats.section.collections	Колекції
@@ -212,7 +212,7 @@ stats.earned_drug_sales	Продаж наркотиків
 stats.earned_collectible_sales	Продаж колекцій
 stats.earned_interest	Відсотки за заощадженнями
 stats.earned_looting	Грабунок
-stats.savings_deposits	Внески на ощадний рахунок
+stats.savings_deposits	Внески на сімейний ощадний рахунок BuckMe
 stats.investments_made	Інвестиції
 stats.earned_marked_bills	Збут мічених купюр
 stats.spent_tips	Чайові
@@ -251,3 +251,129 @@ stats.profile.hardened	Загартований
 stats.profile.violent	Жорстокий
 stats.profile.psycho	Психопат
 stats.profile.irredeemable	Невиправний
+stats.crimes_reported	Зареєстровані злочини
+stats.deaths_combat	Смерті в бою
+stats.deaths_drowning	Смерті через утоплення
+stats.deaths_explosions	Смерті від вибуху
+stats.deaths_falls	Смерті через падіння
+stats.deaths_fire	Смерті від вогню
+stats.deaths_traffic	Смерті в ДТП
+stats.favorite_alcoholic_drink	Улюблений алкогольний напій
+stats.favorite_bar	Улюблений бар
+stats.favorite_clothing_shop	Улюблений магазин одягу
+stats.favorite_drink	Улюблений напій
+stats.favorite_exercise	Улюблена вправа
+stats.favorite_food	Улюблена їжа
+stats.favorite_gunshop	Улюблений магазин зброї
+stats.favorite_hairshop	Улюблений салон
+stats.favorite_modshop	Улюблена автомайстерня
+stats.favorite_takeaway	Улюблений заклад із собою
+stats.favorite_tattooshop	Улюблений тату-салон
+stats.gym_memberships	Придбані абонементи до спортзалу
+stats.incapacitated_civilians	Знешкоджено цивільних
+stats.incapacitated_military	Знешкоджено військових
+stats.incapacitated_noose	Знешкоджено агентів NOOSE
+stats.kills_military	Вбито військових
+stats.kills_noose	Вбито агентів NOOSE
+stats.partner_gang_operations	Спільні операції проти банд
+stats.partner_handholding	Час тримання за руки
+stats.partner_play_time	Час спільної гри
+stats.partner_robberies	Спільні пограбування
+stats.recognition_appearance	Скинуто впізнавання зовнішності
+stats.recognition_cleared	Повернуто статус невідомого злочинця
+stats.recognition_clothing	Скинуто впізнавання одягу
+stats.recognition_partner	Скинуто впізнавання напарника
+stats.recognition_vehicle	Скинуто впізнавання транспорту
+stats.solo_meditations	Медитації наодинці
+stats.standout_vehicles	Знайдено незвичайних транспортных средств
+stats.weapon_variants	Знайдено унікальних варіантів зброї
+stats.wanted_escapes_cops	Втечі від поліції
+stats.wanted_failures_level	Провали погоні на рівні {n}
+stats.wanted_longest_duration	Найдовша погоня
+stats.wanted_stars_gained	Усього отримано зірок розшуку
+stats.favorite_robbery	Улюблене місце пограбування
+stats.cash_registers_robbed	Пограбовані каси
+stats.cctv_destroyed	Знищені камери спостереження
+stats.clean_robberies	Тихі пограбування
+stats.garages_owned	Наявні гаражі
+stats.lockboxes_robbed	Пограбовані сейфи
+stats.lost_arrests	Гроші, втрачені під час арешту
+stats.lost_buckme	Втрачені кошти BuckMe
+stats.lost_deaths	Гроші, втрачені після смерті
+stats.lost_pocket_cash	Втрачена готівка
+stats.lost_stash_bag	Гроші, втрачені в сумці
+stats.public_transport_rides	Поїздки громадським транспортом
+stats.recovered_stash_bag	Гроші, повернуті із сумки
+stats.rydeme_rides	Поїздки RydeMe
+stats.lost_character_stash_bag	Гроші, втрачені в сумці персонажа
+stats.stolen_atvs	Викрадені квадроцикли
+stats.stolen_bicycles	Викрадені велосипеди
+stats.stolen_by_duplicate_key	Авто, викрадені дублікатом ключа
+stats.stolen_cars	Викрадені автомобілі
+stats.stolen_cop_vehicles	Викрадені поліцейські авто
+stats.stolen_helicopters	Викрадені гелікоптери
+stats.stolen_motorcycles	Викрадені мотоцикли
+stats.stolen_planes	Викрадені літаки
+stats.stolen_watercraft	Викрадені водні судна
+stats.taxi_rides	Поїздки на таксі
+stats.vehicles_destroyed_air	Знищені літальні апарати
+stats.vehicles_destroyed_land	Знищені наземні авто
+stats.vehicles_destroyed_water	Знищені водні судна
+stats.vehicles_hotwired	Авто, заведені без ключа
+stats.vehicles_impounded	Евакуйовані авто
+stats.vehicles_owned_destroyed	Знищені власні авто
+stats.vehicles_recharged	Заряджені авто
+stats.vehicles_refueled	Заправлені авто
+stats.vehicles_registered	Зареєстровані авто
+stats.vehicles_rented	Орендовані авто
+stats.vehicles_repaired_after_destroyed	Відремонтовані знищені авто
+stats.vehicles_resprayed	Перефарбовані авто
+stats.section.losses	Втрачені гроші
+stats.section.recovered	Повернуті гроші
+stats.wanted.time	Час
+stats.wanted.failures	Невдалі спроби
+stats.section.losses	Втрачені гроші
+stats.section.recovered	Повернуті гроші
+stats.wanted.time	Час
+stats.wanted.failures	Невдалі втечі
+stats.zombix_used	Прийнятий Zombix
+stats.adrenaline_used	Прийнятий адреналін
+stats.cigars	Викурені сигари
+stats.weed	Викурена трава
+stats.vapes	Використані вейпи
+stats.armor_equipped	Одягнена броня
+stats.alcohol_consumed	Випиті алкогольні напої
+stats.wanted_longest_six_star	Найдовший час із 6 зірками
+stats.wanted_evaded_k9	Уникнені кінологічні підрозділи
+stats.wanted_evaded_land	Втечі на наземному транспорті
+stats.wanted_evaded_water	Втечі на водному транспорті
+stats.wanted_evaded_air	Втечі на повітряному транспорті
+stats.wanted_evaded_foot	Втечі пішки
+stats.time_heat_areas	Час у небезпечних зонах
+stats.animals_sold	Тварини, продані Брету
+stats.hunting_species_sold	Види, продані Брету
+stats.hunting_earnings	Дохід від продажу тварин
+stats.distance_parachute	Дистанція на парашуті
+stats.highest_fall_survived	Найбільше пережите падіння
+stats.deaths_while_wanted	Смерті під час переслідування
+stats.incapacitated_armed	Знешкодження зі зброєю
+stats.section.shared	Спільні
+stats.section.kills	Убивства
+stats.section.incapacitations	Знешкодження
+stats.section.recognition	Впізнаваність
+stats.section.deaths	Смерті
+stats.section.thefts	Викрадення транспорту
+stats.section.transport	Поїздки
+stats.section.service	Гаражі та обслуговування
+stats.section.damage	Знищений транспорт
+stats.section.consumables	Витратні предмети
+stats.section.places	Улюблені місця
+stats.finance.group_sales	Джерела доходу · Продажі
+stats.finance.group_crime	Доходи від злочинів
+stats.finance.group_other	Інші доходи
+stats.finance.group_vehicles	Витрати · Транспорт
+stats.finance.group_equipment	Витрати · Спорядження
+stats.finance.group_appearance	Витрати · Зовнішність
+stats.finance.group_services	Витрати · Послуги
+stats.finance.group_shops	Витрати · Крамниці
+stats.finance.group_misc	Витрати · Інше

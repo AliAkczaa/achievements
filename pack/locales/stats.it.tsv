@@ -21,7 +21,7 @@ stats.category_owner_hint	Categoria · Personaggio
 stats.challenges	Sfide completate
 stats.cigarettes	Sigarette usate
 stats.collectible_cards	Carte da collezione
-stats.collectible_sets	Set da collezione
+stats.collectible_sets	Set da collezione completati
 stats.collectibles	Oggetti da collezione trovati
 stats.criminal_profile_level	Livello soglia del profilo criminale
 stats.criminal_profile_score	Punteggio del profilo criminale
@@ -41,7 +41,6 @@ stats.distance_water	Distanza percorsa dall'acqua
 stats.drinks_consumed	Bevande consumate
 stats.drone_routes	Percorsi dei droni completati
 stats.duration_format	{d}g {h}h {m}min {s}s
-stats.earned_buckme	Buck Me
 stats.earned_pickups	Denaro raccolto
 stats.earned_robberies	Rapine
 stats.earned_safe	Casseforti
@@ -65,13 +64,15 @@ stats.heat_areas	Le aree di calore sono state ripulite
 stats.holdups	Rapinate completate
 stats.hoop_location	Canestro da basket {n}
 stats.incapacitated_enemies	Nemici inabili
-stats.incapacitated_law	Ufficiali legali inabili
+stats.incapacitated_law	Poliziotti neutralizzati
+stats.incapacitated_law_total	Forze dell’ordine neutralizzate in totale
 stats.kills_animals	Animali uccisi
 stats.kills_armed	Uccisioni armate
 stats.kills_civilians	Civili uccisi
 stats.kills_driveby	Uccisioni in corsa
 stats.kills_enemies	Nemici uccisi
-stats.kills_law	Ufficiali della legge uccisi
+stats.kills_law	Poliziotti uccisi
+stats.kills_law_total	Forze dell’ordine uccise in totale
 stats.kills_runover	La gente investe
 stats.kills_total	Uccisioni totali
 stats.kills_vehicle_weapon	L'arma del veicolo uccide
@@ -79,15 +80,15 @@ stats.knife_flights	Voli dei coltelli completati
 stats.map_named_regions_visited	Regioni con nome visitate
 stats.map_regions_revealed	Regioni della mappa scoperte
 stats.masks	Maschere
-stats.meditations	Meditazioni uniche completate
+stats.meditations	Luoghi di meditazione completati
 stats.metal_detector	Rilevatore di metalli
 stats.minigolf	Completati i percorsi di minigolf
 stats.no	No
 stats.no_save	Nessun salvataggio leggibile trovato
 stats.no_values	Nessuna statistica in questa sezione
-stats.overpowers_focus	Abilità di concentrazione usate
-stats.overpowers_health	La salute prevale
-stats.overpowers_stamina	La resistenza prevale
+stats.overpowers_focus	Incrementi della concentrazione
+stats.overpowers_health	Incrementi della salute
+stats.overpowers_stamina	Incrementi della resistenza
 stats.owner.general	Generale
 stats.owner.jason	Jason
 stats.owner.lucia	Lucia
@@ -145,15 +146,14 @@ stats.unit.distance	m
 stats.vaults_robbed	Caveau svaligiati
 stats.vaults_unique	Casseforti uniche derubate
 stats.vehicles_studied	Veicoli studiati
-stats.video_games	Sono iniziati i tipi di giochi arcade
-stats.wanted_evaded_any	I livelli ricercati sono fuggiti
+stats.wanted_evaded_any	Stelle di ricercato perse
 stats.wanted_evaded_level	Fuga dal livello ricercato {n}
-stats.wanted_reached_any	Livelli desiderati raggiunti
+stats.wanted_reached_any	Volte ricercato
 stats.wanted_reached_level	Raggiunto livello ricercato {n}
 stats.wanted_time_any	Tempo trascorso desiderato
 stats.wanted_time_level	Tempo al livello ricercato {n}
 stats.weapons_studied	Armi studiate
-stats.workouts	Allenamenti completati
+stats.workouts	Esercizi in palestra completati
 stats.yes	Sì
 stats.source_game_save	salvataggio di gioco
 stats.source_larp	salvataggio LARP
@@ -175,12 +175,12 @@ stats.progress.story	Avanzamento della storia nel salvataggio
 stats.progress.map_regions	Regioni della mappa scoperte
 stats.finance.bank_both	Saldo bancario combinato dei personaggi
 stats.finance.cash_both	Contanti combinati dei personaggi
-stats.finance.categories_may_overlap	Le categorie di entrate possono sovrapporsi: non sommarle.
+stats.finance.categories_may_overlap	Le categorie di entrate e spese possono sovrapporsi o essere incomplete; non sommarle come totale.
 stats.section.progress	Progressi di gioco
 stats.section.development	Sviluppo del personaggio
 stats.section.criminal_profile	Profilo criminale
-stats.section.abilities	Uso delle abilità
-stats.section.boosts	Uso dei potenziamenti
+stats.section.abilities	Incrementi degli attributi
+stats.section.boosts	Potenziamenti usati
 stats.section.income	Fonti di entrate
 stats.section.expenses	Spese
 stats.section.combat	Combattimento
@@ -191,7 +191,7 @@ stats.section.travel_time	Tempo di viaggio
 stats.section.vehicles	Veicoli
 stats.section.sport	Sport e minigiochi
 stats.section.stunts	Acrobazie e sfide
-stats.section.fishing	Pesca
+stats.section.fishing	Pesca e caccia
 stats.section.lifestyle	Stile di vita
 stats.section.exploration	Esplorazione del mondo
 stats.section.collections	Collezioni
@@ -212,7 +212,7 @@ stats.earned_drug_sales	Vendita narcotici
 stats.earned_collectible_sales	Vendita collezionabili
 stats.earned_interest	Interessi sui risparmi
 stats.earned_looting	Saccheggi
-stats.savings_deposits	Versamenti sul conto risparmio
+stats.savings_deposits	Versamenti sul conto familiare BuckMe
 stats.investments_made	Investimenti effettuati
 stats.earned_marked_bills	Banconote segnate ricettate
 stats.spent_tips	Mance
@@ -251,3 +251,129 @@ stats.profile.hardened	Incrollabile
 stats.profile.violent	Violento
 stats.profile.psycho	Psicopatico
 stats.profile.irredeemable	Irrecuperabile
+stats.crimes_reported	Reati segnalati
+stats.deaths_combat	Morti in combattimento
+stats.deaths_drowning	Morti per annegamento
+stats.deaths_explosions	Morti per esplosione
+stats.deaths_falls	Morti per caduta
+stats.deaths_fire	Morti per incendio
+stats.deaths_traffic	Morti per incidente stradale
+stats.favorite_alcoholic_drink	Bevanda alcolica preferita
+stats.favorite_bar	Bar più frequentato
+stats.favorite_clothing_shop	Negozio di abbigliamento preferito
+stats.favorite_drink	Bevanda preferita
+stats.favorite_exercise	Esercizio preferito
+stats.favorite_food	Cibo preferito
+stats.favorite_gunshop	Armeria preferita
+stats.favorite_hairshop	Parrucchiere preferito
+stats.favorite_modshop	Officina preferita
+stats.favorite_takeaway	Posto da asporto preferito
+stats.favorite_tattooshop	Studio di tatuaggi preferito
+stats.gym_memberships	Abbonamenti palestra acquistati
+stats.incapacitated_civilians	Civili neutralizzati
+stats.incapacitated_military	Militari neutralizzati
+stats.incapacitated_noose	Agenti NOOSE neutralizzati
+stats.kills_military	Militari uccisi
+stats.kills_noose	Agenti NOOSE uccisi
+stats.partner_gang_operations	Operazioni delle gang colpite insieme
+stats.partner_handholding	Tempo mano nella mano
+stats.partner_play_time	Tempo di gioco insieme
+stats.partner_robberies	Rapine insieme
+stats.recognition_appearance	Riconoscimento dell’aspetto azzerato
+stats.recognition_cleared	Stato di identità sconosciuta ripristinato
+stats.recognition_clothing	Riconoscimento degli abiti azzerato
+stats.recognition_partner	Riconoscimento del partner azzerato
+stats.recognition_vehicle	Riconoscimento del veicolo azzerato
+stats.solo_meditations	Meditazioni in solitaria
+stats.standout_vehicles	Veicoli speciali trovati
+stats.weapon_variants	Varianti uniche di armi trovate
+stats.wanted_escapes_cops	Fughe dalla polizia
+stats.wanted_failures_level	Fallimenti al livello di ricercato {n}
+stats.wanted_longest_duration	Durata più lunga da ricercato
+stats.wanted_stars_gained	Stelle di ricercato ottenute
+stats.favorite_robbery	Luogo di rapina preferito
+stats.cash_registers_robbed	Casse rapinate
+stats.cctv_destroyed	Telecamere di sorveglianza distrutte
+stats.clean_robberies	Rapine pulite
+stats.garages_owned	Garage posseduti
+stats.lockboxes_robbed	Casseforti a muro rapinate
+stats.lost_arrests	Denaro perso con l'arresto
+stats.lost_buckme	Fondi BuckMe persi
+stats.lost_deaths	Denaro perso alla morte
+stats.lost_pocket_cash	Contanti persi
+stats.lost_stash_bag	Denaro perso nella borsa
+stats.public_transport_rides	Viaggi sui mezzi pubblici
+stats.recovered_stash_bag	Denaro recuperato dalla borsa
+stats.rydeme_rides	Viaggi RydeMe
+stats.lost_character_stash_bag	Denaro perso nella borsa del personaggio
+stats.stolen_atvs	Quad rubati
+stats.stolen_bicycles	Biciclette rubate
+stats.stolen_by_duplicate_key	Veicoli rubati con chiave duplicata
+stats.stolen_cars	Auto rubate
+stats.stolen_cop_vehicles	Veicoli della polizia rubati
+stats.stolen_helicopters	Elicotteri rubati
+stats.stolen_motorcycles	Moto rubate
+stats.stolen_planes	Aerei rubati
+stats.stolen_watercraft	Imbarcazioni rubate
+stats.taxi_rides	Corse in taxi
+stats.vehicles_destroyed_air	Velivoli distrutti
+stats.vehicles_destroyed_land	Veicoli terrestri distrutti
+stats.vehicles_destroyed_water	Imbarcazioni distrutte
+stats.vehicles_hotwired	Veicoli avviati con scasso
+stats.vehicles_impounded	Veicoli sequestrati
+stats.vehicles_owned_destroyed	Veicoli propri distrutti
+stats.vehicles_recharged	Veicoli ricaricati
+stats.vehicles_refueled	Veicoli riforniti
+stats.vehicles_registered	Veicoli registrati
+stats.vehicles_rented	Veicoli noleggiati
+stats.vehicles_repaired_after_destroyed	Veicoli distrutti riparati
+stats.vehicles_resprayed	Veicoli riverniciati
+stats.section.losses	Denaro perso
+stats.section.recovered	Denaro recuperato
+stats.wanted.time	Tempo
+stats.wanted.failures	Fallimenti
+stats.section.losses	Denaro perso
+stats.section.recovered	Denaro recuperato
+stats.wanted.time	Tempo
+stats.wanted.failures	Fughe fallite
+stats.zombix_used	Zombix assunti
+stats.adrenaline_used	Adrenalina assunta
+stats.cigars	Sigari fumati
+stats.weed	Cannabis fumata
+stats.vapes	Svapate usate
+stats.armor_equipped	Armature indossate
+stats.alcohol_consumed	Bevande alcoliche consumate
+stats.wanted_longest_six_star	Tempo massimo con 6 stelle
+stats.wanted_evaded_k9	Unità cinofile eluse
+stats.wanted_evaded_land	Fughe con veicoli terrestri
+stats.wanted_evaded_water	Fughe con imbarcazioni
+stats.wanted_evaded_air	Fughe con velivoli
+stats.wanted_evaded_foot	Fughe a piedi
+stats.time_heat_areas	Tempo nelle zone a rischio
+stats.animals_sold	Animali venduti a Bret
+stats.hunting_species_sold	Specie vendute a Bret
+stats.hunting_earnings	Ricavi dalla vendita di animali
+stats.distance_parachute	Distanza in paracadute
+stats.highest_fall_survived	Caduta massima sopravvissuta
+stats.deaths_while_wanted	Morti durante un inseguimento
+stats.incapacitated_armed	Resi inabili con armi
+stats.section.shared	Insieme
+stats.section.kills	Uccisioni
+stats.section.incapacitations	Neutralizzazioni
+stats.section.recognition	Riconoscimento
+stats.section.deaths	Morti
+stats.section.thefts	Furti di veicoli
+stats.section.transport	Trasporti
+stats.section.service	Garage e manutenzione
+stats.section.damage	Veicoli distrutti
+stats.section.consumables	Consumabili
+stats.section.places	Luoghi preferiti
+stats.finance.group_sales	Fonti di entrate · Vendite
+stats.finance.group_crime	Proventi criminali
+stats.finance.group_other	Altri proventi
+stats.finance.group_vehicles	Spese · Veicoli
+stats.finance.group_equipment	Spese · Equipaggiamento
+stats.finance.group_appearance	Spese · Aspetto
+stats.finance.group_services	Spese · Servizi
+stats.finance.group_shops	Spese · Negozi
+stats.finance.group_misc	Spese · Varie
